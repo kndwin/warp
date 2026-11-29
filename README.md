@@ -33,8 +33,13 @@ pnpm --filter @warp/example-todo-client dev   # http://localhost:5173
 The client is an [effect-ui](https://github.com/Effect-TS/ui) app styled with [weft](https://github.com/kndwin/weft)
 v0.0.14. `weft add` and `weft theme` wrote `client/src/platform/ui/` (components and the `brand` theme); that folder is
 weft's, so lint and format skip it. The todo list follows weft's component parts: `todo-list.{schema,define,update,
-view,command,subscription,component}.ts`. Its subscription streams a `LiveQuery`, and its commands are
-`Command.Service`s backed by the `TodoSync` service, which owns the two collections.
+view,command,subscription,component}.ts`. Its subscription streams a `LiveQuery`, and its commands (`InsertTodo`,
+`UpdateTodo`, `DeleteTodo`) are `Command.Service`s over the `TodoSync` service, which owns the two collections. Both
+collections persist to OPFS, so a reload with the server down still shows the last synced todos and users.
+
+`shared` declares only what the client sees. The server keeps its own `UserRecord` model, with the `passwordHash`
+column, and maps it to `UserSchema` in the users handlers. On the client a `Todo` is a row of `TodoShape`, already
+filtered to one org.
 
 `weft install` doesn't add `@weft/engine-html-css`, which the Vite plugin needs, so the client lists it itself.
 
@@ -80,6 +85,14 @@ The no-comments rule keeps these notes here rather than in the code.
   can arrive before the POST that caused it returns, so the collection remembers the txids it has seen. A query
   collection settles on the handler's response, and drops any fetch that started before a write settled.
 - **Resume.** A collection resumes its stream from the last offset it applied, not from `-1`.
+- **Persistence.** Give a collection a `CollectionStore` and it saves a snapshot after each applied batch or refetch:
+  its synced rows (encoded with the shape's row Schema), the stream URL and the offset. `CollectionStore.layerOpfs`
+  writes one JSON file per collection to the origin private file system with `createWritable`, which swaps the file
+  in on close, so rows and offset never disagree; a Web Lock per file orders writes from several tabs. On start a
+  collection loads its snapshot before touching the network and reports `cached`, then resolves its shape in a loop
+  that retries while offline. If the stream URL still matches it resumes from the saved offset; if not, it reads the
+  new stream from the start and replaces what it had. Stream paths carry a per-server epoch, so a server whose
+  streams didn't survive a restart hands out new URLs instead of offsets that no longer mean anything.
 
 ## Drift the property test catches
 
@@ -103,7 +116,9 @@ Each of these was checked by breaking it on purpose and watching the test fail:
 
 ## Not in this proof
 
-- **Persistence.** No OPFS store yet; rows live in memory.
+- **Offline writes.** Writes made offline fail and roll back; there is no persisted pending-write queue yet.
+- **Tabs.** Each tab syncs on its own. There's no leader election, and the OPFS store runs on the main thread
+  (`createWritable`) rather than in a worker with sync access handles.
 - **Security and scale:** policies and auth, compaction and generations, `must-refetch`, and shape GC.
 - **Effect UI and multi-tab.** `LiveQuery` exposes a `Stream`, so it maps onto `Subscription.make`; no adapter yet, and
   no leader election.

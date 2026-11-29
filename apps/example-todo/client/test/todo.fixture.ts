@@ -1,16 +1,16 @@
 import { DurableStreamTestServer } from "@durable-streams/server"
 import { NodeHttpServer } from "@effect/platform-node"
 import { PgClient } from "@effect/sql-pg"
-import * as DurableStreamCollection from "@warp/client/DurableStreamCollection"
 import { WarpClient } from "@warp/client/WarpClient"
 import { Context, Effect, Layer, Option, Redacted, Stream } from "effect"
 import { FetchHttpClient, HttpRouter, HttpServer } from "effect/http"
 import { SqlClient } from "effect/sql"
 import { createServer } from "node:http"
-import * as OpenTodos from "../src/platform/sync/open-todos.make.ts"
+import * as TodoItems from "../src/platform/sync/todo-items.make.ts"
+import * as Todos from "../src/platform/sync/todos.make.ts"
 import * as Users from "../src/platform/sync/users.make.ts"
 import { AppClient } from "../src/platform/sync/app-client.service.ts"
-import { OrgTodos } from "@warp/example-todo-shared/Domain"
+import type { TodoItem } from "../src/platform/sync/sync.schema.ts"
 import * as Server from "@warp/example-todo-server/Server"
 
 const pgUrl = process.env["WARP_PG_URL"] ?? "postgres://warp@localhost:5433/warp_test"
@@ -86,15 +86,15 @@ export const waitFor = <A>(stream: Stream.Stream<A>, predicate: (a: A) => boolea
     Effect.timeoutOrElse({ duration: 5_000, orElse: () => Effect.die(new Error("timed out waiting for the stream")) })
   )
 
-export const labels = (rows: ReadonlyArray<{ readonly title: string; readonly assignee: string | null }>) =>
-  rows.map((r) => `${r.title}/${r.assignee ?? "-"}`)
+export const labels = (rows: ReadonlyArray<TodoItem>) =>
+  rows.map((r) => `${r.title}/${r.assignee ?? "-"}/${Number(r.done)}`)
 
 export const openOrg = (org: string) =>
   Effect.gen(function* () {
     yield* seedOrg(org)
-    const todos = yield* DurableStreamCollection.make(OrgTodos, { orgId: org })
+    const todos = yield* Todos.make({ orgId: org })
     const users = yield* Users.make({ orgId: org })
-    const open = OpenTodos.make(todos, users)
-    yield* waitFor(open, (r) => r.status === "ready" && r.rows.length === 3)
-    return { org, todos, users, open }
+    const items = TodoItems.make(todos, users)
+    yield* waitFor(items, (r) => r.status === "ready" && r.rows.length === 4)
+    return { org, todos, users, items }
   })

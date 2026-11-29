@@ -4,11 +4,11 @@ import * as Shape from "@warp/schema/Shape"
 import * as Table from "@warp/schema/Table"
 import { Schema } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api"
-import { Todo, User, UserNotFound } from "./domain.schema.ts"
+import { Todo, UserNotFound, UserSchema } from "./domain.schema.ts"
 
-export const Todos = Table.make("todos", Todo, { primaryKey: "id", filterable: ["orgId", "done"] })
+export const TodoTable = Table.make("todos", Todo, { primaryKey: "id", filterable: ["orgId", "done"] })
 
-export const OrgTodos = Shape.make("orgTodos", Todos, {
+export const TodoShape = Shape.make("todos", TodoTable, {
   params: { orgId: Schema.String },
   where: (t, p) => Expr.eq(t.orgId, p.orgId),
   columns: ["id", "orgId", "assigneeId", "title", "done"]
@@ -17,12 +17,12 @@ export const OrgTodos = Shape.make("orgTodos", Todos, {
 export const UsersGroup = HttpApiGroup.make("users").add(
   HttpApiEndpoint.get("list", "/orgs/:orgId/users", {
     params: { orgId: Schema.String },
-    success: Schema.Array(User.json)
+    success: Schema.Array(UserSchema)
   }),
   HttpApiEndpoint.patch("rename", "/users/:id", {
     params: { id: Schema.String },
     payload: Schema.Struct({ name: Schema.String }),
-    success: User.json,
+    success: UserSchema,
     error: UserNotFound.pipe(HttpApiSchema.status(404))
   })
 )

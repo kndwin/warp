@@ -9,12 +9,12 @@ export class Todo extends Model.Class<Todo>("Todo")({
   done: Schema.Boolean
 }) {}
 
-export class User extends Model.Class<User>("User")({
+export const UserSchema = Schema.Struct({
   id: Schema.String,
   orgId: Schema.String,
-  name: Schema.String,
-  passwordHash: Model.Sensitive(Schema.String)
-}) {}
+  name: Schema.String
+})
+export type User = typeof UserSchema.Type
 
 export class UserNotFound extends Schema.TaggedError<UserNotFound>()("UserNotFound", {
   id: Schema.String

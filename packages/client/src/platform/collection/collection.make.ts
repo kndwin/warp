@@ -90,6 +90,7 @@ export const make = <Row>() =>
       status,
       rows,
       get: (key: string) => visible.get(key),
+      synced: (): ReadonlyArray<readonly [string, Row]> => [...synced.entries()],
       applySynced,
       addPending,
       dropPending,

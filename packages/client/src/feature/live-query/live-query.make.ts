@@ -37,9 +37,14 @@ export interface Result<Out> {
 type Record_ = Readonly<Record<string, unknown>>
 
 const worst = (statuses: ReadonlyArray<Status>): Status =>
-  Match.value({ error: statuses.includes("error"), loading: statuses.includes("loading") }).pipe(
+  Match.value({
+    error: statuses.includes("error"),
+    loading: statuses.includes("loading"),
+    cached: statuses.includes("cached")
+  }).pipe(
     Match.when({ error: true }, (): Status => "error"),
     Match.when({ loading: true }, (): Status => "loading"),
+    Match.when({ cached: true }, (): Status => "cached"),
     Match.orElse((): Status => "ready")
   )
 

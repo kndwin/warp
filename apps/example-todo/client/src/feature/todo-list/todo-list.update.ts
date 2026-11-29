@@ -1,5 +1,5 @@
 import { Match } from "effect"
-import { AddTodo, CompleteTodo } from "./todo-list.command.ts"
+import { DeleteTodo, InsertTodo, UpdateTodo } from "./todo-list.command.ts"
 import { TodoListDef } from "./todo-list.define.ts"
 
 export const update = TodoListDef.update({
@@ -8,9 +8,10 @@ export const update = TodoListDef.update({
   PressedAdd: ($) =>
     Match.value($.model.draft.trim()).pipe(
       Match.when("", () => $.model),
-      Match.orElse((title) => $.evolve({ draft: "", error: "" }).run(AddTodo.make({ title })))
+      Match.orElse((title) => $.evolve({ draft: "", error: "" }).run(InsertTodo.make({ title })))
     ),
-  Completed: ($, { id }) => $.evolve({ error: "" }).run(CompleteTodo.make({ id })),
+  Toggled: ($, { id, done }) => $.evolve({ error: "" }).run(UpdateTodo.make({ id, patch: { done } })),
+  PressedDelete: ($, { id }) => $.evolve({ error: "" }).run(DeleteTodo.make({ id })),
   Settled: ($) => $.model,
   Failed: ($, { reason }) => $.evolve({ error: reason })
 })

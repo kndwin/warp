@@ -1,17 +1,17 @@
 import * as QueryCollection from "@warp/client/QueryCollection"
+import { type User, UserSchema } from "@warp/example-todo-shared/DomainSchema"
 import { Effect } from "effect"
 import { AppClient } from "./app-client.service.ts"
-import type { User } from "@warp/example-todo-shared/DomainSchema"
-
-type UserJson = typeof User.json.Type
 
 const definition = QueryCollection.makeDefinition({
-  getKey: (u: UserJson) => u.id,
+  getKey: (u: User) => u.id,
   fetch: ({ orgId }: { readonly orgId: string }) =>
     Effect.gen(function* () {
       const api = yield* AppClient
       return yield* api.users.list({ params: { orgId } })
     }),
+  refetchInterval: "10 seconds",
+  persist: { key: ({ orgId }) => `users:${orgId}`, row: UserSchema },
   onUpdate: ({ key, patch }) =>
     Effect.gen(function* () {
       const api = yield* AppClient

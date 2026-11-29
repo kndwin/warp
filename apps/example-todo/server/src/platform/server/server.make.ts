@@ -4,7 +4,7 @@ import { FetchHttpClient } from "effect/http"
 import { HttpApiBuilder } from "effect/http-api"
 import { SqlClient } from "effect/sql"
 import * as UsersApi from "../../feature/users-api/users-api.make.ts"
-import { AppApi, OrgTodos, Todos } from "@warp/example-todo-shared/Domain"
+import { AppApi, TodoShape, TodoTable } from "@warp/example-todo-shared/Domain"
 
 export const makeMigration = () =>
   Effect.gen(function* () {
@@ -24,7 +24,7 @@ export const makeMigration = () =>
         title text NOT NULL CHECK (title <> ''),
         done boolean NOT NULL DEFAULT false
       )`
-    yield* WarpServer.makeMigration([Todos])
+    yield* WarpServer.makeMigration([TodoTable])
   })
 
 export const makeDemoSeed = (orgId: string) =>
@@ -45,8 +45,8 @@ export const make = (config: { readonly streamsUrl: string; readonly publicStrea
     Layer.provide([
       UsersApi.make(),
       WarpServer.make(AppApi, {
-        tables: [Todos],
-        shapes: [OrgTodos],
+        tables: [TodoTable],
+        shapes: [TodoShape],
         streamsUrl: config.streamsUrl,
         publicStreamsUrl: config.publicStreamsUrl
       })

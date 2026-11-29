@@ -7,21 +7,23 @@ import { Separator } from "../../platform/ui/separator.ts"
 import { HStack, VStack } from "../../platform/ui/stack.ts"
 import { Text } from "../../platform/ui/text.ts"
 import { TodoListDef } from "./todo-list.define.ts"
-import { TodoListMessageSchema as Msg } from "./todo-list.schema.ts"
+import { type TodoListModel, TodoListMessageSchema as Msg } from "./todo-list.schema.ts"
+
+const getStatusLabel = (model: TodoListModel) =>
+  Match.value(model.status).pipe(
+    Match.when("loading", () => "Syncing…"),
+    Match.when("cached", () => "Offline · saved on this device"),
+    Match.when("error", () => "Offline, retrying"),
+    Match.when("ready", () => `${model.rows.filter((todo) => !todo.done).length} open`),
+    Match.exhaustive
+  )
 
 export const view = TodoListDef.view((h, model) =>
   Layout(h.div).children(
     LayoutHeader(h.header).children(
       HStack(h.div, { justify: "between", align: "center", gap: "2" }).children(
         Text(h.h1, { size: "5", weight: "semibold" }).children("Todos"),
-        Text(h.span, { size: "1", tone: "muted" }).children(
-          Match.value(model.status).pipe(
-            Match.when("loading", () => "Syncing…"),
-            Match.when("error", () => "Offline, retrying"),
-            Match.when("ready", () => `${model.rows.length} open`),
-            Match.exhaustive
-          )
-        )
+        Text(h.span, { size: "1", tone: "muted" }).children(getStatusLabel(model))
       )
     ),
     LayoutContent(h.main).children(
@@ -39,11 +41,11 @@ export const view = TodoListDef.view((h, model) =>
           ),
         Separator(h),
         Match.value(model.rows.length).pipe(
-          Match.when(0, () => Text(h.p, { size: "2", tone: "muted" }).children("Nothing open.")),
+          Match.when(0, () => Text(h.p, { size: "2", tone: "muted" }).children("Nothing to do.")),
           Match.orElse(() =>
             VStack(h.div, { gap: "2" })
               .attr("role", "list")
-              .attr("aria-label", "Open todos")
+              .attr("aria-label", "Todos")
               .children(
                 ...model.rows.map((todo) =>
                   HStack(h.div, { gap: "2", align: "center", justify: "between" })
@@ -52,11 +54,19 @@ export const view = TodoListDef.view((h, model) =>
                     .children(
                       Checkbox(h, {
                         key: todo.id,
-                        checked: false,
+                        checked: todo.done,
                         label: todo.title,
-                        onToggle: () => Msg.Completed({ id: todo.id })
+                        onToggle: ({ checked }) => Msg.Toggled({ id: todo.id, done: checked })
                       }),
-                      Text(h.span, { size: "1", tone: "muted" }).children(todo.assignee ?? "Unassigned")
+                      HStack(h.div, { gap: "2", align: "center" }).children(
+                        Text(h.span, { size: "1", tone: "muted" }).children(todo.assignee ?? "Unassigned"),
+                        Button(h, {
+                          tone: "ghost",
+                          size: "1",
+                          onPress: Msg.PressedDelete({ id: todo.id }),
+                          children: "Delete"
+                        })
+                      )
                     )
                 )
               )

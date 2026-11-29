@@ -39,6 +39,7 @@ export class Shapes extends Context.Service<
         const active = new Map<string, ActiveShape>()
         const lock = yield* Semaphore.make(1)
         const publicUrl = config.publicStreamsUrl ?? config.streamsUrl
+        const epoch = crypto.randomUUID().slice(0, 8)
 
         const send = (request: HttpClientRequest.HttpClientRequest, messages: ReadonlyArray<ShapeMessage>) =>
           http.execute(HttpClientRequest.bodyJsonUnsafe(request, messages)).pipe(Effect.scoped)
@@ -54,7 +55,7 @@ export class Shapes extends Context.Service<
           const existing = active.get(hash)
           if (existing) return existing
           const table = shape.table
-          const path = `/shapes/${table.name}/${hash}`
+          const path = `/shapes/${table.name}/${hash}-${epoch}`
           const keep = mapExprToPredicate({ expr: where })
           const decode = Schema.decodeUnknownEffect(shape.row)
           const encode = Schema.encodeEffect(shape.row)

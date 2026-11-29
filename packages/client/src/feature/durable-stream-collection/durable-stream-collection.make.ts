@@ -1,7 +1,7 @@
 import { type Mutation, ShapeMessageSchema } from "@warp/schema/ProtocolSchema"
 import type * as Shape from "@warp/schema/Shape"
 import type * as Table from "@warp/schema/Table"
-import { Deferred, Effect, Match, Predicate, Schedule, Schema, Stream, SubscriptionRef } from "effect"
+import { Deferred, Effect, Match, Option, Predicate, Schedule, Schema, Stream, SubscriptionRef } from "effect"
 import type { Scope } from "effect"
 import type { HttpClient } from "effect/http"
 import * as CollectionCore from "../../platform/collection/collection.make.ts"
@@ -9,6 +9,8 @@ import type { Collection } from "../../platform/collection/collection.make.ts"
 import { MutationFailed } from "../../platform/collection/collection.schema.ts"
 import * as DurableStream from "../../platform/durable-stream/durable-stream.make.ts"
 import type { Batch } from "../../platform/durable-stream/durable-stream.schema.ts"
+import type { Snapshot } from "../../platform/store/store.schema.ts"
+import { CollectionStore } from "../../platform/store/store.service.ts"
 import { WarpClient } from "../../platform/warp-client/warp-client.service.ts"
 
 type Create<S extends Shape.Any> = S["table"]["model"]["jsonCreate"]["Type"]
@@ -41,6 +43,41 @@ export const make = <S extends Shape.Any>(
     const seen = new Set<string>()
     const waiting = new Map<string, Deferred.Deferred<void>>()
 
+    const store = yield* Effect.serviceOption(CollectionStore)
+    const encodeRow = Schema.encodeEffect(shape.row) as (row: Row) => Effect.Effect<unknown, Schema.SchemaError>
+    const payload = (yield* (
+      Schema.encodeEffect(shape.params)(params) as Effect.Effect<unknown, Schema.SchemaError>
+    ).pipe(Effect.orDie)) as Record<string, unknown>
+    const storeKey = `stream:${shape.name}:${JSON.stringify(payload)}`
+
+    const cached = yield* Option.match(store, {
+      onNone: () => Effect.succeed(Option.none<Snapshot>()),
+      onSome: (s) => s.load(storeKey)
+    })
+    if (Option.isSome(cached)) {
+      const rows: Array<readonly [string, Row]> = []
+      for (const [key, value] of cached.value.rows) {
+        const row = yield* decodeRow(value).pipe(Effect.option)
+        if (Option.isSome(row)) rows.push([key, row.value])
+      }
+      yield* core.applySynced({ upserts: rows })
+      yield* SubscriptionRef.set(core.status, "cached")
+    }
+
+    let source = Option.match(cached, { onNone: () => "", onSome: (c) => c.source })
+    let offset = Option.match(cached, { onNone: () => "-1", onSome: (c) => c.offset ?? "-1" })
+    let replaceNext = false
+
+    const persist = Option.match(store, {
+      onNone: () => Effect.void,
+      onSome: (s) =>
+        Effect.gen(function* () {
+          const rows: Array<readonly [string, unknown]> = []
+          for (const [key, row] of core.synced()) rows.push([key, yield* encodeRow(row)])
+          yield* s.save(storeKey, { source, offset, rows })
+        }).pipe(Effect.catchCause(() => Effect.void))
+    })
+
     const applyBatch = (batch: Batch) =>
       Effect.gen(function* () {
         const upserts: Array<readonly [string, Row]> = []
@@ -62,25 +99,39 @@ export const make = <S extends Shape.Any>(
               break
           }
         }
-        yield* core.applySynced({ upserts, deletes }, (p) => p.txid !== undefined && txids.has(p.txid))
+        const replace = replaceNext
+        replaceNext = false
+        yield* core.applySynced({ upserts, deletes, replace }, (p) => p.txid !== undefined && txids.has(p.txid))
         for (const txid of txids) {
           seen.add(txid)
           const d = waiting.get(txid)
           if (d) yield* Deferred.succeed(d, undefined)
         }
+        offset = batch.offset
+        yield* persist
         if (batch.upToDate) yield* SubscriptionRef.set(core.status, "ready")
       })
 
-    const payload = (yield* (
-      Schema.encodeEffect(shape.params)(params) as Effect.Effect<unknown, Schema.SchemaError>
-    ).pipe(Effect.orDie)) as Record<string, unknown>
-    const { streamUrl } = yield* api.warp.resolveShape({ params: { name: shape.name }, payload }).pipe(Effect.orDie)
+    const sync = Effect.gen(function* () {
+      const { streamUrl } = yield* api.warp.resolveShape({ params: { name: shape.name }, payload })
+      if (streamUrl !== source) {
+        source = streamUrl
+        offset = "-1"
+        replaceNext = true
+      }
+      yield* Stream.suspend(() => DurableStream.make(streamUrl, { offset })).pipe(Stream.runForEach(applyBatch))
+    })
 
-    let offset = "-1"
-    yield* Stream.suspend(() => DurableStream.make(streamUrl, { offset })).pipe(
-      Stream.runForEach((batch) => Effect.tap(applyBatch(batch), () => Effect.sync(() => (offset = batch.offset)))),
-      Effect.tapError(() => SubscriptionRef.set(core.status, "error")),
-      Effect.retry(Schedule.spaced("200 millis")),
+    yield* sync.pipe(
+      Effect.tapError(() =>
+        SubscriptionRef.update(core.status, (status) =>
+          Match.value(status).pipe(
+            Match.when("loading", () => "error" as const),
+            Match.orElse((other) => other)
+          )
+        )
+      ),
+      Effect.retry(Schedule.spaced("500 millis")),
       Effect.forkScoped
     )
 

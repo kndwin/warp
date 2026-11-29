@@ -4,15 +4,17 @@ import { Effect, SubscriptionRef } from "effect"
 import { SqlClient } from "effect/sql"
 import { labels, openOrg, TodoApp, waitFor } from "./todo.fixture.ts"
 
+const seeded = ["Buy milk/Alice/0", "Ship/-/0", "Write docs/Bob/0", "Already done/Alice/1"]
+
 layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app", (it) => {
   it.effect("syncs the snapshot and joins users client-side", () =>
     Effect.gen(function* () {
       // Arrange
-      const { open } = yield* openOrg("snapshot")
+      const { items } = yield* openOrg("snapshot")
       // Act
-      const result = yield* waitFor(open, (r) => r.status === "ready")
+      const result = yield* waitFor(items, (r) => r.status === "ready")
       // Assert
-      assert.deepStrictEqual(labels(result.rows), ["Buy milk/Alice", "Ship/-", "Write docs/Bob"])
+      assert.deepStrictEqual(labels(result.rows), seeded)
     }).pipe(Effect.scoped)
   )
 
@@ -32,14 +34,19 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
     Effect.gen(function* () {
       // Arrange
       const sql = yield* SqlClient.SqlClient
-      const { org, todos, open } = yield* openOrg("settle")
+      const { org, todos, items } = yield* openOrg("settle")
       // Act
-      yield* todos.update(`${org}-milk`, { done: true })
+      yield* todos.update(`${org}-done`, { done: false })
       // Assert
-      const [row] = yield* sql<{ readonly done: boolean }>`SELECT done FROM todos WHERE id = ${`${org}-milk`}`
-      const after = yield* waitFor(open, (r) => r.rows.length === 2)
-      assert.strictEqual(row?.done, true)
-      assert.deepStrictEqual(labels(after.rows), ["Ship/-", "Write docs/Bob"])
+      const [row] = yield* sql<{ readonly done: boolean }>`SELECT done FROM todos WHERE id = ${`${org}-done`}`
+      const after = yield* waitFor(items, (r) => r.rows.every((x) => !x.done))
+      assert.strictEqual(row?.done, false)
+      assert.deepStrictEqual(labels(after.rows), [
+        "Already done/Alice/0",
+        "Buy milk/Alice/0",
+        "Ship/-/0",
+        "Write docs/Bob/0"
+      ])
     }).pipe(Effect.scoped)
   )
 
@@ -56,15 +63,35 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
     }).pipe(Effect.scoped)
   )
 
+  it.effect("deletes a row on the server and in every view", () =>
+    Effect.gen(function* () {
+      // Arrange
+      const sql = yield* SqlClient.SqlClient
+      const { org, todos, items } = yield* openOrg("delete")
+      // Act
+      yield* todos.delete(`${org}-ship`)
+      // Assert
+      const rows = yield* sql`SELECT id FROM todos WHERE id = ${`${org}-ship`}`
+      const after = yield* waitFor(items, (r) => r.rows.length === 3)
+      assert.strictEqual(rows.length, 0)
+      assert.deepStrictEqual(labels(after.rows), ["Buy milk/Alice/0", "Write docs/Bob/0", "Already done/Alice/1"])
+    }).pipe(Effect.scoped)
+  )
+
   it.effect("follows a rename made through the query collection", () =>
     Effect.gen(function* () {
       // Arrange
-      const { org, users, open } = yield* openOrg("rename")
+      const { org, users, items } = yield* openOrg("rename")
       // Act
       yield* users.update(`${org}-bob`, { name: "Robert" })
       // Assert
-      const renamed = yield* waitFor(open, (r) => r.rows.some((x) => x.assignee === "Robert"))
-      assert.deepStrictEqual(labels(renamed.rows), ["Buy milk/Alice", "Ship/-", "Write docs/Robert"])
+      const renamed = yield* waitFor(items, (r) => r.rows.some((x) => x.assignee === "Robert"))
+      assert.deepStrictEqual(labels(renamed.rows), [
+        "Buy milk/Alice/0",
+        "Ship/-/0",
+        "Write docs/Robert/0",
+        "Already done/Alice/1"
+      ])
     }).pipe(Effect.scoped)
   )
 
@@ -72,13 +99,13 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
     Effect.gen(function* () {
       // Arrange
       const sql = yield* SqlClient.SqlClient
-      const { org, open } = yield* openOrg("external")
+      const { org, items } = yield* openOrg("external")
       // Act
       yield* sql`INSERT INTO todos (id, "orgId", "assigneeId", title, done)
         VALUES (${`${org}-alpha`}, ${org}, ${`${org}-alice`}, 'Alpha', false)`
       // Assert
-      const result = yield* waitFor(open, (r) => r.rows.length === 4)
-      assert.deepStrictEqual(labels(result.rows), ["Alpha/Alice", "Buy milk/Alice", "Ship/-", "Write docs/Bob"])
+      const result = yield* waitFor(items, (r) => r.rows.length === 5)
+      assert.deepStrictEqual(labels(result.rows), ["Alpha/Alice/0", ...seeded])
     }).pipe(Effect.scoped)
   )
 
@@ -98,12 +125,12 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
   it.effect("inserts with a key the client generated", () =>
     Effect.gen(function* () {
       // Arrange
-      const { org, todos, open } = yield* openOrg("insert")
+      const { org, todos, items } = yield* openOrg("insert")
       // Act
       yield* todos.insert({ id: `${org}-beta`, orgId: org, assigneeId: `${org}-bob`, title: "Beta", done: false })
       // Assert
-      const result = yield* waitFor(open, (r) => r.rows.length === 4)
-      assert.deepStrictEqual(labels(result.rows), ["Beta/Bob", "Buy milk/Alice", "Ship/-", "Write docs/Bob"])
+      const result = yield* waitFor(items, (r) => r.rows.length === 5)
+      assert.deepStrictEqual(labels(result.rows), ["Beta/Bob/0", ...seeded])
     }).pipe(Effect.scoped)
   )
 
@@ -123,7 +150,7 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
     Effect.gen(function* () {
       // Arrange
       const { api } = yield* WarpClient
-      const resolve = (orgId: string) => api.warp.resolveShape({ params: { name: "orgTodos" }, payload: { orgId } })
+      const resolve = (orgId: string) => api.warp.resolveShape({ params: { name: "todos" }, payload: { orgId } })
       // Act
       const [a, b, c] = yield* Effect.all([resolve("share"), resolve("share"), resolve("share-other")])
       // Assert
