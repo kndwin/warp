@@ -14,7 +14,7 @@ const conventions: ReadonlyArray<Convention> = [
   { suffix: ".pure.map.ts", pattern: /^map[A-Z]\w*To[A-Z]\w*$/, expected: "mapXToY" },
   { suffix: ".pure.predicate.ts", pattern: /^(is|has|should)[A-Z]/, expected: "is…, has… or should…" },
   { suffix: ".pure.ts", pattern: /^(get|compose)[A-Z]/, expected: "get… or compose…" },
-  { suffix: ".make.ts", pattern: /^make([A-Z]\w*)?$/, expected: "make or make…" },
+  { suffix: ".make.ts", pattern: /^(make([A-Z]\w*)?|Service)$/, expected: "make, make…, or Service" },
   {
     suffix: ".build.ts",
     pattern: /^(make|load|run|compile|watch|scan)([A-Z]\w*)?$/,

@@ -22,10 +22,12 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("persistenc
       // Arrange
       const org = yield* seedOrg("offline-todos")
       const store = yield* Layer.build(CollectionStore.layerMemory)
-      const online = yield* DurableStreamCollection.make(TodosCollection, { orgId: org }).pipe(Effect.provide(store))
+      const online = yield* DurableStreamCollection.make(TodosCollection.definition, { orgId: org }).pipe(
+        Effect.provide(store)
+      )
       yield* waitFor(SubscriptionRef.changes(online.status), (s) => s === "ready")
       // Act
-      const offline = yield* DurableStreamCollection.make(TodosCollection, { orgId: org }).pipe(
+      const offline = yield* DurableStreamCollection.make(TodosCollection.definition, { orgId: org }).pipe(
         Effect.provide(store),
         Effect.provide(Offline)
       )
@@ -40,10 +42,10 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("persistenc
       // Arrange
       const org = yield* seedOrg("offline-users")
       const store = yield* Layer.build(CollectionStore.layerMemory)
-      const online = yield* QueryCollection.make(UsersCollection, { orgId: org }).pipe(Effect.provide(store))
+      const online = yield* QueryCollection.make(UsersCollection.definition, { orgId: org }).pipe(Effect.provide(store))
       yield* waitFor(SubscriptionRef.changes(online.status), (s) => s === "ready")
       // Act
-      const offline = yield* QueryCollection.make(UsersCollection, { orgId: org }).pipe(
+      const offline = yield* QueryCollection.make(UsersCollection.definition, { orgId: org }).pipe(
         Effect.provide(store),
         Effect.provide(Offline)
       )

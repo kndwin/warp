@@ -1,7 +1,19 @@
 import { type Mutation, ShapeMessageSchema } from "@warp/schema/ProtocolSchema"
 import type * as Shape from "@warp/schema/Shape"
 import type * as Table from "@warp/schema/Table"
-import { Deferred, Effect, Match, Option, Predicate, Schedule, Schema, Stream, SubscriptionRef } from "effect"
+import {
+  Context,
+  Deferred,
+  Effect,
+  Layer,
+  Match,
+  Option,
+  Predicate,
+  Schedule,
+  Schema,
+  Stream,
+  SubscriptionRef
+} from "effect"
 import type { Scope } from "effect"
 import type { HttpClient } from "effect/http"
 import * as CollectionCore from "../../platform/collection/collection.make.ts"
@@ -186,3 +198,21 @@ export const make = <S extends Shape.Any>(
       delete: (key) => write(key, { _tag: "delete", table: table.name, key }, () => undefined)
     }
   })
+
+export type Opened<S extends Shape.Any> = Collection<Shape.Row<S>, Create<S>, Partial<Shape.Row<S>>> & {
+  readonly params: Shape.Params<S>
+}
+
+export const Service =
+  <Self>() =>
+  <const Id extends string, S extends Shape.Any>(id: Id, definition: Definition<S>) => {
+    const Tag = Context.Service<Self, Opened<S>>()(id)
+    return class extends Tag {
+      static readonly definition = definition
+      static readonly layer = (params: Shape.Params<S>) =>
+        Layer.effect(
+          Tag,
+          Effect.map(make(definition, params), (collection): Opened<S> => ({ ...collection, params }))
+        )
+    }
+  }

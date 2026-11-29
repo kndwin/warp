@@ -1,8 +1,8 @@
 import { Command } from "@effect/ui"
 import { Effect, Schema } from "effect"
 import { TodoListMessageSchema } from "./todo-list.schema.ts"
+import { TodosCollection } from "./todo.collection.ts"
 import { TodoPatchSchema } from "./todo.schema.ts"
-import { TodoSync } from "./todo.service.ts"
 
 export class InsertTodo extends Command.Service<InsertTodo>()("example-todo/InsertTodo", {
   args: { title: Schema.String },
@@ -10,9 +10,11 @@ export class InsertTodo extends Command.Service<InsertTodo>()("example-todo/Inse
 }) {
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
-      const sync = yield* TodoSync
+      const todos = yield* TodosCollection
       return ({ title }) =>
-        sync.insert({ title, assigneeId: null }).pipe(
+        Effect.suspend(() =>
+          todos.insert({ id: crypto.randomUUID(), orgId: todos.params.orgId, assigneeId: null, title, done: false })
+        ).pipe(
           Effect.match({
             onSuccess: () => TodoListMessageSchema.Settled(),
             onFailure: (e) => TodoListMessageSchema.Failed({ reason: e.reason })
@@ -28,9 +30,9 @@ export class UpdateTodo extends Command.Service<UpdateTodo>()("example-todo/Upda
 }) {
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
-      const sync = yield* TodoSync
+      const todos = yield* TodosCollection
       return ({ id, patch }) =>
-        sync.update(id, patch).pipe(
+        todos.update(id, patch).pipe(
           Effect.match({
             onSuccess: () => TodoListMessageSchema.Settled(),
             onFailure: (e) => TodoListMessageSchema.Failed({ reason: e.reason })
@@ -46,9 +48,9 @@ export class DeleteTodo extends Command.Service<DeleteTodo>()("example-todo/Dele
 }) {
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
-      const sync = yield* TodoSync
+      const todos = yield* TodosCollection
       return ({ id }) =>
-        sync.delete(id).pipe(
+        todos.delete(id).pipe(
           Effect.match({
             onSuccess: () => TodoListMessageSchema.Settled(),
             onFailure: (e) => TodoListMessageSchema.Failed({ reason: e.reason })

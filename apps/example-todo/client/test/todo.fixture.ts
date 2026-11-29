@@ -94,8 +94,8 @@ export const labels = (rows: ReadonlyArray<TodoItem>) =>
 export const openOrg = (org: string) =>
   Effect.gen(function* () {
     yield* seedOrg(org)
-    const todos = yield* DurableStreamCollection.make(TodosCollection, { orgId: org })
-    const users = yield* QueryCollection.make(UsersCollection, { orgId: org })
+    const todos = yield* DurableStreamCollection.make(TodosCollection.definition, { orgId: org })
+    const users = yield* QueryCollection.make(UsersCollection.definition, { orgId: org })
     const items = TodoItemsQuery(todos, users)
     yield* waitFor(items, (r) => r.status === "ready" && r.rows.length === 4)
     return { org, todos, users, items }

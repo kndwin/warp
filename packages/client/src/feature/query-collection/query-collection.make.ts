@@ -1,4 +1,4 @@
-import { type Duration, Effect, Match, Option, Schedule, Schema, SubscriptionRef } from "effect"
+import { Context, type Duration, Effect, Layer, Match, Option, Schedule, Schema, SubscriptionRef } from "effect"
 import type { Scope } from "effect"
 import * as CollectionCore from "../../platform/collection/collection.make.ts"
 import type { Collection, SyncedChanges } from "../../platform/collection/collection.make.ts"
@@ -145,3 +145,19 @@ export const make = <P, Row, R>(
         )
     }
   })
+
+export type Opened<P, Row> = QueryCollection<Row> & { readonly params: P }
+
+export const Service =
+  <Self>() =>
+  <const Id extends string, P, Row, R>(id: Id, definition: Definition<P, Row, R>) => {
+    const Tag = Context.Service<Self, Opened<P, Row>>()(id)
+    return class extends Tag {
+      static readonly definition = definition
+      static readonly layer = (params: P) =>
+        Layer.effect(
+          Tag,
+          Effect.map(make(definition, params), (collection): Opened<P, Row> => ({ ...collection, params }))
+        )
+    }
+  }

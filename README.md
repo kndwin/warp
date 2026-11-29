@@ -34,7 +34,9 @@ The client is an [effect-ui](https://github.com/Effect-TS/ui) app styled with [w
 v0.0.14. `weft add` and `weft theme` wrote `client/src/platform/ui/` (components and the `brand` theme); that folder is
 weft's, so lint and format skip it. The todo list follows weft's component parts: `todo-list.{schema,define,update,
 view,command,subscription,component}.ts`. Its subscription streams a `LiveQuery`, and its commands (`InsertTodo`,
-`UpdateTodo`, `DeleteTodo`) are `Command.Service`s over the `TodoSync` service, which owns the two collections. Both
+`UpdateTodo`, `DeleteTodo`) are `Command.Service`s that call `insert`, `update` and `delete` on `TodosCollection`.
+Each collection is itself a service, declared in a `*.collection.ts` with `DurableStreamCollection.Service` or
+`QueryCollection.Service` and opened by its layer, so there's no hand-written sync service in between. Both
 collections persist to OPFS, so a reload with the server down still shows the last synced todos and users.
 
 `shared` declares only what the client sees. The server keeps its own `UserRecord` model, with the `passwordHash`

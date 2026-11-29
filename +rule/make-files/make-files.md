@@ -8,7 +8,8 @@ import * as Table from "@warp/schema/Table"
 Table.make("todos", Todo, { primaryKey: "id", filterable: ["orgId"] })
 ```
 
-- It must export `const make`.
+- It must export `const make`. It may also export `Service`, which builds a `Context.Service` class from the
+  same inputs (`class TodosCollection extends DurableStreamCollection.Service<TodosCollection>()(…) {}`).
 - It is a data module, so `+rule/pure-files/pure-files.md` applies: no effects at import or call time.
   `make` may return an Effect, a Stream or a Layer that runs later (`DurableStreamCollection.make`).
 - File names are kebab-case and say what they make: `table/table.make.ts`, `live-query/live-query.make.ts`.

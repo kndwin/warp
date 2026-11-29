@@ -14,9 +14,3 @@ export const TodoPatchSchema = Schema.Struct({
   assigneeId: Schema.optionalKey(Schema.NullOr(Schema.String))
 })
 export type TodoPatch = typeof TodoPatchSchema.Type
-
-export const NewTodoSchema = Schema.Struct({
-  title: Schema.String,
-  assigneeId: Schema.NullOr(Schema.String)
-})
-export type NewTodo = typeof NewTodoSchema.Type

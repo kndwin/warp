@@ -3,7 +3,7 @@ import { type User, UserSchema } from "@warp/example-todo-shared/DomainSchema"
 import { Effect } from "effect"
 import { AppClient } from "../../platform/api/app-client.service.ts"
 
-export const UsersCollection = QueryCollection.makeDefinition({
+export class UsersCollection extends QueryCollection.Service<UsersCollection>()("example-todo/Users", {
   getKey: (u: User) => u.id,
   fetch: ({ orgId }: { readonly orgId: string }) =>
     Effect.gen(function* () {
@@ -17,4 +17,4 @@ export const UsersCollection = QueryCollection.makeDefinition({
       const api = yield* AppClient
       return yield* api.users.rename({ params: { id: key }, payload: { name: patch.name ?? "" } })
     })
-})
+}) {}

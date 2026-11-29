@@ -8,7 +8,7 @@ names are allowed. Read a call site and you know what it does without opening th
 | `*.pure.ts`           | `get…` derives or looks up a value; `compose…` builds new data      | `getColumns`, `composeNormalized`                       |
 | `*.pure.map.ts`       | `mapXToY`: turns one representation into another                    | `mapExprToFragment`, `mapExprToPredicate`               |
 | `*.pure.predicate.ts` | `is…`, `has…`, `should…`: answers yes or no                         | `isConventionalSubject`                                 |
-| `*.make.ts`           | `make`, or `make…` for another constructor                          | `Table.make`, `Shape.makeInstance`, `Table.makeColumns` |
+| `*.make.ts`           | `make`, `make…` for another constructor, or `Service` for a class   | `Table.make`, `Shape.makeInstance`, `Table.makeColumns` |
 | `*.build.ts`          | `make`, `load`, `run`, `compile`, `watch` or `scan`, for Effects    | `scanRuleFiles`, `loadSubjects`                         |
 | `*.service.ts`        | every export is a PascalCase `Context.Service`                      | `Shapes`, `Mutations`, `WarpClient`                     |
 | `*.schema.ts`         | every export is a Schema named `…Schema`; its type drops the suffix | `ShapeMessageSchema` and `type ShapeMessage`            |
@@ -25,6 +25,9 @@ it's a mapper.
 Names follow [the naming cheatsheet](https://github.com/kettanaito/naming-cheatsheet): action,
 then high context, then low context, with no contractions. `set`, `reset`, `remove`, `delete`
 and `handle` change things, so they never name a pure function.
+
+`Service` follows effect's own idiom (`Context.Service`, `Command.Service`): a `*.make.ts` may export a
+`Service` that builds a `Context.Service` class, as `DurableStreamCollection.Service` does.
 
 ## ✅ a mapper
 
