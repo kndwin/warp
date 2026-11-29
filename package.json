@@ -3,25 +3,32 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "tsc --noEmit",
-    "test": "vitest run"
+    "check": "bun --bun x tsc -p tsconfig.json",
+    "lint": "bun --bun x oxlint --disable-nested-config -c oxlint.config.ts && bun tools/lint/src/feature/ast-grep/ast-grep.build.ts",
+    "fmt": "bun --bun x oxfmt",
+    "fmt:check": "bun --bun x oxfmt --check",
+    "test": "pnpm -r --workspace-concurrency=1 test",
+    "test:rules": "bun --bun x vitest run --config tools/lint/vitest.config.ts",
+    "ci": "pnpm fmt:check && pnpm lint && pnpm check && pnpm test && pnpm test:rules",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "@effect/platform-node": "4.1.7",
-    "@effect/sql-pg": "4.1.7",
-    "@effect/sql-sqlite-node": "4.1.7",
     "effect": "4.1.7"
   },
   "devDependencies": {
-    "@durable-streams/server": "0.3.9",
+    "@ast-grep/cli": "^0.51.3",
+    "@effect/platform-bun": "4.1.7",
     "@effect/vitest": "4.1.7",
-    "@types/node": "^26.6.11",
-    "fast-check": "^4.11.0",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "@types/node": "^22.20.7",
+    "bun": "1.4.5",
+    "effect-oxlint": "0.5.1",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   },
-  "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=22"
-  }
+  },
+  "packageManager": "pnpm@10.28.0"
 }

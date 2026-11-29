@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+  - apps/*
+
+onlyBuiltDependencies:
+  - bun
+  - "@ast-grep/cli"

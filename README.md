@@ -1,61 +1,91 @@
 # Warp: proof of concept
 
-An Effect-native sync engine. The server defines tables and shapes, clients
-hold collections, and the UI reads a local cache. This repo is the smallest
-build that proves the core ideas from the design doc end to end, on
-`effect@4.1.7`.
+An Effect-native sync engine. The server defines tables and shapes, clients hold collections, and the UI reads a local
+cache. This repo is the smallest build that proves the core ideas from the design doc end to end, on `effect@4.1.7`.
+
+## Develop
+
+Scripts run on Bun, which is installed as a dev dependency. Tests need Postgres; set `WARP_PG_URL` (default
+`postgres://warp@localhost:5433/warp_test`).
 
 ```bash
 pnpm install
-pnpm check   # tsc
-pnpm test    # needs Postgres; set WARP_PG_URL (default postgres://warp@localhost:5433/warp_test)
+pnpm run ci   # format, lint, typecheck, test and rule tests
 ```
+
+- Conventions are `+rule/<rule>/` folders whose docs run as tests (`pnpm test:rules`), copied from
+  [weft](https://github.com/kndwin/weft) and adapted for warp. Start at `+rule/allowed-file-kinds/allowed-file-kinds.md`.
+- Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/), checked by a pre-push hook
+  and in CI.
+- Use `pnpm run ci`, not `pnpm ci`: pnpm 10 reserves `ci` as a built-in command.
+
+## Packages
+
+| package        | what it is                                                                                 |
+| :------------- | :----------------------------------------------------------------------------------------- |
+| `@warp/schema` | `Table`, `Shape`, the `Expr` filter language and its two compilers, the sync protocol      |
+| `@warp/server` | the outbox trigger, shape logs on durable streams, the mutation endpoint                   |
+| `@warp/client` | `DurableStreamCollection`, `QueryCollection`, optimistic writes, `LiveQuery` (client join) |
+| `apps/todo`    | the example: todos over a durable stream, users from an HttpApi, joined on the client      |
 
 ## What it proves
 
-| Idea | Where | Proven by |
-|---|---|---|
-| `Model.Class` is the one table definition (db, wire and mutation variants) | `src/schema/Table.ts`, `examples/todo/domain.ts` | e2e |
-| One `Expr` AST, compiled to an `effect/sql` Fragment *and* to an in-memory predicate | `src/schema/Expr.ts` | `test/expr.test.ts`: 500 random expressions, Postgres == SQLite == `toPredicate` |
-| `Statement` reused as the SQL target (identifiers, params, `sql.and/or/in`, dialects), not as the AST | `Expr.toFragment` | same |
-| Outbox via trigger, so handlers use plain `SqlModel` repositories | `src/server/Outbox.ts`, `src/server/Mutations.ts` | e2e: writes via the repo, and via raw SQL, both sync |
-| Shape logs on real durable streams (`@durable-streams/server`), snapshot at a known outbox position, move-in / move-out | `src/server/Shapes.ts` | e2e: external insert arrives, moved row is deleted |
-| Identical shapes share one stream | `Shape.instantiate` | e2e |
-| Durable-stream reads as an Effect `Stream` (`Stream.paginate` over offsets, long-poll tail) | `src/client/DurableStream.ts` | e2e |
-| Two collection types behind one interface: `DurableStreamCollection` and `QueryCollection` (any HttpApi endpoint) | `src/client/*Collection.ts` | e2e |
-| Optimistic writes: txid settling (stream) and response settling (query), rollback on rejection | `src/client/Collection.ts` | e2e: visible before the server answers, rolled back on a CHECK violation |
-| Client-side join across both collection types, using the same Expr compiler | `src/client/LiveQuery.ts`, `examples/todo/client.ts` | e2e: rename via HttpApi shows up in the joined todo list |
+| Idea                                                                                               | Where                                                           | Proven by                                                    |
+| :------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------- | :----------------------------------------------------------- |
+| `Model.Class` is the one table definition (database, wire and mutation variants)                   | `@warp/schema/Table`, `apps/todo/.../domain.schema.ts`          | e2e                                                          |
+| One `Expr` AST, compiled to an `effect/sql` Fragment and to an in-memory predicate                 | `expr.dsl.ts`, `expr.pure.map.ts`                               | `expr-agreement.test.ts`: Postgres == SQLite == predicate    |
+| `Statement` reused as the SQL target (identifiers, params, `sql.and/or/in`, dialects), not the AST | `mapExprToFragment`                                             | same                                                         |
+| Outbox via trigger, so mutation handlers use plain `SqlModel` repositories                         | `outbox.service.ts`, `mutations.service.ts`                     | e2e: writes through the repo and through plain SQL both sync |
+| Shape logs on real durable streams, snapshot at a known outbox position, move-in / move-out        | `shapes.service.ts`, `getMove` in `shapes.pure.ts`              | e2e                                                          |
+| Durable-stream reads as an Effect `Stream` (`Stream.paginate` over offsets, long-poll tail)        | `durable-stream.make.ts`                                        | e2e                                                          |
+| Two collection types behind one interface                                                          | `durable-stream-collection.make.ts`, `query-collection.make.ts` | e2e                                                          |
+| Optimistic writes: txid settling (stream), response settling (query), rollback on rejection        | `collection.make.ts`                                            | e2e                                                          |
+| Client-side join across both collection types, with the same Expr compiler                         | `live-query.make.ts`, `open-todos.make.ts`                      | e2e: a rename through the HttpApi shows in the joined list   |
+
+## How it works
+
+The no-comments rule keeps these notes here rather than in the code.
+
+- **Change capture.** A trigger writes `{txid, table, op, old, new}` for every row change into `warp_changes`, in the
+  same transaction as the write. It captures the old row atomically, so move-in/move-out is correct, and it captures
+  writes made outside Warp too.
+- **Commit order.** One advisory lock (`outboxLockId`) serializes tracked writes from their first change until commit,
+  so `warp_changes.id` order is commit order. A new shape takes its snapshot under the same lock, so no write lands
+  between reading the outbox position and reading the rows. The lock caps write throughput; a WAL source replaces it
+  later.
+- **Fan-out.** Shape creation and fan-out share a semaphore, so a new shape's position can't be skipped by a fan-out
+  batch in flight. Each change is tested against each shape on its table: old matches / new matches decides insert,
+  update, delete or skip (`getMove`).
+- **Settling.** A write applies to a pending layer at once. A durable-stream collection settles it when a change with
+  the write's txid arrives; the synced row and the dropped pending entry publish together, so nothing flickers. A txid
+  can arrive before the POST that caused it returns, so the collection remembers the txids it has seen. A query
+  collection settles on the handler's response, and drops any fetch that started before a write settled.
+- **Resume.** A collection resumes its stream from the last offset it applied, not from `-1`.
 
 ## Drift the property test catches
 
 Each of these was checked by breaking it on purpose and watching the test fail:
 
-- **Text ordering:** JS `<` compares UTF-16 code units, but Postgres `COLLATE "C"` and SQLite `BINARY` compare bytes. `toPredicate` compares by code point.
+- **Text ordering:** JS `<` compares UTF-16 code units, but Postgres `COLLATE "C"` and SQLite `BINARY` compare bytes.
+  `getComparison` compares by code point.
 - **`NOT IN` with a null in the list** is never true in SQL, and naive JS gets it wrong.
-- **SQLite `LIKE` is case-insensitive**, so `startsWith` compiles to `substr(...) = ?` on SQLite and `LIKE 'x%'` on Postgres.
-- **SQLite can't bind JS booleans.** The compiler emits `1` / `0` for SQLite. The test found this one.
+- **SQLite `LIKE` is case-insensitive**, so `startsWith` compiles to `substr(...) = ?` on SQLite and `LIKE 'x%'` on
+  Postgres.
+- **SQLite can't bind JS booleans.** The compiler emits `1` / `0` for SQLite.
 
 ## Decisions worth keeping
 
-- **Filterable columns are JSON primitives** (string, number, boolean, null), and text columns used in filters use `COLLATE "C"`. Timestamps and locale collation would need their own predicate semantics.
-- **Postgres column names match Model field names** (`"orgId"`), so `to_jsonb(row)` is already in Model shape. This holds for snapshots and outbox rows alike.
-- **Primary keys are plain fields in every variant**, generated on the client, so an optimistic insert has a key before the server sees it.
-- **A txid can arrive on the stream before the POST that caused it returns.** The collection remembers the txids it has seen, so that write still settles.
+- **Filterable columns are JSON primitives** (string, number, boolean, null), and text columns used in filters use
+  `COLLATE "C"`. Timestamps and locale collation would need their own predicate semantics.
+- **Postgres column names match Model field names** (`"orgId"`), so `to_jsonb(row)` is already in Model shape, for
+  snapshots and outbox rows alike.
+- **Primary keys are plain fields in every variant**, generated on the client, so an optimistic insert has a key before
+  the server sees it.
 
 ## Not in this proof
 
-- **Persistence.** There is no OPFS or IndexedDB yet; rows live in memory, but the collection already resumes from its last applied offset.
+- **Persistence.** No OPFS store yet; rows live in memory.
 - **Security and scale:** policies and auth, compaction and generations, `must-refetch`, and shape GC.
-- **Effect UI and the leader tab.** No effect-ui adapter yet. `LiveQuery` exposes a `Stream`, so it maps straight onto `Subscription.make`. There is also no multi-tab leader election.
-- **Outbox throughput.** Tracked writes are serialized by one advisory lock, which keeps id order equal to commit order but caps write throughput. A WAL source replaces it later.
-- **Write batching and live-query efficiency.** Mutations go one per request instead of being batched per microtask. Live queries recompute in full, with no incremental evaluation.
-
-## Layout
-
-```
-src/schema   Expr, Table, Shape, Protocol      shared by server and client
-src/server   Outbox, Shapes, Mutations, WarpServer
-src/client   DurableStream, Collection, DurableStreamCollection, QueryCollection, LiveQuery, WarpClient
-examples/todo  domain, server, client         todos (durable stream) + users (HttpApi)
-test         expr.test.ts, e2e.test.ts
-```
+- **Effect UI and multi-tab.** `LiveQuery` exposes a `Stream`, so it maps onto `Subscription.make`; no adapter yet, and
+  no leader election.
+- **Write batching and incremental live queries.** Mutations go one per request, and live queries recompute in full.
