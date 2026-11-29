@@ -1,6 +1,7 @@
 import { assert, layer } from "@effect/vitest"
 import * as DurableStreamCollection from "@warp/client/DurableStreamCollection"
 import { WarpClient } from "@warp/client/WarpClient"
+import { SettleStrategy } from "@warp/client/SettleStrategy"
 import { Effect, SubscriptionRef } from "effect"
 import { TodosCollection } from "../src/feature/todo/todo.collection.ts"
 import { AppClient } from "../src/platform/api/app-client.service.ts"
@@ -81,7 +82,8 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
       const todos = yield* DurableStreamCollection.make(
         DurableStreamCollection.makeDefinition({
           shape: TodosCollection.definition.shape,
-          onUpdate: ({ sync }) => sync.awaitMatch(() => false, { timeout: "200 millis" })
+          settleTimeout: "200 millis",
+          onUpdate: () => Effect.succeed(SettleStrategy.Match({ match: () => false }))
         }),
         { orgId: org }
       )
@@ -94,6 +96,25 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
     }).pipe(Effect.scoped)
   )
 
+  it.effect("drops a write's optimistic value when its handler returns None", () =>
+    Effect.gen(function* () {
+      // Arrange
+      const { org } = yield* openOrg("settle-none")
+      const todos = yield* DurableStreamCollection.make(
+        DurableStreamCollection.makeDefinition({
+          shape: TodosCollection.definition.shape,
+          onUpdate: () => Effect.succeed(SettleStrategy.None())
+        }),
+        { orgId: org }
+      )
+      yield* waitFor(SubscriptionRef.changes(todos.status), (status) => status === "ready")
+      // Act
+      yield* todos.update(`${org}-ship`, { done: true })
+      // Assert
+      assert.strictEqual(todos.get(`${org}-ship`)?.done, false)
+    }).pipe(Effect.scoped)
+  )
+
   it.effect("settles a write the server rewrites when settling by key", () =>
     Effect.gen(function* () {
       // Arrange
@@ -102,8 +123,8 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
       const todos = yield* DurableStreamCollection.make(
         DurableStreamCollection.makeDefinition({
           shape: TodosCollection.definition.shape,
-          settle: { by: "key" },
-          onUpdate: ({ key, patch }) => api.todos.update({ params: { id: key }, payload: patch })
+          onUpdate: ({ key, patch }) =>
+            api.todos.update({ params: { id: key }, payload: patch }).pipe(Effect.as(SettleStrategy.Key()))
         }),
         { orgId: org }
       )
@@ -123,8 +144,9 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
       const todos = yield* DurableStreamCollection.make(
         DurableStreamCollection.makeDefinition({
           shape: TodosCollection.definition.shape,
-          settle: { timeout: "500 millis" },
-          onUpdate: ({ key, patch }) => api.todos.update({ params: { id: key }, payload: patch })
+          settleTimeout: "500 millis",
+          onUpdate: ({ key, patch }) =>
+            api.todos.update({ params: { id: key }, payload: patch }).pipe(Effect.as(SettleStrategy.Values()))
         }),
         { orgId: org }
       )

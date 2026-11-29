@@ -17,11 +17,12 @@ import {
 } from "effect"
 import type { Scope } from "effect"
 import type { HttpClient } from "effect/http"
-import { Change, Mutation, type SettleBy } from "../../platform/change/change.constant.ts"
+import { Change, Mutation } from "../../platform/change/change.constant.ts"
 import { isChangeOf } from "../../platform/change/change.pure.predicate.ts"
 import * as CollectionCore from "../../platform/collection/collection.make.ts"
 import type { Collection } from "../../platform/collection/collection.make.ts"
 import { MutationFailed } from "../../platform/collection/collection.schema.ts"
+import { SettleStrategy } from "../../platform/settle/settle.constant.ts"
 import * as DurableStream from "../../platform/durable-stream/durable-stream.make.ts"
 import type { Batch } from "../../platform/durable-stream/durable-stream.schema.ts"
 import type { Snapshot } from "../../platform/store/store.schema.ts"
@@ -47,47 +48,28 @@ const fieldOf = (value: unknown, field: string): unknown =>
 
 const ParamsPayloadSchema = Schema.Record(Schema.String, Schema.Unknown)
 
-export interface Sync<Row> {
-  readonly awaitTxid: (
-    txid: string,
-    options?: { readonly timeout?: Duration.Input }
-  ) => Effect.Effect<void, MutationFailed>
-  readonly awaitMatch: (
-    match: (change: Change<Row>) => boolean,
-    options?: { readonly timeout?: Duration.Input }
-  ) => Effect.Effect<void, MutationFailed>
-  readonly awaitMutation: (options?: Settle<Row, any>) => Effect.Effect<void, MutationFailed>
-}
-
-export interface Settle<Row, New> {
-  readonly by?: SettleBy
-  readonly match?: (change: Change<Row>, mutation: Mutation<Row, New>) => boolean
-  readonly timeout?: Duration.Input
-}
+type Settle<S extends Shape.Any> = SettleStrategy<Shape.Row<S>, Create<S>>
 
 export interface Definition<S extends Shape.Any, R = never> {
   readonly shape: S
-  readonly settle?: Settle<Shape.Row<S>, Create<S>>
+  readonly settleTimeout?: Duration.Input
   readonly persist?: { readonly key: (params: Shape.Params<S>) => string }
   readonly onInsert?: (args: {
     readonly row: Create<S>
     readonly params: Shape.Params<S>
     readonly mutation: Mutation<Shape.Row<S>, Create<S>>
-    readonly sync: Sync<Shape.Row<S>>
-  }) => Effect.Effect<unknown, unknown, R>
+  }) => Effect.Effect<Settle<S>, unknown, R>
   readonly onUpdate?: (args: {
     readonly key: string
     readonly patch: Partial<Shape.Row<S>>
     readonly params: Shape.Params<S>
     readonly mutation: Mutation<Shape.Row<S>, Create<S>>
-    readonly sync: Sync<Shape.Row<S>>
-  }) => Effect.Effect<unknown, unknown, R>
+  }) => Effect.Effect<Settle<S>, unknown, R>
   readonly onDelete?: (args: {
     readonly key: string
     readonly params: Shape.Params<S>
     readonly mutation: Mutation<Shape.Row<S>, Create<S>>
-    readonly sync: Sync<Shape.Row<S>>
-  }) => Effect.Effect<unknown, unknown, R>
+  }) => Effect.Effect<Settle<S>, unknown, R>
 }
 
 export const makeDefinition = <S extends Shape.Any, R = never>(definition: Definition<S, R>) => definition
@@ -235,77 +217,65 @@ export const make = <S extends Shape.Any, R = never>(
       Effect.forkScoped
     )
 
-    const awaitDone = (done: Deferred.Deferred<void>, timeout: Duration.Input | undefined, reason: string) =>
+    const awaitDone = (done: Deferred.Deferred<void>, reason: string) =>
       Deferred.await(done).pipe(
         Effect.timeoutOrElse({
-          duration: timeout ?? definition.settle?.timeout ?? "15 seconds",
+          duration: definition.settleTimeout ?? "15 seconds",
           orElse: () => Effect.fail(new MutationFailed({ reason }))
         })
       )
 
-    const makeSync = (after: number, mutation: Mutation<Row, Create<S>>) => {
-      let used = false
-      const sync: Sync<Row> = {
-        awaitTxid: (txid, options) =>
-          Effect.gen(function* () {
-            used = true
-            if (seen.has(txid)) {
-              return
-            }
-            const done = yield* Deferred.make<void>()
-            const set = waiting.get(txid) ?? new Set()
-            waiting.set(txid, set.add(done))
-            yield* awaitDone(done, options?.timeout, `no change for txid ${txid}`).pipe(
-              Effect.ensuring(Effect.sync(() => set.delete(done)))
-            )
-          }),
-        awaitMatch: (match, options) =>
-          Effect.gen(function* () {
-            used = true
-            if (history.some((entry) => entry.seq > after && match(entry.change))) {
-              return
-            }
-            const matcher = { after, match, done: yield* Deferred.make<void>() }
-            matchers.add(matcher)
-            yield* awaitDone(matcher.done, options?.timeout, "no matching change arrived").pipe(
-              Effect.ensuring(Effect.sync(() => matchers.delete(matcher)))
-            )
-          }),
-        awaitMutation: (options) => {
-          const by = options?.by ?? definition.settle?.by ?? "values"
-          const match = options?.match ?? definition.settle?.match
-          return sync.awaitMatch(
-            (change) =>
-              Match.value(match).pipe(
-                Match.when(undefined, () => isChangeOf({ mutation, change, by })),
-                Match.orElse((custom) => custom(change, mutation))
-              ),
-            options
-          )
+    const awaitTxid = (txid: string) =>
+      Effect.gen(function* () {
+        if (seen.has(txid)) {
+          return
         }
-      }
-      return { sync, isUsed: () => used }
-    }
+        const done = yield* Deferred.make<void>()
+        const set = waiting.get(txid) ?? new Set()
+        waiting.set(txid, set.add(done))
+        yield* awaitDone(done, `no change for txid ${txid}`).pipe(Effect.ensuring(Effect.sync(() => set.delete(done))))
+      })
 
-    const send = (mutation: WireMutation) => (sync: Sync<Row>) =>
-      api.warp.mutate({ payload: { mutations: [mutation] } }).pipe(Effect.flatMap(({ txid }) => sync.awaitTxid(txid)))
+    const awaitMatch = (after: number, match: (change: Change<Row>) => boolean) =>
+      Effect.gen(function* () {
+        if (history.some((entry) => entry.seq > after && match(entry.change))) {
+          return
+        }
+        const matcher = { after, match, done: yield* Deferred.make<void>() }
+        matchers.add(matcher)
+        yield* awaitDone(matcher.done, "no matching change arrived").pipe(
+          Effect.ensuring(Effect.sync(() => matchers.delete(matcher)))
+        )
+      })
+
+    const settle = (after: number, mutation: Mutation<Row, Create<S>>, strategy: Settle<S>) =>
+      SettleStrategy.$match(strategy, {
+        TransactionId: ({ txid }) => awaitTxid(txid),
+        Values: () => awaitMatch(after, (change) => isChangeOf({ mutation, change, by: "values" })),
+        Key: () => awaitMatch(after, (change) => isChangeOf({ mutation, change, by: "key" })),
+        Match: ({ match }) => awaitMatch(after, (change) => match(change, mutation)),
+        Delay: ({ duration }) => Effect.sleep(duration),
+        None: () => Effect.void
+      })
+
+    const send = (mutation: WireMutation) =>
+      api.warp
+        .mutate({ payload: { mutations: [mutation] } })
+        .pipe(Effect.map(({ txid }): Settle<S> => SettleStrategy.TransactionId({ txid })))
 
     const write = (
       mutation: Mutation<Row, Create<S>>,
-      handler: (sync: Sync<Row>) => Effect.Effect<unknown, unknown, R>,
+      handler: Effect.Effect<Settle<S>, unknown, R>,
       apply: (row: Row | undefined) => Row | undefined
     ) =>
       Effect.gen(function* () {
-        const key = mutation.key
-        const { sync, isUsed } = makeSync(seq, mutation)
-        const p = yield* core.addPending(key, apply)
-        yield* handler(sync).pipe(
+        const after = seq
+        const p = yield* core.addPending(mutation.key, apply)
+        const strategy = yield* handler.pipe(
           Effect.provideContext(context),
           Effect.mapError((e) => new MutationFailed({ reason: reasonOf(e) }))
         )
-        if (!isUsed()) {
-          yield* sync.awaitMutation()
-        }
+        yield* settle(after, mutation, strategy)
         yield* core.dropPending(p)
       }).pipe(Effect.tapError(() => core.dropPendingFor(mutation.key, apply)))
 
@@ -320,16 +290,14 @@ export const make = <S extends Shape.Any, R = never>(
         const local = project(row)
         const mutation = Mutation.Insert<Row, Create<S>>({ key: String(fieldOf(row, table.primaryKey)), row })
         const onInsert = definition.onInsert
-        const handler = (sync: Sync<Row>) =>
-          onInsert?.({ row, params, mutation, sync }) ?? send({ _tag: "insert", table: table.name, value: row })(sync)
+        const handler = onInsert?.({ row, params, mutation }) ?? send({ _tag: "insert", table: table.name, value: row })
         return write(mutation, handler, () => local)
       },
       update: (key, patch) => {
         const mutation = Mutation.Update<Row, Create<S>>({ key, patch })
         const onUpdate = definition.onUpdate
-        const handler = (sync: Sync<Row>) =>
-          onUpdate?.({ key, patch, params, mutation, sync }) ??
-          send({ _tag: "update", table: table.name, key, patch })(sync)
+        const handler =
+          onUpdate?.({ key, patch, params, mutation }) ?? send({ _tag: "update", table: table.name, key, patch })
         return write(mutation, handler, (row) => {
           if (row === undefined) {
             return undefined
@@ -340,8 +308,7 @@ export const make = <S extends Shape.Any, R = never>(
       delete: (key) => {
         const mutation = Mutation.Delete<Row, Create<S>>({ key })
         const onDelete = definition.onDelete
-        const handler = (sync: Sync<Row>) =>
-          onDelete?.({ key, params, mutation, sync }) ?? send({ _tag: "delete", table: table.name, key })(sync)
+        const handler = onDelete?.({ key, params, mutation }) ?? send({ _tag: "delete", table: table.name, key })
         return write(mutation, handler, () => undefined)
       }
     }

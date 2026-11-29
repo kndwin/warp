@@ -22,19 +22,21 @@ export type Todo = Shape.Row<typeof TodoShape>
   | :--------------------------------- | :------------------------ | :----------------------------------------------- |
   | where rows come from               | `fetch(params)`, `getKey` | `shape` (its params and primary key)             |
   | `persist`                          | `{ key(params), row }`    | `{ key(params) }`; the row Schema is the shape's |
-  | `onInsert`, `onUpdate`, `onDelete` | return the saved row      | return `{ txid }`; default: Warp's `/mutations`  |
+  | `onInsert`, `onUpdate`, `onDelete` | return the saved row      | return a `SettleStrategy`; default: `/mutations` |
   | freshness                          | `refetchInterval`         | live; `settleTimeout` bounds a write's wait      |
 
-- A durable-stream write is synced when the change it produced comes back on the stream. By default the collection
-  waits for that itself after the handler returns (`awaitMutation`), so a handler is just the request:
-  - `settle: { by: "values" }` (the default) matches the key, and for an update every patched field
-    (`Equal.equals`). It can't be settled early by someone else's write, but it never settles if the server rewrites
-    a value (trims a title, stamps `updatedAt`), and the write fails after `timeout`.
-  - `settle: { by: "key" }` matches any change to the key after the write started, including a `Delete` when the
-    write moved the row out of the shape. Use it when the server rewrites values.
-  - `settle: { match: (change, mutation) => … }` decides it yourself.
-  - A handler that calls `sync.awaitTxid`, `sync.awaitMatch` or `sync.awaitMutation({ … })` settles its own write,
-    and the default doesn't run.
+- A durable-stream write is synced when the change it produced comes back on the stream. Each handler returns a
+  `SettleStrategy` (`@warp/client/SettleStrategy`) saying how to tell, and the collection waits for it before dropping
+  the write's pending value. `settleTimeout` (default 15 seconds) fails a wait that doesn't finish:
+  - `TransactionId({ txid })`: the change from that transaction. Exact; needs an endpoint that returns its txid.
+  - `Values()`: the same key, and for an update every patched field (`Equal.equals`). Someone else's write can't
+    settle it early, but it never settles if the server rewrites a value (trims a title, stamps `updatedAt`).
+  - `Key()`: any change to the key after the write started, including a `Delete` when the write moved the row out of
+    the shape. Use it when the server rewrites values.
+  - `Match({ match: (change, mutation) => … })`: your own predicate.
+  - `Delay({ duration })`: assume it synced after `duration`. The row can flicker back if the change arrives later.
+  - `None()`: settled once the handler returns. The row shows its synced value until the change arrives.
+  - Without a handler, the collection sends Warp's `/mutations` and waits on its `TransactionId`.
 - There is no hand-written service around a collection: commands and subscriptions `yield*` the collection and call
   `insert`, `update` and `delete` on it, and a `*.live-query.ts` joins open collections.
 - Any feature may import another feature's `*.collection.ts` (`+rule/feature-folders/feature-folders.md`).

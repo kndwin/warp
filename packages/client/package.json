@@ -14,7 +14,8 @@
     "./LiveQuery": "./src/feature/live-query/live-query.make.ts",
     "./CollectionStore": "./src/platform/store/store.service.ts",
     "./CollectionStoreSchema": "./src/platform/store/store.schema.ts",
-    "./Change": "./src/platform/change/change.constant.ts"
+    "./Change": "./src/platform/change/change.constant.ts",
+    "./SettleStrategy": "./src/platform/settle/settle.constant.ts"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests"
