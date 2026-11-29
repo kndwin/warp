@@ -1,6 +1,8 @@
 import { assert, layer } from "@effect/vitest"
+import * as DurableStreamCollection from "@warp/client/DurableStreamCollection"
 import { WarpClient } from "@warp/client/WarpClient"
 import { Effect, SubscriptionRef } from "effect"
+import { TodosCollection } from "../src/feature/todo/todo.collection.ts"
 import { SqlClient } from "effect/sql"
 import { labels, openOrg, TodoApp, waitFor } from "./todo.fixture.ts"
 
@@ -47,6 +49,33 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
         "Ship/-/0",
         "Write docs/Bob/0"
       ])
+    }).pipe(Effect.scoped)
+  )
+
+  it.effect("routes a write through the definition's own handler", () =>
+    Effect.gen(function* () {
+      // Arrange
+      const org = (yield* openOrg("handler")).org
+      const { api } = yield* WarpClient
+      const handled: Array<string> = []
+      const todos = yield* DurableStreamCollection.make(
+        DurableStreamCollection.makeDefinition({
+          shape: TodosCollection.definition.shape,
+          onUpdate: ({ key, patch }) =>
+            Effect.sync(() => handled.push(key)).pipe(
+              Effect.andThen(
+                api.warp.mutate({ payload: { mutations: [{ _tag: "update", table: "todos", key, patch }] } })
+              )
+            )
+        }),
+        { orgId: org }
+      )
+      yield* waitFor(SubscriptionRef.changes(todos.status), (status) => status === "ready")
+      // Act
+      yield* todos.update(`${org}-ship`, { done: true })
+      // Assert
+      assert.deepStrictEqual(handled, [`${org}-ship`])
+      assert.strictEqual(todos.get(`${org}-ship`)?.done, true)
     }).pipe(Effect.scoped)
   )
 

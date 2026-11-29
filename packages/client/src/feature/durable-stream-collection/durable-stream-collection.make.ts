@@ -1,9 +1,10 @@
-import { type Mutation, ShapeMessageSchema } from "@warp/schema/ProtocolSchema"
+import { type Mutation, type MutationResult, ShapeMessageSchema } from "@warp/schema/ProtocolSchema"
 import type * as Shape from "@warp/schema/Shape"
 import type * as Table from "@warp/schema/Table"
 import {
   Context,
   Deferred,
+  type Duration,
   Effect,
   Layer,
   Match,
@@ -36,42 +37,57 @@ const reasonOf = (e: unknown) =>
     Match.orElse((u) => String((u as { readonly message?: unknown }).message))
   )
 
-export interface Definition<S extends Shape.Any> {
+export interface Definition<S extends Shape.Any, R = never> {
   readonly shape: S
-  readonly settleTimeout?: number
+  readonly settleTimeout?: Duration.Input
+  readonly persist?: { readonly key: (params: Shape.Params<S>) => string }
+  readonly onInsert?: (args: {
+    readonly row: Create<S>
+    readonly params: Shape.Params<S>
+  }) => Effect.Effect<MutationResult, unknown, R>
+  readonly onUpdate?: (args: {
+    readonly key: string
+    readonly patch: Partial<Shape.Row<S>>
+    readonly params: Shape.Params<S>
+  }) => Effect.Effect<MutationResult, unknown, R>
+  readonly onDelete?: (args: {
+    readonly key: string
+    readonly params: Shape.Params<S>
+  }) => Effect.Effect<MutationResult, unknown, R>
 }
 
-export const makeDefinition = <S extends Shape.Any>(definition: Definition<S>) => definition
+export const makeDefinition = <S extends Shape.Any, R = never>(definition: Definition<S, R>) => definition
 
-export const make = <S extends Shape.Any>(
-  definition: Definition<S>,
+export const make = <S extends Shape.Any, R = never>(
+  definition: Definition<S, R>,
   params: Shape.Params<S>
 ): Effect.Effect<
   Collection<Shape.Row<S>, Create<S>, Partial<Shape.Row<S>>>,
   never,
-  WarpClient | HttpClient.HttpClient | Scope.Scope
+  WarpClient | HttpClient.HttpClient | Scope.Scope | R
 > =>
   Effect.gen(function* () {
     type Row = Shape.Row<S>
     const shape = definition.shape
     const { api } = yield* WarpClient
     const core = yield* CollectionCore.make<Row>()
+    const context = yield* Effect.context<R>()
     const table: Table.Any = shape.table
     const decodeRow = Schema.decodeUnknownEffect(shape.row) as (u: unknown) => Effect.Effect<Row, Schema.SchemaError>
     const decodeMessage = Schema.decodeUnknownEffect(ShapeMessageSchema)
     const seen = new Set<string>()
     const waiting = new Map<string, Deferred.Deferred<void>>()
 
-    const store = yield* Effect.serviceOption(CollectionStore)
+    const store = Option.flatMap(yield* Effect.serviceOption(CollectionStore), (s) =>
+      Option.map(Option.fromNullishOr(definition.persist), (p) => ({ store: s, key: p.key(params) }))
+    )
     const encodeRow = Schema.encodeEffect(shape.row) as (row: Row) => Effect.Effect<unknown, Schema.SchemaError>
     const payload = (yield* (
       Schema.encodeEffect(shape.params)(params) as Effect.Effect<unknown, Schema.SchemaError>
     ).pipe(Effect.orDie)) as Record<string, unknown>
-    const storeKey = `stream:${shape.name}:${JSON.stringify(payload)}`
-
     const cached = yield* Option.match(store, {
       onNone: () => Effect.succeed(Option.none<Snapshot>()),
-      onSome: (s) => s.load(storeKey)
+      onSome: ({ store: s, key }) => s.load(`stream:${key}`)
     })
     if (Option.isSome(cached)) {
       const rows: Array<readonly [string, Row]> = []
@@ -89,11 +105,11 @@ export const make = <S extends Shape.Any>(
 
     const persist = Option.match(store, {
       onNone: () => Effect.void,
-      onSome: (s) =>
+      onSome: ({ store: s, key: storeKey }) =>
         Effect.gen(function* () {
           const rows: Array<readonly [string, unknown]> = []
           for (const [key, row] of core.synced()) rows.push([key, yield* encodeRow(row)])
-          yield* s.save(storeKey, { source, offset, rows })
+          yield* s.save(`stream:${storeKey}`, { source, offset, rows })
         }).pipe(Effect.catchCause(() => Effect.void))
     })
 
@@ -167,12 +183,19 @@ export const make = <S extends Shape.Any>(
         )
       })
 
-    const write = (key: string, mutation: Mutation, apply: (row: Row | undefined) => Row | undefined) =>
+    const send = (mutation: Mutation) => api.warp.mutate({ payload: { mutations: [mutation] } })
+
+    const write = (
+      key: string,
+      handler: Effect.Effect<MutationResult, unknown, R>,
+      apply: (row: Row | undefined) => Row | undefined
+    ) =>
       Effect.gen(function* () {
         const p = yield* core.addPending(key, apply)
-        const result = yield* api.warp
-          .mutate({ payload: { mutations: [mutation] } })
-          .pipe(Effect.mapError((e) => new MutationFailed({ reason: reasonOf(e) })))
+        const result = yield* handler.pipe(
+          Effect.provideContext(context),
+          Effect.mapError((e) => new MutationFailed({ reason: reasonOf(e) }))
+        )
         p.txid = result.txid
         if (seen.has(result.txid)) return yield* core.dropPending(p)
         yield* awaitTxid(result.txid)
@@ -185,17 +208,25 @@ export const make = <S extends Shape.Any>(
       status: core.status,
       rows: core.rows,
       get: core.get,
-      insert: (value) => {
-        const record = value as Record<string, unknown>
+      insert: (row) => {
+        const record = row as Record<string, unknown>
         const local = project(record)
-        return write(String(record[table.primaryKey]), { _tag: "insert", table: table.name, value }, () => local)
+        const handler =
+          definition.onInsert?.({ row, params }) ?? send({ _tag: "insert", table: table.name, value: row })
+        return write(String(record[table.primaryKey]), handler, () => local)
       },
-      update: (key, patch) =>
-        write(key, { _tag: "update", table: table.name, key, patch }, (row) => {
+      update: (key, patch) => {
+        const handler =
+          definition.onUpdate?.({ key, patch, params }) ?? send({ _tag: "update", table: table.name, key, patch })
+        return write(key, handler, (row) => {
           if (row === undefined) return undefined
           return { ...row, ...patch }
-        }),
-      delete: (key) => write(key, { _tag: "delete", table: table.name, key }, () => undefined)
+        })
+      },
+      delete: (key) => {
+        const handler = definition.onDelete?.({ key, params }) ?? send({ _tag: "delete", table: table.name, key })
+        return write(key, handler, () => undefined)
+      }
     }
   })
 
@@ -205,7 +236,7 @@ export type Opened<S extends Shape.Any> = Collection<Shape.Row<S>, Create<S>, Pa
 
 export const Service =
   <Self>() =>
-  <const Id extends string, S extends Shape.Any>(id: Id, definition: Definition<S>) => {
+  <const Id extends string, S extends Shape.Any, R = never>(id: Id, definition: Definition<S, R>) => {
     const Tag = Context.Service<Self, Opened<S>>()(id)
     return class extends Tag {
       static readonly definition = definition

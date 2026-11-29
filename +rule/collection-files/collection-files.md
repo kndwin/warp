@@ -16,6 +16,15 @@ export type Todo = Shape.Row<typeof TodoShape>
 
 - Exports are collection services, made with `DurableStreamCollection.Service` or `QueryCollection.Service`, plus
   the types that go with them. A plain definition (`makeDefinition`) is named `…Collection` too.
+- Both kinds take the same options, so they read alike:
+
+  | option                             | `QueryCollection`         | `DurableStreamCollection`                        |
+  | :--------------------------------- | :------------------------ | :----------------------------------------------- |
+  | where rows come from               | `fetch(params)`, `getKey` | `shape` (its params and primary key)             |
+  | `persist`                          | `{ key(params), row }`    | `{ key(params) }`; the row Schema is the shape's |
+  | `onInsert`, `onUpdate`, `onDelete` | return the saved row      | return `{ txid }`; default: Warp's `/mutations`  |
+  | freshness                          | `refetchInterval`         | live; `settleTimeout` bounds a write's wait      |
+
 - There is no hand-written service around a collection: commands and subscriptions `yield*` the collection and call
   `insert`, `update` and `delete` on it, and a `*.live-query.ts` joins open collections.
 - Any feature may import another feature's `*.collection.ts` (`+rule/feature-folders/feature-folders.md`).

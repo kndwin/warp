@@ -5,5 +5,6 @@ import type * as Shape from "@warp/schema/Shape"
 export type Todo = Shape.Row<typeof TodoShape>
 
 export class TodosCollection extends DurableStreamCollection.Service<TodosCollection>()("example-todo/Todos", {
-  shape: TodoShape
+  shape: TodoShape,
+  persist: { key: ({ orgId }) => `todos:${orgId}` }
 }) {}
