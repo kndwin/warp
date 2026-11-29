@@ -1,7 +1,7 @@
 id: component-files/app-component
 language: TypeScript
 severity: error
-message: An app's *.component.ts exports an Html.component, or makes one from its *.define.ts. See +rule/component-files/component-files.md.
+message: An app's *.component.ts exports an Html.component, and makes it from its definition. See +rule/component-files/component-files.md.
 rule:
   kind: program
   not:

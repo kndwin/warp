@@ -16,22 +16,13 @@ export const kinds: Readonly<Record<string, ReadonlyArray<string>>> = {
     ".live-query.ts",
     ".migration.ts",
     ".component.ts",
-    ".define.ts",
     ".update.ts",
     ".view.ts",
     ".command.ts",
     ".subscription.ts",
     ".route.ts"
   ],
-  "component-parts": [
-    ".define.ts",
-    ".update.ts",
-    ".view.ts",
-    ".command.ts",
-    ".subscription.ts",
-    ".route.ts",
-    ".component.ts"
-  ],
+  "component-parts": [".update.ts", ".view.ts", ".command.ts", ".subscription.ts", ".route.ts", ".component.ts"],
   "component-files": [".component.ts"],
   "feature-folders": [".ts"],
   "pure-files": [
@@ -64,7 +55,6 @@ export const kinds: Readonly<Record<string, ReadonlyArray<string>>> = {
 
 export const fileKinds = [
   { suffix: ".component.ts", doc: "component-files" },
-  { suffix: ".define.ts", doc: "component-parts" },
   { suffix: ".update.ts", doc: "component-parts" },
   { suffix: ".view.ts", doc: "component-parts" },
   { suffix: ".command.ts", doc: "component-parts" },

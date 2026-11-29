@@ -1,7 +1,9 @@
 import { NodeHttpServer } from "@effect/platform-node"
 import { PgClient } from "@effect/sql-pg"
 import * as DurableStreamCollection from "@warp/client/DurableStreamCollection"
+import * as LiveQuery from "@warp/client/LiveQuery"
 import * as QueryCollection from "@warp/client/QueryCollection"
+import * as Expr from "@warp/schema/Expr"
 import { WarpClient } from "@warp/client/WarpClient"
 import { DurableStreamsServer } from "@warp/server/DurableStreamsServer"
 import { Effect, Layer, Option, Redacted, Stream } from "effect"
@@ -9,7 +11,6 @@ import { FetchHttpClient, HttpRouter, HttpServer } from "effect/http"
 import { SqlClient } from "effect/sql"
 import { createServer } from "node:http"
 import { TodosCollection } from "../src/feature/todo/todo.collection.ts"
-import { TodoItemsQuery } from "../src/feature/todo/todo.live-query.ts"
 import type { TodoItem } from "../src/feature/todo/todo.schema.ts"
 import { UsersCollection } from "../src/feature/user/user.collection.ts"
 import { AppClient } from "../src/platform/api/app-client.service.ts"
@@ -82,7 +83,12 @@ export const openOrg = (org: string) =>
     yield* seedOrg(org)
     const todos = yield* DurableStreamCollection.make(TodosCollection.definition, { orgId: org })
     const users = yield* QueryCollection.make(UsersCollection.definition, { orgId: org })
-    const items = TodoItemsQuery({ todos, users })
+    const items = LiveQuery.make({
+      from: { t: todos },
+      join: { with: { u: users }, on: (c) => Expr.eq(c.t.assigneeId, c.u.id), kind: "left" },
+      orderBy: (c) => [c.t.done, c.t.title],
+      select: ({ t, u }): TodoItem => ({ id: t.id, title: t.title, done: t.done, assignee: u?.name ?? null })
+    })
     yield* waitFor(items, (r) => r.status === "ready" && r.rows.length === 4)
     return { org, todos, users, items }
   })

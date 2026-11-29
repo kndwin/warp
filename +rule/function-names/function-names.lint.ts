@@ -29,7 +29,6 @@ const conventions: ReadonlyArray<Convention> = [
     pattern: /^([A-Z]\w*|on[A-Z]\w*)$/,
     expected: "a PascalCase component, or on… for a handler"
   },
-  { suffix: ".define.ts", pattern: /^[A-Z]\w*Def$/, expected: "…Def", every: true },
   {
     suffix: ".update.ts",
     pattern: /^(update|handle[A-Z]\w*)$/,
