@@ -1,17 +1,8 @@
 import { Command } from "@effect/ui"
-import type { MutationFailed } from "@warp/client/CollectionSchema"
 import { Effect, Schema } from "effect"
-import { TodoPatchSchema } from "../../platform/sync/sync.schema.ts"
-import { TodoSync } from "../../platform/sync/todo-sync.service.ts"
 import { TodoListMessageSchema } from "./todo-list.schema.ts"
-
-const settle = (write: Effect.Effect<void, MutationFailed>) =>
-  write.pipe(
-    Effect.match({
-      onSuccess: () => TodoListMessageSchema.Settled(),
-      onFailure: (e) => TodoListMessageSchema.Failed({ reason: e.reason })
-    })
-  )
+import { TodoPatchSchema } from "./todo.schema.ts"
+import { TodoSync } from "./todo.service.ts"
 
 export class InsertTodo extends Command.Service<InsertTodo>()("example-todo/InsertTodo", {
   args: { title: Schema.String },
@@ -20,7 +11,13 @@ export class InsertTodo extends Command.Service<InsertTodo>()("example-todo/Inse
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
       const sync = yield* TodoSync
-      return ({ title }) => settle(sync.insert({ title, assigneeId: null }))
+      return ({ title }) =>
+        sync.insert({ title, assigneeId: null }).pipe(
+          Effect.match({
+            onSuccess: () => TodoListMessageSchema.Settled(),
+            onFailure: (e) => TodoListMessageSchema.Failed({ reason: e.reason })
+          })
+        )
     })
   )
 }
@@ -32,7 +29,13 @@ export class UpdateTodo extends Command.Service<UpdateTodo>()("example-todo/Upda
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
       const sync = yield* TodoSync
-      return ({ id, patch }) => settle(sync.update(id, patch))
+      return ({ id, patch }) =>
+        sync.update(id, patch).pipe(
+          Effect.match({
+            onSuccess: () => TodoListMessageSchema.Settled(),
+            onFailure: (e) => TodoListMessageSchema.Failed({ reason: e.reason })
+          })
+        )
     })
   )
 }
@@ -44,7 +47,13 @@ export class DeleteTodo extends Command.Service<DeleteTodo>()("example-todo/Dele
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
       const sync = yield* TodoSync
-      return ({ id }) => settle(sync.delete(id))
+      return ({ id }) =>
+        sync.delete(id).pipe(
+          Effect.match({
+            onSuccess: () => TodoListMessageSchema.Settled(),
+            onFailure: (e) => TodoListMessageSchema.Failed({ reason: e.reason })
+          })
+        )
     })
   )
 }

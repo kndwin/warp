@@ -1,16 +1,18 @@
 import { DurableStreamTestServer } from "@durable-streams/server"
 import { NodeHttpServer } from "@effect/platform-node"
 import { PgClient } from "@effect/sql-pg"
+import * as DurableStreamCollection from "@warp/client/DurableStreamCollection"
+import * as QueryCollection from "@warp/client/QueryCollection"
 import { WarpClient } from "@warp/client/WarpClient"
 import { Context, Effect, Layer, Option, Redacted, Stream } from "effect"
 import { FetchHttpClient, HttpRouter, HttpServer } from "effect/http"
 import { SqlClient } from "effect/sql"
 import { createServer } from "node:http"
-import * as TodoItems from "../src/platform/sync/todo-items.make.ts"
-import * as Todos from "../src/platform/sync/todos.make.ts"
-import * as Users from "../src/platform/sync/users.make.ts"
-import { AppClient } from "../src/platform/sync/app-client.service.ts"
-import type { TodoItem } from "../src/platform/sync/sync.schema.ts"
+import { TodosCollection } from "../src/feature/todo/todo.collection.ts"
+import { TodoItemsQuery } from "../src/feature/todo/todo.live-query.ts"
+import type { TodoItem } from "../src/feature/todo/todo.schema.ts"
+import { UsersCollection } from "../src/feature/user/user.collection.ts"
+import { AppClient } from "../src/platform/api/app-client.service.ts"
 import * as Server from "@warp/example-todo-server/Server"
 
 const pgUrl = process.env["WARP_PG_URL"] ?? "postgres://warp@localhost:5433/warp_test"
@@ -92,9 +94,9 @@ export const labels = (rows: ReadonlyArray<TodoItem>) =>
 export const openOrg = (org: string) =>
   Effect.gen(function* () {
     yield* seedOrg(org)
-    const todos = yield* Todos.make({ orgId: org })
-    const users = yield* Users.make({ orgId: org })
-    const items = TodoItems.make(todos, users)
+    const todos = yield* DurableStreamCollection.make(TodosCollection, { orgId: org })
+    const users = yield* QueryCollection.make(UsersCollection, { orgId: org })
+    const items = TodoItemsQuery(todos, users)
     yield* waitFor(items, (r) => r.status === "ready" && r.rows.length === 4)
     return { org, todos, users, items }
   })

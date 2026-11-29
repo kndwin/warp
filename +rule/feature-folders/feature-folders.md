@@ -16,8 +16,10 @@ src/
 - **platform/** holds what several features share (`platform/expr`, `platform/collection`,
   `platform/durable-stream`), and composition, which is allowed to import features
   (`platform/warp-server`).
-- **A feature never imports another feature.** If two features need the same thing, it moves to
-  `platform/`. If something needs to put features together, it lives in `platform/`.
+- **A feature never imports another feature**, with one exception: another feature's `*.collection.ts`. A
+  collection definition is data, like a Schema, and a feature's views often join collections that other features
+  own (todos show their assignee, a user). Anything else two features need moves to `platform/`, and anything that
+  puts features together lives in `platform/`.
 
 Imports go one way: `platform/<shared>` ← `feature/*` ← `platform/<composition>`. Packages import
 each other only through `package.json` `exports`.
@@ -28,6 +30,14 @@ each other only through `package.json` `exports`.
 import type { GetGreetingInput } from "../../platform/text/text.schema.ts"
 
 export const getGreeting = ({ name }: GetGreetingInput) => `Hello, ${name}`
+```
+
+## ✅ a feature using another feature's collection
+
+```ts good path=packages/__rules__/src/feature/todo/todo.live-query.ts
+import { UsersCollection } from "../user/user.collection.ts"
+
+export const AssigneesQuery = () => UsersCollection
 ```
 
 ## ❌ a file outside feature/ and platform/ → feature-folders/layout

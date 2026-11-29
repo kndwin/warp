@@ -24,10 +24,16 @@ const reasonOf = (e: unknown) =>
     Match.orElse((u) => String((u as { readonly message?: unknown }).message))
   )
 
+export interface Definition<S extends Shape.Any> {
+  readonly shape: S
+  readonly settleTimeout?: number
+}
+
+export const makeDefinition = <S extends Shape.Any>(definition: Definition<S>) => definition
+
 export const make = <S extends Shape.Any>(
-  shape: S,
-  params: Shape.Params<S>,
-  options?: { readonly settleTimeout?: number }
+  definition: Definition<S>,
+  params: Shape.Params<S>
 ): Effect.Effect<
   Collection<Shape.Row<S>, Create<S>, Partial<Shape.Row<S>>>,
   never,
@@ -35,6 +41,7 @@ export const make = <S extends Shape.Any>(
 > =>
   Effect.gen(function* () {
     type Row = Shape.Row<S>
+    const shape = definition.shape
     const { api } = yield* WarpClient
     const core = yield* CollectionCore.make<Row>()
     const table: Table.Any = shape.table
@@ -141,7 +148,7 @@ export const make = <S extends Shape.Any>(
         waiting.set(txid, d)
         yield* Deferred.await(d).pipe(
           Effect.timeoutOrElse({
-            duration: options?.settleTimeout ?? 10_000,
+            duration: definition.settleTimeout ?? 10_000,
             orElse: () => Effect.fail(new MutationFailed({ reason: `no change for txid ${txid}` }))
           }),
           Effect.ensuring(Effect.sync(() => waiting.delete(txid)))

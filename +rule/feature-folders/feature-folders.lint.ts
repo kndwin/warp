@@ -53,11 +53,12 @@ export default RuleModule.make(import.meta.url, {
             Match.orElse(() => "")
           )
           const other = featureOf(target)
-          return Match.value(own !== undefined && other !== undefined && other !== own && srcOf(target) === src).pipe(
+          const crosses = own !== undefined && other !== undefined && other !== own && srcOf(target) === src
+          return Match.value(crosses && !target.endsWith(".collection.ts")).pipe(
             Match.when(true, () =>
               RuleModule.makeReport(
                 node,
-                `feature/${own} imports feature/${other}. Move what they share into platform/, or let platform/ compose them. ${see}`
+                `feature/${own} imports feature/${other}. Only a *.collection.ts may cross features; move the rest into platform/, or let platform/ compose them. ${see}`
               )
             ),
             Match.orElse(() => Effect.void)

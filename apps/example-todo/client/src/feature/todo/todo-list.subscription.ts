@@ -1,6 +1,6 @@
 import { Subscription } from "@effect/ui"
 import { Effect, Stream } from "effect"
-import { TodoSync } from "../../platform/sync/todo-sync.service.ts"
+import { TodoSync } from "./todo.service.ts"
 import { TodoListDef } from "./todo-list.define.ts"
 import { TodoListMessageSchema } from "./todo-list.schema.ts"
 

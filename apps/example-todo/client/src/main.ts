@@ -4,10 +4,10 @@ import { CollectionStore } from "@warp/client/CollectionStore"
 import { WarpClient } from "@warp/client/WarpClient"
 import { Effect, Layer } from "effect"
 import { FetchHttpClient } from "effect/http"
-import { DeleteTodo, InsertTodo, UpdateTodo } from "./feature/todo-list/todo-list.command.ts"
-import { TodoList } from "./feature/todo-list/todo-list.component.ts"
-import { AppClient } from "./platform/sync/app-client.service.ts"
-import { TodoSync } from "./platform/sync/todo-sync.service.ts"
+import { DeleteTodo, InsertTodo, UpdateTodo } from "./feature/todo/todo-list.command.ts"
+import { TodoList } from "./feature/todo/todo-list.component.ts"
+import { AppClient } from "./platform/api/app-client.service.ts"
+import { TodoSync } from "./feature/todo/todo.service.ts"
 
 const api = `${location.origin}/api`
 

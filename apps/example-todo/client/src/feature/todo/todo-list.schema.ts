@@ -1,7 +1,7 @@
 import { UiSchema } from "@effect/ui"
 import { StatusSchema } from "@warp/client/CollectionSchema"
 import { Schema } from "effect"
-import { TodoItemSchema } from "../../platform/sync/sync.schema.ts"
+import { TodoItemSchema } from "./todo.schema.ts"
 
 export const TodoListModelSchema = Schema.Struct({
   status: StatusSchema,

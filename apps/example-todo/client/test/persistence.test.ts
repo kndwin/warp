@@ -1,11 +1,13 @@
 import { assert, layer } from "@effect/vitest"
 import { CollectionStore } from "@warp/client/CollectionStore"
+import * as DurableStreamCollection from "@warp/client/DurableStreamCollection"
+import * as QueryCollection from "@warp/client/QueryCollection"
 import { WarpClient } from "@warp/client/WarpClient"
 import { Effect, Layer, SubscriptionRef } from "effect"
 import { FetchHttpClient } from "effect/http"
-import * as Todos from "../src/platform/sync/todos.make.ts"
-import * as Users from "../src/platform/sync/users.make.ts"
-import { AppClient } from "../src/platform/sync/app-client.service.ts"
+import { TodosCollection } from "../src/feature/todo/todo.collection.ts"
+import { UsersCollection } from "../src/feature/user/user.collection.ts"
+import { AppClient } from "../src/platform/api/app-client.service.ts"
 import { seedOrg, TodoApp, waitFor } from "./todo.fixture.ts"
 
 const unreachable = "http://127.0.0.1:9"
@@ -20,10 +22,13 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("persistenc
       // Arrange
       const org = yield* seedOrg("offline-todos")
       const store = yield* Layer.build(CollectionStore.layerMemory)
-      const online = yield* Todos.make({ orgId: org }).pipe(Effect.provide(store))
+      const online = yield* DurableStreamCollection.make(TodosCollection, { orgId: org }).pipe(Effect.provide(store))
       yield* waitFor(SubscriptionRef.changes(online.status), (s) => s === "ready")
       // Act
-      const offline = yield* Todos.make({ orgId: org }).pipe(Effect.provide(store), Effect.provide(Offline))
+      const offline = yield* DurableStreamCollection.make(TodosCollection, { orgId: org }).pipe(
+        Effect.provide(store),
+        Effect.provide(Offline)
+      )
       // Assert
       assert.strictEqual(yield* SubscriptionRef.get(offline.status), "cached")
       assert.strictEqual((yield* SubscriptionRef.get(offline.rows)).size, 4)
@@ -35,10 +40,13 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("persistenc
       // Arrange
       const org = yield* seedOrg("offline-users")
       const store = yield* Layer.build(CollectionStore.layerMemory)
-      const online = yield* Users.make({ orgId: org }).pipe(Effect.provide(store))
+      const online = yield* QueryCollection.make(UsersCollection, { orgId: org }).pipe(Effect.provide(store))
       yield* waitFor(SubscriptionRef.changes(online.status), (s) => s === "ready")
       // Act
-      const offline = yield* Users.make({ orgId: org }).pipe(Effect.provide(store), Effect.provide(Offline))
+      const offline = yield* QueryCollection.make(UsersCollection, { orgId: org }).pipe(
+        Effect.provide(store),
+        Effect.provide(Offline)
+      )
       // Assert
       const names = [...(yield* SubscriptionRef.get(offline.rows)).values()].map((u) => u.name)
       assert.strictEqual(yield* SubscriptionRef.get(offline.status), "cached")

@@ -4,4 +4,4 @@ import type * as Shape from "@warp/schema/Shape"
 
 export type Todo = Shape.Row<typeof TodoShape>
 
-export const make = (params: { readonly orgId: string }) => DurableStreamCollection.make(TodoShape, params)
+export const TodosCollection = DurableStreamCollection.makeDefinition({ shape: TodoShape })
