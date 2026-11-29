@@ -39,9 +39,11 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
       const { org, todos, items } = yield* openOrg("settle")
       // Act
       yield* todos.update(`${org}-done`, { done: false })
+      const settled = todos.get(`${org}-done`)?.done
       // Assert
       const [row] = yield* sql<{ readonly done: boolean }>`SELECT done FROM todos WHERE id = ${`${org}-done`}`
       const after = yield* waitFor(items, (r) => r.rows.every((x) => !x.done))
+      assert.strictEqual(settled, false)
       assert.strictEqual(row?.done, false)
       assert.deepStrictEqual(labels(after.rows), [
         "Already done/Alice/0",
@@ -68,6 +70,26 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
       const [row] = yield* sql<{ readonly done: boolean }>`SELECT done FROM todos WHERE id = ${`${org}-ship`}`
       assert.strictEqual(row?.done, true)
       assert.strictEqual(todos.get(`${org}-ship`)?.done, true)
+    }).pipe(Effect.scoped)
+  )
+
+  it.effect("rolls back a write whose handler never sees its change", () =>
+    Effect.gen(function* () {
+      // Arrange
+      const { org } = yield* openOrg("no-match")
+      const todos = yield* DurableStreamCollection.make(
+        DurableStreamCollection.makeDefinition({
+          shape: TodosCollection.definition.shape,
+          onUpdate: ({ sync }) => sync.awaitMatch(() => false, { timeout: "200 millis" })
+        }),
+        { orgId: org }
+      )
+      yield* waitFor(SubscriptionRef.changes(todos.status), (status) => status === "ready")
+      // Act
+      const error = yield* Effect.flip(todos.update(`${org}-ship`, { done: true }))
+      // Assert
+      assert.strictEqual(error._tag, "MutationFailed")
+      assert.strictEqual(todos.get(`${org}-ship`)?.done, false)
     }).pipe(Effect.scoped)
   )
 

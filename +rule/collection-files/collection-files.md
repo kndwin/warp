@@ -25,6 +25,11 @@ export type Todo = Shape.Row<typeof TodoShape>
   | `onInsert`, `onUpdate`, `onDelete` | return the saved row      | return `{ txid }`; default: Warp's `/mutations`  |
   | freshness                          | `refetchInterval`         | live; `settleTimeout` bounds a write's wait      |
 
+- A durable-stream handler decides when its write is synced, as in TanStack DB: it makes the request, then waits
+  with the `sync` it's given. `sync.awaitTxid(txid)` waits for a change from that transaction, when the endpoint can
+  return one; `sync.awaitMatch((m) => …)` waits for a change it recognises, when it can't. The optimistic row stays
+  until the handler's Effect completes, and a wait that times out fails the write and rolls it back. Without a
+  handler, the write goes to Warp's `/mutations` and waits for its txid.
 - There is no hand-written service around a collection: commands and subscriptions `yield*` the collection and call
   `insert`, `update` and `delete` on it, and a `*.live-query.ts` joins open collections.
 - Any feature may import another feature's `*.collection.ts` (`+rule/feature-folders/feature-folders.md`).
