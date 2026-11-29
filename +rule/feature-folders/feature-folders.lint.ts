@@ -7,7 +7,8 @@ import * as RuleModule from "../../tools/lint/src/platform/rule-module/rule-modu
 
 const see = "See +rule/feature-folders/feature-folders.md."
 
-const sourceRoot = /^(.*\/(?:packages\/(?!themes\/)[^/]+|apps\/[^/]+|tools\/[^/]+)\/src)\/(.*)$/
+const sourceRoot =
+  /^(.*\/(?:packages\/(?!themes\/)[^/]+|apps\/[^/]+(?:\/(?!src\/|test\/)[^/]+)?|tools\/[^/]+)\/src)\/(.*)$/
 
 const layout = /^(main\.ts|(feature|platform)\/[a-z0-9]+(-[a-z0-9]+)*\/.+)$/
 

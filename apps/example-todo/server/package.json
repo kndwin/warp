@@ -1,0 +1,22 @@
+{
+  "name": "@warp/example-todo-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The todo example's server: Warp's sync endpoints and the users HttpApi, with a durable-streams server for development.",
+  "type": "module",
+  "exports": {
+    "./Server": "./src/platform/server/server.make.ts"
+  },
+  "scripts": {
+    "dev": "bun src/main.ts"
+  },
+  "dependencies": {
+    "@durable-streams/server": "0.3.9",
+    "@effect/platform-node": "4.1.7",
+    "@effect/sql-pg": "4.1.7",
+    "@warp/example-todo-shared": "workspace:*",
+    "@warp/schema": "workspace:*",
+    "@warp/server": "workspace:*",
+    "effect": "4.1.7"
+  }
+}

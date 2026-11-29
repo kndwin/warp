@@ -19,6 +19,25 @@ pnpm run ci   # format, lint, typecheck, test and rule tests
   and in CI.
 - Use `pnpm run ci`, not `pnpm ci`: pnpm 10 reserves `ci` as a built-in command.
 
+## Run the example
+
+The server needs Postgres (`DATABASE_URL`, default `postgres://warp@localhost:5433/warp`). It migrates, seeds a
+`demo` org, and starts a durable-streams server on `:4437` next to the API on `:3000`. The client's Vite dev server
+proxies `/api` and `/streams` to them, so the browser talks to one origin.
+
+```bash
+pnpm --filter @warp/example-todo-server dev
+pnpm --filter @warp/example-todo-client dev   # http://localhost:5173
+```
+
+The client is an [effect-ui](https://github.com/Effect-TS/ui) app styled with [weft](https://github.com/kndwin/weft)
+v0.0.14. `weft add` and `weft theme` wrote `client/src/platform/ui/` (components and the `brand` theme); that folder is
+weft's, so lint and format skip it. The todo list follows weft's component parts: `todo-list.{schema,define,update,
+view,command,subscription,component}.ts`. Its subscription streams a `LiveQuery`, and its commands are
+`Command.Service`s backed by the `TodoSync` service, which owns the two collections.
+
+`weft install` doesn't add `@weft/engine-html-css`, which the Vite plugin needs, so the client lists it itself.
+
 ## Packages
 
 | package        | what it is                                                                                 |

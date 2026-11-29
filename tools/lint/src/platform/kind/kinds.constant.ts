@@ -11,10 +11,38 @@ export const kinds: Readonly<Record<string, ReadonlyArray<string>>> = {
     ".make.ts",
     ".build.ts",
     ".schema.ts",
-    ".service.ts"
+    ".service.ts",
+    ".component.ts",
+    ".define.ts",
+    ".update.ts",
+    ".view.ts",
+    ".command.ts",
+    ".subscription.ts",
+    ".route.ts"
   ],
+  "component-parts": [
+    ".define.ts",
+    ".update.ts",
+    ".view.ts",
+    ".command.ts",
+    ".subscription.ts",
+    ".route.ts",
+    ".component.ts"
+  ],
+  "component-files": [".component.ts"],
   "feature-folders": [".ts"],
-  "pure-files": [".pure.ts", ".pure.map.ts", ".pure.predicate.ts", ".make.ts", ".dsl.ts", ".schema.ts", ".constant.ts"],
+  "pure-files": [
+    ".pure.ts",
+    ".pure.map.ts",
+    ".pure.predicate.ts",
+    ".make.ts",
+    ".dsl.ts",
+    ".update.ts",
+    ".view.ts",
+    ".route.ts",
+    ".schema.ts",
+    ".constant.ts"
+  ],
   "make-files": [".make.ts"],
   "dsl-files": [".dsl.ts"],
   "service-files": [".service.ts"],
@@ -25,6 +53,13 @@ export const kinds: Readonly<Record<string, ReadonlyArray<string>>> = {
 }
 
 export const fileKinds = [
+  { suffix: ".component.ts", doc: "component-files" },
+  { suffix: ".define.ts", doc: "component-parts" },
+  { suffix: ".update.ts", doc: "component-parts" },
+  { suffix: ".view.ts", doc: "component-parts" },
+  { suffix: ".command.ts", doc: "component-parts" },
+  { suffix: ".subscription.ts", doc: "component-parts" },
+  { suffix: ".route.ts", doc: "component-parts" },
   { suffix: ".make.ts", doc: "make-files" },
   { suffix: ".dsl.ts", doc: "dsl-files" },
   { suffix: ".service.ts", doc: "service-files" },
@@ -55,4 +90,4 @@ export const allowed = fileKinds
   )
   .join(", ")
 
-export const skipped = /(^|\/)(node_modules|vendor|dist|\.git)\//
+export const skipped = /(^|\/)(node_modules|vendor|dist|\.git|platform\/ui)\//

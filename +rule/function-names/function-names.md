@@ -12,6 +12,8 @@ names are allowed. Read a call site and you know what it does without opening th
 | `*.build.ts`          | `make`, `load`, `run`, `compile`, `watch` or `scan`, for Effects    | `scanRuleFiles`, `loadSubjects`                         |
 | `*.service.ts`        | every export is a PascalCase `Context.Service`                      | `Shapes`, `Mutations`, `WarpClient`                     |
 | `*.schema.ts`         | every export is a Schema named `…Schema`; its type drops the suffix | `ShapeMessageSchema` and `type ShapeMessage`            |
+| `*.component.ts`      | a PascalCase component, or `on…` for a handler                      | `TodoList`                                              |
+| `*.define.ts`, …      | the component parts (`+rule/component-parts/component-parts.md`)    | `TodoListDef`, `update`, `view`, `subscriptions`        |
 | `*.dsl.ts`            | short builder names that read like the language they build          | `Expr.eq`, `Expr.and`, `Expr.isIn` (`+rule/dsl-files`)  |
 
 `get` versus `map`: a mapper only converts its input (an `Expr` → a SQL fragment). A getter

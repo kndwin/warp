@@ -20,7 +20,28 @@ const conventions: ReadonlyArray<Convention> = [
     pattern: /^(make|load|run|compile|watch|scan)([A-Z]\w*)?$/,
     expected: "make, load, run, compile, watch or scan…"
   },
-  { suffix: ".service.ts", pattern: /^[A-Z]\w*$/, expected: "a PascalCase service", every: true }
+  { suffix: ".service.ts", pattern: /^[A-Z]\w*$/, expected: "a PascalCase service", every: true },
+  {
+    suffix: ".component.ts",
+    pattern: /^([A-Z]\w*|on[A-Z]\w*)$/,
+    expected: "a PascalCase component, or on… for a handler"
+  },
+  { suffix: ".define.ts", pattern: /^[A-Z]\w*Def$/, expected: "…Def", every: true },
+  {
+    suffix: ".update.ts",
+    pattern: /^(update|handle[A-Z]\w*)$/,
+    expected: "update, or handle… for a slice",
+    every: true
+  },
+  {
+    suffix: ".view.ts",
+    pattern: /^(view|head|[A-Z]\w*)$/,
+    expected: "view, head, or a PascalCase fragment",
+    every: true
+  },
+  { suffix: ".command.ts", pattern: /^[A-Z]\w*$/, expected: "a PascalCase Command", every: true },
+  { suffix: ".subscription.ts", pattern: /^subscriptions$/, expected: "subscriptions", every: true },
+  { suffix: ".route.ts", pattern: /^[A-Z]\w*Route$/, expected: "…Route", every: true }
 ]
 
 const isFunctionLike = (init: any): boolean =>

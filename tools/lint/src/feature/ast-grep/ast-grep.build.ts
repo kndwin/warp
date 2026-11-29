@@ -34,6 +34,8 @@ const scanRule = Effect.fn("lint/ast-grep/scanRule")(function* (ruleFile: string
         "!**/node_modules/**",
         "--globs",
         "!vendor/**",
+        "--globs",
+        "!**/src/platform/ui/**",
         "--json=compact",
         ...targets
       ],

@@ -3,11 +3,18 @@ import { isGoverned, isInScope } from "./kinds.pure.predicate.ts"
 describe("kinds predicates", () => {
   it("governs src and test folders of packages and apps", () => {
     // Arrange
-    const paths = ["packages/a/src/x.ts", "packages/b/test/x.ts", "apps/todo/test/x.ts", "tools/lint/x.ts"]
+    const paths = [
+      "packages/a/src/x.ts",
+      "packages/b/test/x.ts",
+      "apps/todo/test/x.ts",
+      "apps/example-todo/client/src/x.ts",
+      "apps/example-todo/client/src/platform/ui/button.ts",
+      "tools/lint/x.ts"
+    ]
     // Act
     const governed = paths.map((path) => isGoverned({ path }))
     // Assert
-    assert.deepStrictEqual(governed, [true, true, true, false])
+    assert.deepStrictEqual(governed, [true, true, true, true, false, false])
   })
 
   it("covers files of the rule's kind under its folder only", () => {

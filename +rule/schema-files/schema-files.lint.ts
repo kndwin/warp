@@ -3,7 +3,7 @@ import * as Match from "effect/Match"
 import { Rule, RuleContext } from "effect-oxlint"
 import * as RuleModule from "../../tools/lint/src/platform/rule-module/rule-module.make.ts"
 
-const schemaRoots = new Set(["Schema", "Model"])
+const schemaRoots = new Set(["Schema", "UiSchema", "Model"])
 
 const rootOf = (node: any): string | undefined => {
   if (node?.type === "Identifier") return node.name
@@ -16,6 +16,7 @@ const rootOf = (node: any): string | undefined => {
 const allowedImport = (source: string) =>
   source === "effect" ||
   source.startsWith("effect/") ||
+  source === "@effect/ui" ||
   (source.startsWith(".") && source.endsWith(".schema.ts")) ||
   /^@[\w-]+\/[\w-]+\/\w*Schema$/.test(source)
 

@@ -20,7 +20,7 @@ export const make = (
     readonly tables: ReadonlyArray<Table.Any>
     readonly shapes: ReadonlyArray<Shape.Any>
     readonly streamsUrl: string
-    readonly publicStreamsUrl?: string
+    readonly publicStreamsUrl?: string | undefined
   }
 ) =>
   HttpApiBuilder.group(

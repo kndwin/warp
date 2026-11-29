@@ -1,6 +1,7 @@
 # rule: schema files
 
-A `*.schema.ts` file holds **Schemas**: the shapes of data, built with `Schema.*` or `Model.*`.
+A `*.schema.ts` file holds **Schemas**: the shapes of data, built with `Schema.*`, `Model.*`, or
+`UiSchema.*` (from `@effect/ui`) for a component's messages.
 Each export is a Schema, optionally with its type next to it:
 
 ```ts
@@ -15,7 +16,7 @@ export type Tone = typeof ToneSchema.Type
 - A recursive shape (`Expr`) is declared as a type next to its Schema.
 - Exports are Schemas and types only. A function goes in a `*.pure.ts`; a plain value in a
   `*.constant.ts`.
-- Imports come from `effect` (and `effect/*`, for `Model` or a type), another `*.schema.ts`, or a
+- Imports come from `effect` (and `effect/*`, for `Model` or a type), `@effect/ui`, another `*.schema.ts`, or a
   package export of one, named `…Schema` (`@warp/schema/ExprSchema`). A schema never pulls in
   runtime code.
 - Exported functions in a `*.pure.ts` take their input as one of these Schema types

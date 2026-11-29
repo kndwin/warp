@@ -3,5 +3,5 @@
   "printWidth": 120,
   "semi": false,
   "trailingComma": "none",
-  "ignorePatterns": ["vendor/**", "pnpm-lock.yaml", "**/screenshots/**"]
+  "ignorePatterns": ["vendor/**", "pnpm-lock.yaml", "**/screenshots/**", "**/src/platform/ui/**"]
 }

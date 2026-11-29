@@ -43,23 +43,29 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
 
-  apps/todo:
+  apps/example-todo/client:
     dependencies:
-      '@effect/platform-node':
-        specifier: 4.1.7
-        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
-      '@effect/sql-pg':
-        specifier: 4.1.7
-        version: 4.1.7(effect@4.1.7)
+      '@effect/ui':
+        specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7)
+      '@effect/ui-kit':
+        specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7)
       '@warp/client':
         specifier: workspace:*
-        version: link:../../packages/client
+        version: link:../../../packages/client
+      '@warp/example-todo-shared':
+        specifier: workspace:*
+        version: link:../shared
       '@warp/schema':
         specifier: workspace:*
-        version: link:../../packages/schema
-      '@warp/server':
-        specifier: workspace:*
-        version: link:../../packages/server
+        version: link:../../../packages/schema
+      '@weft/design-system':
+        specifier: https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b
+        version: https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)
+      '@weft/engine-html-css':
+        specifier: https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b
+        version: https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7))
       effect:
         specifier: 4.1.7
         version: 4.1.7
@@ -67,12 +73,66 @@ importers:
       '@durable-streams/server':
         specifier: 0.3.9
         version: 0.3.9
+      '@effect/platform-node':
+        specifier: 4.1.7
+        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
+      '@effect/sql-pg':
+        specifier: 4.1.7
+        version: 4.1.7(effect@4.1.7)
+      '@effect/ui-devtools':
+        specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7)
       '@effect/vitest':
         specifier: 4.1.7
         version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)))
+      '@warp/example-todo-server':
+        specifier: workspace:*
+        version: link:../server
+      '@weft/cli':
+        specifier: https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b
+        version: https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(redis@6.4.0)(vite@8.4.0(@types/node@22.20.7))
+      '@weft/vite':
+        specifier: https://pkg.pr.new/kndwin/weft/@weft/vite@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b
+        version: https://pkg.pr.new/kndwin/weft/@weft/vite@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7))
+      vite:
+        specifier: 8.4.0
+        version: 8.4.0(@types/node@22.20.7)
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
+
+  apps/example-todo/server:
+    dependencies:
+      '@durable-streams/server':
+        specifier: 0.3.9
+        version: 0.3.9
+      '@effect/platform-node':
+        specifier: 4.1.7
+        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
+      '@effect/sql-pg':
+        specifier: 4.1.7
+        version: 4.1.7(effect@4.1.7)
+      '@warp/example-todo-shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@warp/schema':
+        specifier: workspace:*
+        version: link:../../../packages/schema
+      '@warp/server':
+        specifier: workspace:*
+        version: link:../../../packages/server
+      effect:
+        specifier: 4.1.7
+        version: 4.1.7
+
+  apps/example-todo/shared:
+    dependencies:
+      '@warp/schema':
+        specifier: workspace:*
+        version: link:../../../packages/schema
+      effect:
+        specifier: 4.1.7
+        version: 4.1.7
 
   packages/client:
     dependencies:
@@ -213,11 +273,24 @@ packages:
     peerDependencies:
       effect: ^4.1.7
 
+  '@effect/platform-node-shared@4.1.6':
+    resolution: {integrity: sha512-RWKHX5TEZet2KC/NlBu5prBkZT30m6h8YTSWfJM0wIw0BNMkfEzCuH6N5HOw8mUudclWp5z1XTzsZ7xg0h+6Qw==}
+    engines: {node: '>=22.19.0'}
+    peerDependencies:
+      effect: ^4.1.6
+
   '@effect/platform-node-shared@4.1.7':
     resolution: {integrity: sha512-EDnlB5zL6EW0ahVAeQAUtpuMHc/0yruMLKBsX3nC4Zn3PuG4McWv2A6Rvdk2OUSFM/OFTCclt3sKWNCvk3pEUw==}
     engines: {node: '>=22.19.0'}
     peerDependencies:
       effect: ^4.1.7
+
+  '@effect/platform-node@4.1.6':
+    resolution: {integrity: sha512-DNHzWIRARCCoK6Ez5MOqJ6H81e5FbQecH8GY41ftJGqATENUOVOLkT1iNgxBt6zPi36iF1EpraBen+MjKUqHpw==}
+    engines: {node: '>=22.19.0'}
+    peerDependencies:
+      effect: ^4.1.6
+      redis: '>=5.1.0 <7.0.0'
 
   '@effect/platform-node@4.1.7':
     resolution: {integrity: sha512-+hWmfkd5QtfeDKdCnyf+Vs/XK6lnNCfwXWMXWb6YOAyhAQC6qBvHNR5Tx6Lkk8l33eL8xAalHexXF64jL8ABiQ==}
@@ -235,6 +308,32 @@ packages:
     resolution: {integrity: sha512-xefsa1OXteTe4zJBFt0ze0B0lE7kHq6OYtyqqgACv8CzwEhuGw/0HDLrms3FbEr2ZDJn8t+HGtUQAjO5dvfcpA==}
     peerDependencies:
       effect: ^4.1.7
+
+  '@effect/ui-devtools@https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4':
+    resolution: {tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4}
+    version: 0.0.0
+    hasBin: true
+    peerDependencies:
+      '@effect/platform-node': ^4.1.4
+      '@effect/ui': ^0.0.0
+      '@effect/ui-kit': ^0.0.0
+      effect: ^4.1.4
+    peerDependenciesMeta:
+      '@effect/platform-node':
+        optional: true
+
+  '@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4':
+    resolution: {tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4}
+    version: 0.0.0
+    peerDependencies:
+      '@effect/ui': ^0.0.0
+      effect: ^4.1.6
+
+  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4':
+    resolution: {tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4}
+    version: 0.0.0
+    peerDependencies:
+      effect: ^4.1.4
 
   '@effect/vitest@4.1.7':
     resolution: {integrity: sha512-4Rj7db3Zol7HtCkuQ2KZ26KrbIWIKAS2rpvH5s3drB1sMZh93nSaK6zXZ6EOtMtWl2CM/flz7tJ8ADaMCRHUWw==}
@@ -622,6 +721,9 @@ packages:
     resolution: {integrity: sha512-wb81nObfxWVASxtMQknyL4A387XDVuSIgpL1/wlhWzGpWLAGMzEvI+xWXJ242Bk8qqAmgDwG6ejetKnLISTGGw==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
+  '@radix-ui/colors@3.0.0':
+    resolution: {integrity: sha512-FUOsGBkHrYJwCSEtWRCIfQbZG7q1e6DgxCIOe1SUQzDe/7rXXeA47s8yCn6fuTNQAj1Zq4oTFi9Yjp3wzElcxg==}
+
   '@redis/bloom@6.4.0':
     resolution: {integrity: sha512-haBv1OKeJoKxoAxwKEHPDKdoZaLIuWAKNr4VFRF2C3Rjjn7Ese5fijEW6295rMBIyddZfuIOcvH1aZ/yKzy8vQ==}
     engines: {node: '>= 20.0.0'}
@@ -908,9 +1010,61 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
+  '@weft/cli@https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
+    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
+    version: 0.0.0
+    hasBin: true
+
+  '@weft/components@https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
+    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
+    version: 0.0.0
+    peerDependencies:
+      effect: ^4.1.6
+
+  '@weft/design-system@https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
+    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
+    version: 0.0.0
+    peerDependencies:
+      effect: ^4.1.6
+
+  '@weft/engine-html-css@https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
+    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
+    version: 0.0.0
+    peerDependencies:
+      effect: ^4.1.6
+      vite: ^8.0.0
+
+  '@weft/loom@https://pkg.pr.new/kndwin/weft/@weft/loom@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
+    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/loom@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
+    version: 0.0.0
+    peerDependencies:
+      effect: ^4.1.6
+      vite: ^8.0.0
+
+  '@weft/theme-astryx@https://pkg.pr.new/kndwin/weft/@weft/theme-astryx@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
+    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/theme-astryx@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
+    version: 0.0.0
+    peerDependencies:
+      effect: ^4.1.6
+
+  '@weft/theme-shadcn@https://pkg.pr.new/kndwin/weft/@weft/theme-shadcn@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
+    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/theme-shadcn@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
+    version: 0.0.0
+    peerDependencies:
+      effect: ^4.1.6
+
+  '@weft/vite@https://pkg.pr.new/kndwin/weft/@weft/vite@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
+    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/vite@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
+    version: 0.0.0
+    peerDependencies:
+      vite: ^8.0.0
+
   assertion-error@2.0.1:
     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
     engines: {node: '>=12'}
+
+  bezier-easing@2.1.0:
+    resolution: {integrity: sha512-gbIqZ/eslnUFC1tjEvtz0sgx+xTK20wDnYMIA27VA04R7w6xxXQPZDbibjA9DTWZRA2CXtwHykkVzlCaAJAZig==}
 
   bun@1.4.5:
     resolution: {integrity: sha512-SWOAncfhwiqIyaZ3uyuUD/6o8aWbG8QtU6SChlz4u6U/C89gTZafLDCmbUvyNjx+ccxLLHV+lSsWqE1OBN8bBw==}
@@ -922,6 +1076,12 @@ packages:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
 
+  colorjs.io@0.5.2:
+    resolution: {integrity: sha512-twmVoizEW7ylZSN32OgKdXRmo1qg+wT5/6C3xu5b9QsWzSFAhHLn2xd8ro0diCsKfCj1RdaTP/nrcW+vAoQPIw==}
+
+  csstype@3.2.4:
+    resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
+
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
@@ -930,6 +1090,9 @@ packages:
     resolution: {integrity: sha512-c7ugoMbQhgadXx8ZdQBZlGXqk9BSF2hIMMHCvwBrT+p+yDGl+L92ZonZlPytXMLCpmID2d+2LUg6ceVLwCMOsQ==}
     peerDependencies:
       effect: ^4.1.0
+
+  effect@4.1.6:
+    resolution: {integrity: sha512-P3CxMsdcSCle/7/FnPILd9GJkNqGtduKam2LX9Xsb8LoOjmeQ9Kmsuh16JwtIthaxLyiTCOzUUt+PZsXIohl+A==}
 
   effect@4.1.7:
     resolution: {integrity: sha512-8QUe2XO3auHF5r7+bfIDWxyXlLA0sso4Sia1QYP+vrYA7qb3sq1u2eJmhyXGmKc8yZ+TY2SNxPozeMdyKmWing==}
@@ -1331,11 +1494,30 @@ snapshots:
       - bufferutil
       - utf-8-validate
 
+  '@effect/platform-node-shared@4.1.6(effect@4.1.6)':
+    dependencies:
+      '@types/ws': 8.18.2
+      effect: 4.1.6
+      ws: 8.23.1
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+
   '@effect/platform-node-shared@4.1.7(effect@4.1.7)':
     dependencies:
       '@types/ws': 8.18.2
       effect: 4.1.7
       ws: 8.23.1
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+
+  '@effect/platform-node@4.1.6(effect@4.1.6)(redis@6.4.0)':
+    dependencies:
+      '@effect/platform-node-shared': 4.1.6(effect@4.1.6)
+      effect: 4.1.6
+      redis: 6.4.0
+      undici: 8.14.0
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -1355,6 +1537,23 @@ snapshots:
       effect: 4.1.7
 
   '@effect/sql-sqlite-node@4.1.7(effect@4.1.7)':
+    dependencies:
+      effect: 4.1.7
+
+  '@effect/ui-devtools@https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7)':
+    dependencies:
+      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7)
+      '@effect/ui-kit': https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7)
+      effect: 4.1.7
+    optionalDependencies:
+      '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.4.0)
+
+  '@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7)':
+    dependencies:
+      '@effect/ui': https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7)
+      effect: 4.1.7
+
+  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7)':
     dependencies:
       effect: 4.1.7
 
@@ -1571,6 +1770,8 @@ snapshots:
 
   '@oxlint/plugins@1.95.0': {}
 
+  '@radix-ui/colors@3.0.0': {}
+
   '@redis/bloom@6.4.0(@redis/client@6.4.0)':
     dependencies:
       '@redis/client': 6.4.0
@@ -1731,7 +1932,98 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
+  '@weft/cli@https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(redis@6.4.0)(vite@8.4.0(@types/node@22.20.7))':
+    dependencies:
+      '@effect/platform-node': 4.1.6(effect@4.1.6)(redis@6.4.0)
+      '@weft/components': https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7))
+      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)
+      '@weft/theme-astryx': https://pkg.pr.new/kndwin/weft/@weft/theme-astryx@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7))
+      '@weft/theme-shadcn': https://pkg.pr.new/kndwin/weft/@weft/theme-shadcn@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7))
+      effect: 4.1.6
+    transitivePeerDependencies:
+      - bufferutil
+      - redis
+      - utf-8-validate
+      - vite
+
+  '@weft/components@https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7))':
+    dependencies:
+      '@radix-ui/colors': 3.0.0
+      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)
+      '@weft/engine-html-css': https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7))
+      bezier-easing: 2.1.0
+      colorjs.io: 0.5.2
+      effect: 4.1.6
+    transitivePeerDependencies:
+      - vite
+
+  '@weft/components@https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7))':
+    dependencies:
+      '@radix-ui/colors': 3.0.0
+      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)
+      '@weft/engine-html-css': https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7))
+      bezier-easing: 2.1.0
+      colorjs.io: 0.5.2
+      effect: 4.1.7
+    transitivePeerDependencies:
+      - vite
+
+  '@weft/design-system@https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)':
+    dependencies:
+      effect: 4.1.6
+
+  '@weft/design-system@https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)':
+    dependencies:
+      effect: 4.1.7
+
+  '@weft/engine-html-css@https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7))':
+    dependencies:
+      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)
+      csstype: 3.2.4
+      effect: 4.1.6
+      vite: 8.4.0(@types/node@22.20.7)
+
+  '@weft/engine-html-css@https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7))':
+    dependencies:
+      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)
+      csstype: 3.2.4
+      effect: 4.1.7
+      vite: 8.4.0(@types/node@22.20.7)
+
+  '@weft/loom@https://pkg.pr.new/kndwin/weft/@weft/loom@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7))':
+    dependencies:
+      '@weft/components': https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7))
+      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)
+      effect: 4.1.7
+      vite: 8.4.0(@types/node@22.20.7)
+
+  '@weft/theme-astryx@https://pkg.pr.new/kndwin/weft/@weft/theme-astryx@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7))':
+    dependencies:
+      '@weft/components': https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7))
+      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)
+      effect: 4.1.6
+    transitivePeerDependencies:
+      - vite
+
+  '@weft/theme-shadcn@https://pkg.pr.new/kndwin/weft/@weft/theme-shadcn@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7))':
+    dependencies:
+      '@weft/components': https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7))
+      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)
+      effect: 4.1.6
+    transitivePeerDependencies:
+      - vite
+
+  '@weft/vite@https://pkg.pr.new/kndwin/weft/@weft/vite@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7))':
+    dependencies:
+      '@weft/engine-html-css': https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7))
+      '@weft/loom': https://pkg.pr.new/kndwin/weft/@weft/loom@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7))
+      vite: 8.4.0(@types/node@22.20.7)
+    transitivePeerDependencies:
+      - effect
+
   assertion-error@2.0.1: {}
+
+  bezier-easing@2.1.0: {}
 
   bun@1.4.5:
     optionalDependencies:
@@ -1750,12 +2042,18 @@ snapshots:
 
   chai@6.3.0: {}
 
+  colorjs.io@0.5.2: {}
+
+  csstype@3.2.4: {}
+
   detect-libc@2.1.2: {}
 
   effect-oxlint@0.5.1(effect@4.1.7):
     dependencies:
       '@oxlint/plugins': 1.95.0
       effect: 4.1.7
+
+  effect@4.1.6: {}
 
   effect@4.1.7: {}
 

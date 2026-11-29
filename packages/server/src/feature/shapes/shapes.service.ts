@@ -27,7 +27,7 @@ export class Shapes extends Context.Service<
   static readonly layer = (config: {
     readonly shapes: ReadonlyArray<Shape.Any>
     readonly streamsUrl: string
-    readonly publicStreamsUrl?: string
+    readonly publicStreamsUrl?: string | undefined
   }) =>
     Layer.effect(
       Shapes,
