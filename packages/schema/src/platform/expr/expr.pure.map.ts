@@ -1,4 +1,4 @@
-import { Match } from "effect"
+import { Match, Predicate } from "effect"
 import type { Statement } from "effect/sql"
 import { getComparison } from "./expr.pure.ts"
 import {
@@ -10,6 +10,12 @@ import {
   type MapExprToFragmentInput,
   UnboundParam
 } from "./expr.schema.ts"
+
+const fieldOf = (value: unknown, field: string): unknown =>
+  Match.value(value).pipe(
+    Match.when(Predicate.hasProperty(field), (record) => record[field]),
+    Match.orElse(() => undefined)
+  )
 
 const sqlOps: Record<CmpOp, string> = { eq: "=", neq: "<>", lt: "<", lte: "<=", gt: ">", gte: ">=" }
 
@@ -95,7 +101,7 @@ const applyOp = (op: CmpOp, d: number): boolean =>
 const valueOf = (e: Expr, env: Env): unknown => {
   switch (e._tag) {
     case "Col":
-      return env[e.table]?.[e.name] ?? null
+      return fieldOf(env[e.table], e.name) ?? null
     case "Lit":
       return e.value
     case "Param":

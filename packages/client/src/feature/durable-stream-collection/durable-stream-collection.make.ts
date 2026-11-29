@@ -1,4 +1,4 @@
-import { type Mutation, ShapeMessageSchema } from "@warp/schema/ProtocolSchema"
+import { type Mutation as WireMutation, ShapeMessageSchema } from "@warp/schema/ProtocolSchema"
 import type * as Shape from "@warp/schema/Shape"
 import type * as Table from "@warp/schema/Table"
 import {
@@ -17,6 +17,8 @@ import {
 } from "effect"
 import type { Scope } from "effect"
 import type { HttpClient } from "effect/http"
+import { Change, Mutation } from "../../platform/change/change.constant.ts"
+import { isChangeOf } from "../../platform/change/change.pure.predicate.ts"
 import * as CollectionCore from "../../platform/collection/collection.make.ts"
 import type { Collection } from "../../platform/collection/collection.make.ts"
 import { MutationFailed } from "../../platform/collection/collection.schema.ts"
@@ -37,10 +39,13 @@ const reasonOf = (e: unknown) =>
     Match.orElse((u) => String((u as { readonly message?: unknown }).message))
   )
 
-export type ChangeMessage<Row> =
-  | { readonly _tag: "insert"; readonly key: string; readonly value: Row; readonly txid: string | null }
-  | { readonly _tag: "update"; readonly key: string; readonly value: Row; readonly txid: string }
-  | { readonly _tag: "delete"; readonly key: string; readonly txid: string }
+const fieldOf = (value: unknown, field: string): unknown =>
+  Match.value(value).pipe(
+    Match.when(Predicate.hasProperty(field), (record) => record[field]),
+    Match.orElse(() => undefined)
+  )
+
+const ParamsPayloadSchema = Schema.Record(Schema.String, Schema.Unknown)
 
 export interface Sync<Row> {
   readonly awaitTxid: (
@@ -48,9 +53,10 @@ export interface Sync<Row> {
     options?: { readonly timeout?: Duration.Input }
   ) => Effect.Effect<void, MutationFailed>
   readonly awaitMatch: (
-    match: (message: ChangeMessage<Row>) => boolean,
+    match: (change: Change<Row>) => boolean,
     options?: { readonly timeout?: Duration.Input }
   ) => Effect.Effect<void, MutationFailed>
+  readonly awaitMutation: (options?: { readonly timeout?: Duration.Input }) => Effect.Effect<void, MutationFailed>
 }
 
 export interface Definition<S extends Shape.Any, R = never> {
@@ -60,17 +66,20 @@ export interface Definition<S extends Shape.Any, R = never> {
   readonly onInsert?: (args: {
     readonly row: Create<S>
     readonly params: Shape.Params<S>
+    readonly mutation: Mutation<Shape.Row<S>, Create<S>>
     readonly sync: Sync<Shape.Row<S>>
   }) => Effect.Effect<unknown, unknown, R>
   readonly onUpdate?: (args: {
     readonly key: string
     readonly patch: Partial<Shape.Row<S>>
     readonly params: Shape.Params<S>
+    readonly mutation: Mutation<Shape.Row<S>, Create<S>>
     readonly sync: Sync<Shape.Row<S>>
   }) => Effect.Effect<unknown, unknown, R>
   readonly onDelete?: (args: {
     readonly key: string
     readonly params: Shape.Params<S>
+    readonly mutation: Mutation<Shape.Row<S>, Create<S>>
     readonly sync: Sync<Shape.Row<S>>
   }) => Effect.Effect<unknown, unknown, R>
 }
@@ -96,10 +105,10 @@ export const make = <S extends Shape.Any, R = never>(
     const decodeMessage = Schema.decodeUnknownEffect(ShapeMessageSchema)
     const seen = new Set<string>()
     const waiting = new Map<string, Set<Deferred.Deferred<void>>>()
-    const history: Array<{ readonly seq: number; readonly message: ChangeMessage<Row> }> = []
+    const history: Array<{ readonly seq: number; readonly change: Change<Row> }> = []
     const matchers = new Set<{
       readonly after: number
-      readonly match: (message: ChangeMessage<Row>) => boolean
+      readonly match: (change: Change<Row>) => boolean
       readonly done: Deferred.Deferred<void>
     }>()
     let seq = 0
@@ -108,9 +117,9 @@ export const make = <S extends Shape.Any, R = never>(
       Option.map(Option.fromNullishOr(definition.persist), (p) => ({ store: s, key: p.key(params) }))
     )
     const encodeRow = Schema.encodeEffect(shape.row) as (row: Row) => Effect.Effect<unknown, Schema.SchemaError>
-    const payload = (yield* (
+    const payload = yield* (
       Schema.encodeEffect(shape.params)(params) as Effect.Effect<unknown, Schema.SchemaError>
-    ).pipe(Effect.orDie)) as Record<string, unknown>
+    ).pipe(Effect.flatMap(Schema.decodeUnknownEffect(ParamsPayloadSchema)), Effect.orDie)
     const cached = yield* Option.match(store, {
       onNone: () => Effect.succeed(Option.none<Snapshot>()),
       onSome: ({ store: s, key }) => s.load(`stream:${key}`)
@@ -147,20 +156,25 @@ export const make = <S extends Shape.Any, R = never>(
       Effect.gen(function* () {
         const upserts: Array<readonly [string, Row]> = []
         const deletes: Array<string> = []
-        const changes: Array<ChangeMessage<Row>> = []
+        const changes: Array<Change<Row>> = []
         for (const raw of batch.messages) {
           const m = yield* decodeMessage(raw)
           switch (m._tag) {
-            case "insert":
+            case "insert": {
+              const value = yield* decodeRow(m.value)
+              upserts.push([m.key, value])
+              changes.push(Change.Insert({ key: m.key, value, txid: m.txid }))
+              break
+            }
             case "update": {
               const value = yield* decodeRow(m.value)
               upserts.push([m.key, value])
-              changes.push({ ...m, value } as ChangeMessage<Row>)
+              changes.push(Change.Update({ key: m.key, value, txid: m.txid }))
               break
             }
             case "delete":
               deletes.push(m.key)
-              changes.push(m)
+              changes.push(Change.Delete({ key: m.key, txid: m.txid }))
               break
             case "control":
               break
@@ -169,17 +183,17 @@ export const make = <S extends Shape.Any, R = never>(
         const replace = replaceNext
         replaceNext = false
         yield* core.applySynced({ upserts, deletes, replace })
-        for (const message of changes) {
+        for (const change of changes) {
           seq++
-          history.push({ seq, message })
-          if (message.txid !== null) {
-            seen.add(message.txid)
-            for (const done of waiting.get(message.txid) ?? []) {
+          history.push({ seq, change })
+          if (change.txid !== null) {
+            seen.add(change.txid)
+            for (const done of waiting.get(change.txid) ?? []) {
               yield* Deferred.succeed(done, undefined)
             }
           }
           for (const matcher of matchers) {
-            if (seq > matcher.after && matcher.match(message)) {
+            if (seq > matcher.after && matcher.match(change)) {
               yield* Deferred.succeed(matcher.done, undefined)
             }
           }
@@ -223,70 +237,77 @@ export const make = <S extends Shape.Any, R = never>(
         })
       )
 
-    const makeSync = (after: number): Sync<Row> => ({
-      awaitTxid: (txid, options) =>
-        Effect.gen(function* () {
-          if (seen.has(txid)) {
-            return
-          }
-          const done = yield* Deferred.make<void>()
-          const set = waiting.get(txid) ?? new Set()
-          waiting.set(txid, set.add(done))
-          yield* awaitDone(done, options?.timeout, `no change for txid ${txid}`).pipe(
-            Effect.ensuring(Effect.sync(() => set.delete(done)))
-          )
-        }),
-      awaitMatch: (match, options) =>
-        Effect.gen(function* () {
-          if (history.some((entry) => entry.seq > after && match(entry.message))) {
-            return
-          }
-          const matcher = { after, match, done: yield* Deferred.make<void>() }
-          matchers.add(matcher)
-          yield* awaitDone(matcher.done, options?.timeout, "no matching change arrived").pipe(
-            Effect.ensuring(Effect.sync(() => matchers.delete(matcher)))
-          )
-        })
-    })
+    const makeSync = (after: number, mutation: Mutation<Row, Create<S>>): Sync<Row> => {
+      const sync: Sync<Row> = {
+        awaitTxid: (txid, options) =>
+          Effect.gen(function* () {
+            if (seen.has(txid)) {
+              return
+            }
+            const done = yield* Deferred.make<void>()
+            const set = waiting.get(txid) ?? new Set()
+            waiting.set(txid, set.add(done))
+            yield* awaitDone(done, options?.timeout, `no change for txid ${txid}`).pipe(
+              Effect.ensuring(Effect.sync(() => set.delete(done)))
+            )
+          }),
+        awaitMatch: (match, options) =>
+          Effect.gen(function* () {
+            if (history.some((entry) => entry.seq > after && match(entry.change))) {
+              return
+            }
+            const matcher = { after, match, done: yield* Deferred.make<void>() }
+            matchers.add(matcher)
+            yield* awaitDone(matcher.done, options?.timeout, "no matching change arrived").pipe(
+              Effect.ensuring(Effect.sync(() => matchers.delete(matcher)))
+            )
+          }),
+        awaitMutation: (options) => sync.awaitMatch((change) => isChangeOf({ mutation, change }), options)
+      }
+      return sync
+    }
 
-    const send = (mutation: Mutation) => (sync: Sync<Row>) =>
+    const send = (mutation: WireMutation) => (sync: Sync<Row>) =>
       api.warp.mutate({ payload: { mutations: [mutation] } }).pipe(Effect.flatMap(({ txid }) => sync.awaitTxid(txid)))
 
     const write = (
-      key: string,
+      mutation: Mutation<Row, Create<S>>,
       handler: (sync: Sync<Row>) => Effect.Effect<unknown, unknown, R>,
       apply: (row: Row | undefined) => Row | undefined
     ) =>
       Effect.gen(function* () {
-        const sync = makeSync(seq)
+        const key = mutation.key
+        const sync = makeSync(seq, mutation)
         const p = yield* core.addPending(key, apply)
         yield* handler(sync).pipe(
           Effect.provideContext(context),
           Effect.mapError((e) => new MutationFailed({ reason: reasonOf(e) }))
         )
         yield* core.dropPending(p)
-      }).pipe(Effect.tapError(() => core.dropPendingFor(key, apply)))
+      }).pipe(Effect.tapError(() => core.dropPendingFor(mutation.key, apply)))
 
-    const project = (value: Record<string, unknown>) =>
-      Object.fromEntries(shape.columns.map((c: string) => [c, value[c]])) as Row
+    const project = (value: unknown) =>
+      Object.fromEntries(shape.columns.map((c: string) => [c, fieldOf(value, c)])) as Row
 
     return {
       status: core.status,
       rows: core.rows,
       get: core.get,
       insert: (row) => {
-        const record = row as Record<string, unknown>
-        const local = project(record)
+        const local = project(row)
+        const mutation = Mutation.Insert<Row, Create<S>>({ key: String(fieldOf(row, table.primaryKey)), row })
         const onInsert = definition.onInsert
         const handler = (sync: Sync<Row>) =>
-          onInsert?.({ row, params, sync }) ?? send({ _tag: "insert", table: table.name, value: row })(sync)
-        return write(String(record[table.primaryKey]), handler, () => local)
+          onInsert?.({ row, params, mutation, sync }) ?? send({ _tag: "insert", table: table.name, value: row })(sync)
+        return write(mutation, handler, () => local)
       },
       update: (key, patch) => {
+        const mutation = Mutation.Update<Row, Create<S>>({ key, patch })
         const onUpdate = definition.onUpdate
         const handler = (sync: Sync<Row>) =>
-          onUpdate?.({ key, patch, params, sync }) ?? send({ _tag: "update", table: table.name, key, patch })(sync)
-        return write(key, handler, (row) => {
+          onUpdate?.({ key, patch, params, mutation, sync }) ??
+          send({ _tag: "update", table: table.name, key, patch })(sync)
+        return write(mutation, handler, (row) => {
           if (row === undefined) {
             return undefined
           }
@@ -294,10 +315,11 @@ export const make = <S extends Shape.Any, R = never>(
         })
       },
       delete: (key) => {
+        const mutation = Mutation.Delete<Row, Create<S>>({ key })
         const onDelete = definition.onDelete
         const handler = (sync: Sync<Row>) =>
-          onDelete?.({ key, params, sync }) ?? send({ _tag: "delete", table: table.name, key })(sync)
-        return write(key, handler, () => undefined)
+          onDelete?.({ key, params, mutation, sync }) ?? send({ _tag: "delete", table: table.name, key })(sync)
+        return write(mutation, handler, () => undefined)
       }
     }
   })

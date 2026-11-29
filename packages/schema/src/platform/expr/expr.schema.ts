@@ -77,7 +77,7 @@ export const ExprSchema: Schema.Codec<Expr> = Schema.Union([
 export const ParamsSchema = Schema.Record(Schema.String, JsonSchema)
 export type Params = typeof ParamsSchema.Type
 
-export const EnvSchema = Schema.Record(Schema.String, Schema.UndefinedOr(Schema.Record(Schema.String, Schema.Unknown)))
+export const EnvSchema = Schema.Record(Schema.String, Schema.Unknown)
 export type Env = typeof EnvSchema.Type
 
 export const SqlConstructorSchema = Schema.declare((u: unknown): u is Statement.Constructor => Predicate.isFunction(u))

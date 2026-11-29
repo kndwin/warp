@@ -2,7 +2,7 @@ import type { Col, Env, Expr } from "@warp/schema/ExprSchema"
 import { mapExprToPredicate } from "@warp/schema/ExprMap"
 import { getComparison } from "@warp/schema/ExprPure"
 import * as Table from "@warp/schema/Table"
-import { Match, Stream, SubscriptionRef } from "effect"
+import { Match, Predicate, Stream, SubscriptionRef } from "effect"
 import type { Collection } from "../../platform/collection/collection.make.ts"
 import type { Status } from "../../platform/collection/collection.schema.ts"
 
@@ -34,7 +34,11 @@ export interface Result<Out> {
   readonly rows: ReadonlyArray<Out>
 }
 
-type Record_ = Readonly<Record<string, unknown>>
+const fieldOf = (value: unknown, field: string): unknown =>
+  Match.value(value).pipe(
+    Match.when(Predicate.hasProperty(field), (record) => record[field]),
+    Match.orElse(() => undefined)
+  )
 
 const worst = (statuses: ReadonlyArray<Status>): Status =>
   Match.value({
@@ -65,7 +69,7 @@ const equiJoinKeys = (on: Expr, fromAlias: string, joinAlias: string) => {
 const indexBy = (rows: Iterable<unknown>, column: string) => {
   const index = new Map<string, Array<unknown>>()
   for (const r of rows) {
-    const v = (r as Record_)[column]
+    const v = fieldOf(r, column)
     if (v === null || v === undefined) {
       continue
     }
@@ -75,7 +79,7 @@ const indexBy = (rows: Iterable<unknown>, column: string) => {
   return index
 }
 
-const valueAt = (e: Record<string, unknown>, c: Col) => (e[c.table] as Record_ | undefined)?.[c.name]
+const valueAt = (e: Record<string, unknown>, c: Col) => fieldOf(e[c.table], c.name)
 
 const predicateOf = (expr: Expr | undefined): ((env: Env) => boolean) => {
   if (expr === undefined) {
@@ -112,9 +116,9 @@ export const make = <
   const candidatesFor = (l: unknown, joinRows: ReadonlyMap<string, unknown>, index: Map<string, Array<unknown>>) =>
     Match.value(keys).pipe(
       Match.when(undefined, () =>
-        [...joinRows.values()].filter((r) => onPredicate({ [fromAlias]: l as Record_, [joinAlias!]: r as Record_ }))
+        [...joinRows.values()].filter((r) => onPredicate({ [fromAlias]: l, [joinAlias!]: r }))
       ),
-      Match.orElse((k) => index.get(JSON.stringify((l as Record_)[k.from] ?? null)) ?? [])
+      Match.orElse((k) => index.get(JSON.stringify(fieldOf(l, k.from) ?? null)) ?? [])
     )
 
   const compute = (fromRows: ReadonlyMap<string, unknown>, joinRows: ReadonlyMap<string, unknown>) => {

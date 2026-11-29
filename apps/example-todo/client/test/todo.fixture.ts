@@ -84,10 +84,15 @@ export const openOrg = (org: string) =>
     const todos = yield* DurableStreamCollection.make(TodosCollection.definition, { orgId: org })
     const users = yield* QueryCollection.make(UsersCollection.definition, { orgId: org })
     const items = LiveQuery.make({
-      from: { t: todos },
-      join: { with: { u: users }, on: (c) => Expr.eq(c.t.assigneeId, c.u.id), kind: "left" },
-      orderBy: (c) => [c.t.done, c.t.title],
-      select: ({ t, u }): TodoItem => ({ id: t.id, title: t.title, done: t.done, assignee: u?.name ?? null })
+      from: { todo: todos },
+      join: { with: { user: users }, on: (columns) => Expr.eq(columns.todo.assigneeId, columns.user.id), kind: "left" },
+      orderBy: (columns) => [columns.todo.done, columns.todo.title],
+      select: ({ todo, user }): TodoItem => ({
+        id: todo.id,
+        title: todo.title,
+        done: todo.done,
+        assignee: user?.name ?? null
+      })
     })
     yield* waitFor(items, (r) => r.status === "ready" && r.rows.length === 4)
     return { org, todos, users, items }

@@ -13,23 +13,18 @@ export class TodosCollection extends DurableStreamCollection.Service<TodosCollec
     Effect.gen(function* () {
       const api = yield* AppClient
       yield* api.todos.create({ payload: row })
-      yield* sync.awaitMatch((m) => m._tag === "insert" && m.key === row.id)
+      yield* sync.awaitMutation()
     }),
   onUpdate: ({ key, patch, sync }) =>
     Effect.gen(function* () {
       const api = yield* AppClient
       yield* api.todos.update({ params: { id: key }, payload: patch })
-      yield* sync.awaitMatch(
-        (m) =>
-          m._tag === "update" &&
-          m.key === key &&
-          Object.entries(patch).every(([field, value]) => (m.value as Record<string, unknown>)[field] === value)
-      )
+      yield* sync.awaitMutation()
     }),
   onDelete: ({ key, sync }) =>
     Effect.gen(function* () {
       const api = yield* AppClient
       yield* api.todos.remove({ params: { id: key } })
-      yield* sync.awaitMatch((m) => m._tag === "delete" && m.key === key)
+      yield* sync.awaitMutation()
     })
 }) {}

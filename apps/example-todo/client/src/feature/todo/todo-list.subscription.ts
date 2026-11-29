@@ -13,10 +13,15 @@ const items = Stream.unwrap(
     const todos = yield* TodosCollection
     const users = yield* UsersCollection
     return LiveQuery.make({
-      from: { t: todos },
-      join: { with: { u: users }, on: (c) => Expr.eq(c.t.assigneeId, c.u.id), kind: "left" },
-      orderBy: (c) => [c.t.done, c.t.title],
-      select: ({ t, u }): TodoItem => ({ id: t.id, title: t.title, done: t.done, assignee: u?.name ?? null })
+      from: { todo: todos },
+      join: { with: { user: users }, on: (columns) => Expr.eq(columns.todo.assigneeId, columns.user.id), kind: "left" },
+      orderBy: (columns) => [columns.todo.done, columns.todo.title],
+      select: ({ todo, user }): TodoItem => ({
+        id: todo.id,
+        title: todo.title,
+        done: todo.done,
+        assignee: user?.name ?? null
+      })
     })
   })
 ).pipe(Stream.map(({ status, rows }) => TodoListMessageSchema.Synced({ status, rows })))

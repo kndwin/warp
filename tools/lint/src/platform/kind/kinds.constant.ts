@@ -46,6 +46,7 @@ export const kinds: Readonly<Record<string, ReadonlyArray<string>>> = {
   "live-query-files": [".live-query.ts"],
   "migration-files": [".migration.ts"],
   "block-statements": [".ts"],
+  "no-record-casts": [".ts"],
   "service-files": [".service.ts"],
   "schema-files": [".schema.ts"],
   "constant-files": [".constant.ts"],
