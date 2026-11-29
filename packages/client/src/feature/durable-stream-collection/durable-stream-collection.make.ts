@@ -93,7 +93,9 @@ export const make = <S extends Shape.Any, R = never>(
       const rows: Array<readonly [string, Row]> = []
       for (const [key, value] of cached.value.rows) {
         const row = yield* decodeRow(value).pipe(Effect.option)
-        if (Option.isSome(row)) rows.push([key, row.value])
+        if (Option.isSome(row)) {
+          rows.push([key, row.value])
+        }
       }
       yield* core.applySynced({ upserts: rows })
       yield* SubscriptionRef.set(core.status, "cached")
@@ -108,7 +110,9 @@ export const make = <S extends Shape.Any, R = never>(
       onSome: ({ store: s, key: storeKey }) =>
         Effect.gen(function* () {
           const rows: Array<readonly [string, unknown]> = []
-          for (const [key, row] of core.synced()) rows.push([key, yield* encodeRow(row)])
+          for (const [key, row] of core.synced()) {
+            rows.push([key, yield* encodeRow(row)])
+          }
           yield* s.save(`stream:${storeKey}`, { source, offset, rows })
         }).pipe(Effect.catchCause(() => Effect.void))
     })
@@ -124,7 +128,9 @@ export const make = <S extends Shape.Any, R = never>(
             case "insert":
             case "update":
               upserts.push([m.key, yield* decodeRow(m.value)])
-              if (m.txid) txids.add(m.txid)
+              if (m.txid) {
+                txids.add(m.txid)
+              }
               break
             case "delete":
               deletes.push(m.key)
@@ -140,11 +146,15 @@ export const make = <S extends Shape.Any, R = never>(
         for (const txid of txids) {
           seen.add(txid)
           const d = waiting.get(txid)
-          if (d) yield* Deferred.succeed(d, undefined)
+          if (d) {
+            yield* Deferred.succeed(d, undefined)
+          }
         }
         offset = batch.offset
         yield* persist
-        if (batch.upToDate) yield* SubscriptionRef.set(core.status, "ready")
+        if (batch.upToDate) {
+          yield* SubscriptionRef.set(core.status, "ready")
+        }
       })
 
     const sync = Effect.gen(function* () {
@@ -197,7 +207,9 @@ export const make = <S extends Shape.Any, R = never>(
           Effect.mapError((e) => new MutationFailed({ reason: reasonOf(e) }))
         )
         p.txid = result.txid
-        if (seen.has(result.txid)) return yield* core.dropPending(p)
+        if (seen.has(result.txid)) {
+          return yield* core.dropPending(p)
+        }
         yield* awaitTxid(result.txid)
       }).pipe(Effect.tapError(() => core.dropPendingFor(key, apply)))
 
@@ -219,7 +231,9 @@ export const make = <S extends Shape.Any, R = never>(
         const handler =
           definition.onUpdate?.({ key, patch, params }) ?? send({ _tag: "update", table: table.name, key, patch })
         return write(key, handler, (row) => {
-          if (row === undefined) return undefined
+          if (row === undefined) {
+            return undefined
+          }
           return { ...row, ...patch }
         })
       },

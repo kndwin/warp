@@ -10,7 +10,7 @@ const items = Stream.unwrap(
   Effect.gen(function* () {
     const todos = yield* TodosCollection
     const users = yield* UsersCollection
-    return TodoItemsQuery(todos, users)
+    return TodoItemsQuery({ todos, users })
   })
 ).pipe(Stream.map(({ status, rows }) => TodoListMessageSchema.Synced({ status, rows })))
 

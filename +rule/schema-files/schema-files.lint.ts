@@ -6,10 +6,18 @@ import * as RuleModule from "../../tools/lint/src/platform/rule-module/rule-modu
 const schemaRoots = new Set(["Schema", "UiSchema", "Model"])
 
 const rootOf = (node: any): string | undefined => {
-  if (node?.type === "Identifier") return node.name
-  if (node?.type === "MemberExpression") return rootOf(node.object)
-  if (node?.type === "CallExpression") return rootOf(node.callee)
-  if (node?.type === "TSAsExpression" || node?.type === "TSSatisfiesExpression") return rootOf(node.expression)
+  if (node?.type === "Identifier") {
+    return node.name
+  }
+  if (node?.type === "MemberExpression") {
+    return rootOf(node.object)
+  }
+  if (node?.type === "CallExpression") {
+    return rootOf(node.callee)
+  }
+  if (node?.type === "TSAsExpression" || node?.type === "TSSatisfiesExpression") {
+    return rootOf(node.expression)
+  }
   return undefined
 }
 
@@ -34,7 +42,9 @@ export default RuleModule.make(import.meta.url, {
       return {
         ExportNamedDeclaration: (node: any) => {
           const d = node.declaration
-          if (d === null || d === undefined || d.type.startsWith("TS")) return Effect.void
+          if (d === null || d === undefined || d.type.startsWith("TS")) {
+            return Effect.void
+          }
           const ok =
             isSchemaClass(d) ||
             (d.type === "VariableDeclaration" &&

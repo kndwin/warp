@@ -20,12 +20,12 @@
     "effect": "4.1.7"
   },
   "devDependencies": {
-    "@durable-streams/server": "0.3.9",
     "@effect/platform-node": "4.1.7",
     "@effect/sql-pg": "4.1.7",
     "@effect/ui-devtools": "https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4",
     "@effect/vitest": "4.1.7",
     "@warp/example-todo-server": "workspace:*",
+    "@warp/server": "workspace:*",
     "@weft/cli": "https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b",
     "@weft/vite": "https://pkg.pr.new/kndwin/weft/@weft/vite@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b",
     "vite": "8.4.0",

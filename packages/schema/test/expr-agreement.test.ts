@@ -98,7 +98,9 @@ const disagreements = Effect.gen(function* () {
   const found: Array<string> = []
   for (const expr of exprs) {
     const db = yield* select(expr)
-    if (JSON.stringify(db) !== JSON.stringify(inMemory(expr))) found.push(JSON.stringify(expr))
+    if (JSON.stringify(db) !== JSON.stringify(inMemory(expr))) {
+      found.push(JSON.stringify(expr))
+    }
   }
   return found
 })

@@ -145,9 +145,15 @@ export default RuleModule.make(import.meta.url, {
       return {
         ExportNamedDeclaration: (node: any) => {
           const d = node.declaration
-          if (!governed || d === null || d === undefined) return Effect.void
-          if (d.type === "ClassDeclaration") return RuleModule.makeReport(node, message)
-          if (d.type !== "VariableDeclaration") return Effect.void
+          if (!governed || d === null || d === undefined) {
+            return Effect.void
+          }
+          if (d.type === "ClassDeclaration") {
+            return RuleModule.makeReport(node, message)
+          }
+          if (d.type !== "VariableDeclaration") {
+            return Effect.void
+          }
           return Match.value(d.declarations.every((v: any) => isFunction(v.init))).pipe(
             Match.when(true, () => Effect.void),
             Match.orElse(() => RuleModule.makeReport(node, message))

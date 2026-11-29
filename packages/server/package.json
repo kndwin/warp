@@ -8,12 +8,15 @@
     "./WarpServer": "./src/platform/warp-server/warp-server.make.ts",
     "./Outbox": "./src/platform/outbox/outbox.service.ts",
     "./Shapes": "./src/feature/shapes/shapes.service.ts",
-    "./Mutations": "./src/feature/mutations/mutations.service.ts"
+    "./Mutations": "./src/feature/mutations/mutations.service.ts",
+    "./DurableStreamsServer": "./src/platform/durable-streams/durable-streams.service.ts",
+    "./Write": "./src/platform/write/write.make.ts"
   },
   "scripts": {
     "test": "vitest run"
   },
   "dependencies": {
+    "@durable-streams/server": "0.3.9",
     "@warp/schema": "workspace:*",
     "effect": "4.1.7"
   },

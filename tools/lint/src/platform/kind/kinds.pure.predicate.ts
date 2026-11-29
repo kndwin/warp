@@ -10,6 +10,8 @@ export const isGoverned = ({ path }: PathInput): boolean =>
 
 export const isInScope = ({ ruleFile, file }: IsInScopeInput): boolean => {
   const within = mapPathToPosixPath({ path: relative(mapRuleFileToScope({ ruleFile }), file) })
-  if (within.startsWith("..") || skipped.test(`/${within}`)) return false
+  if (within.startsWith("..") || skipped.test(`/${within}`)) {
+    return false
+  }
   return (kinds[mapRuleFileToRuleKind({ ruleFile })] ?? []).some((suffix) => within.endsWith(suffix))
 }

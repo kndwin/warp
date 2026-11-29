@@ -26,7 +26,9 @@ export interface QueryCollection<Row> extends Collection<Row> {
 export const makeDefinition = <P, Row, R>(definition: Definition<P, Row, R>) => definition
 
 const merged = <Row>(row: Row | undefined, patch: Partial<Row>): Row | undefined => {
-  if (row === undefined) return undefined
+  if (row === undefined) {
+    return undefined
+  }
   return { ...row, ...patch }
 }
 
@@ -55,7 +57,9 @@ export const make = <P, Row, R>(
         const rows: Array<readonly [string, Row]> = []
         for (const [rowKey, value] of cached.value.rows) {
           const row = yield* decode(value).pipe(Effect.option)
-          if (Option.isSome(row)) rows.push([rowKey, row.value])
+          if (Option.isSome(row)) {
+            rows.push([rowKey, row.value])
+          }
         }
         yield* core.applySynced({ upserts: rows })
         yield* SubscriptionRef.set(core.status, "cached")
@@ -67,7 +71,9 @@ export const make = <P, Row, R>(
       onSome: ({ store: s, key, encode }) =>
         Effect.gen(function* () {
           const rows: Array<readonly [string, unknown]> = []
-          for (const [rowKey, row] of core.synced()) rows.push([rowKey, yield* encode(row)])
+          for (const [rowKey, row] of core.synced()) {
+            rows.push([rowKey, yield* encode(row)])
+          }
           yield* s.save(key, { source: key, offset: null, rows })
         }).pipe(Effect.catchCause(() => Effect.void))
     })
@@ -75,7 +81,9 @@ export const make = <P, Row, R>(
     const refetch = Effect.gen(function* () {
       const epoch = writeEpoch
       const rows = yield* definition.fetch(params)
-      if (epoch !== writeEpoch) return
+      if (epoch !== writeEpoch) {
+        return
+      }
       yield* core.applySynced({ replace: true, upserts: rows.map((r) => [definition.getKey(r), r] as const) })
       yield* persist
       yield* SubscriptionRef.set(core.status, "ready")
@@ -104,7 +112,9 @@ export const make = <P, Row, R>(
       settle: (a: A) => SyncedChanges<Row>
     ) =>
       Effect.gen(function* () {
-        if (handler === undefined) return yield* new MutationFailed({ reason: "no handler for this write" })
+        if (handler === undefined) {
+          return yield* new MutationFailed({ reason: "no handler for this write" })
+        }
         const p = yield* core.addPending(key, apply)
         const result = yield* handler.pipe(
           Effect.provideContext(context),

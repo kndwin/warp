@@ -49,10 +49,16 @@ const worst = (statuses: ReadonlyArray<Status>): Status =>
   )
 
 const equiJoinKeys = (on: Expr, fromAlias: string, joinAlias: string) => {
-  if (on._tag !== "Cmp" || on.op !== "eq" || on.left._tag !== "Col" || on.right._tag !== "Col") return undefined
+  if (on._tag !== "Cmp" || on.op !== "eq" || on.left._tag !== "Col" || on.right._tag !== "Col") {
+    return undefined
+  }
   const { left, right } = on
-  if (left.table === fromAlias && right.table === joinAlias) return { from: left.name, join: right.name }
-  if (left.table === joinAlias && right.table === fromAlias) return { from: right.name, join: left.name }
+  if (left.table === fromAlias && right.table === joinAlias) {
+    return { from: left.name, join: right.name }
+  }
+  if (left.table === joinAlias && right.table === fromAlias) {
+    return { from: right.name, join: left.name }
+  }
   return undefined
 }
 
@@ -60,7 +66,9 @@ const indexBy = (rows: Iterable<unknown>, column: string) => {
   const index = new Map<string, Array<unknown>>()
   for (const r of rows) {
     const v = (r as Record_)[column]
-    if (v === null || v === undefined) continue
+    if (v === null || v === undefined) {
+      continue
+    }
     const key = JSON.stringify(v)
     index.set(key, [...(index.get(key) ?? []), r])
   }
@@ -70,7 +78,9 @@ const indexBy = (rows: Iterable<unknown>, column: string) => {
 const valueAt = (e: Record<string, unknown>, c: Col) => (e[c.table] as Record_ | undefined)?.[c.name]
 
 const predicateOf = (expr: Expr | undefined): ((env: Env) => boolean) => {
-  if (expr === undefined) return () => true
+  if (expr === undefined) {
+    return () => true
+  }
   return mapExprToPredicate({ expr })
 }
 
@@ -91,7 +101,9 @@ export const make = <
   const on = query.join?.on(cols)
   const onPredicate = predicateOf(on)
   const keys = (() => {
-    if (on === undefined || joinAlias === undefined) return undefined
+    if (on === undefined || joinAlias === undefined) {
+      return undefined
+    }
     return equiJoinKeys(on, fromAlias, joinAlias)
   })()
   const order = query.orderBy?.(cols) ?? []
@@ -117,8 +129,12 @@ export const make = <
         continue
       }
       const candidates = candidatesFor(l, joinRows, index)
-      if (candidates.length === 0 && left) envs.push({ [fromAlias]: l, [joinAlias]: undefined })
-      for (const r of candidates) envs.push({ [fromAlias]: l, [joinAlias]: r })
+      if (candidates.length === 0 && left) {
+        envs.push({ [fromAlias]: l, [joinAlias]: undefined })
+      }
+      for (const r of candidates) {
+        envs.push({ [fromAlias]: l, [joinAlias]: r })
+      }
     }
     const kept = envs.filter((e) => where(e as Env))
     kept.sort((a, b) => order.reduce((d, c) => d || getComparison({ left: valueAt(a, c), right: valueAt(b, c) }), 0))

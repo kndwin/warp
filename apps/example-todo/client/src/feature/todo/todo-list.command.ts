@@ -1,8 +1,8 @@
 import { Command } from "@effect/ui"
+import { TodoPatchSchema } from "@warp/example-todo-shared/DomainSchema"
 import { Effect, Schema } from "effect"
 import { TodoListMessageSchema } from "./todo-list.schema.ts"
 import { TodosCollection } from "./todo.collection.ts"
-import { TodoPatchSchema } from "./todo.schema.ts"
 
 export class InsertTodo extends Command.Service<InsertTodo>()("example-todo/InsertTodo", {
   args: { title: Schema.String },

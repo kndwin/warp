@@ -12,6 +12,7 @@ export default defineConfig({
     "import/default": "off",
     "no-unused-vars": "error",
     eqeqeq: "error",
+    curly: ["error", "all"],
     "no-underscore-dangle": ["warn", { allow: ["_tag"] }],
     ...Object.fromEntries(ruleIds.map((id) => [`warp/${id}`, "error" as const]))
   }

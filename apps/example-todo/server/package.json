@@ -11,7 +11,6 @@
     "dev": "bun src/main.ts"
   },
   "dependencies": {
-    "@durable-streams/server": "0.3.9",
     "@effect/platform-node": "4.1.7",
     "@effect/sql-pg": "4.1.7",
     "@warp/example-todo-shared": "workspace:*",

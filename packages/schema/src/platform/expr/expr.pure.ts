@@ -34,7 +34,9 @@ const mapNodes = (e: Expr, f: (e: Expr) => Expr): Expr => {
 export const getColumns = ({ expr }: ExprInput): ReadonlySet<string> => {
   const out = new Set<string>()
   mapNodes(expr, (n) => {
-    if (n._tag === "Col") out.add(`${n.table}.${n.name}`)
+    if (n._tag === "Col") {
+      out.add(`${n.table}.${n.name}`)
+    }
     return n
   })
   return out
@@ -42,8 +44,12 @@ export const getColumns = ({ expr }: ExprInput): ReadonlySet<string> => {
 
 export const composeBound = ({ expr, params }: ComposeBoundInput): Expr =>
   mapNodes(expr, (n) => {
-    if (n._tag !== "Param") return n
-    if (!(n.name in params)) throw new UnboundParam({ name: n.name })
+    if (n._tag !== "Param") {
+      return n
+    }
+    if (!(n.name in params)) {
+      throw new UnboundParam({ name: n.name })
+    }
     return { _tag: "Lit", value: params[n.name] ?? null }
   })
 
@@ -56,7 +62,9 @@ const byKey = ([a]: readonly [string, Expr], [b]: readonly [string, Expr]) =>
 
 export const composeNormalized = ({ expr }: ExprInput): Expr =>
   mapNodes(expr, (n) => {
-    if (n._tag !== "And" && n._tag !== "Or") return n
+    if (n._tag !== "And" && n._tag !== "Or") {
+      return n
+    }
     const flat = n.args.flatMap((a) =>
       Match.value(a._tag === n._tag).pipe(
         Match.when(true, () => (a as And | Or).args),
@@ -78,11 +86,19 @@ const compareText = (a: string, b: string): number => {
   while (true) {
     const x = ai.next()
     const y = bi.next()
-    if (x.done && y.done) return 0
-    if (x.done) return -1
-    if (y.done) return 1
+    if (x.done && y.done) {
+      return 0
+    }
+    if (x.done) {
+      return -1
+    }
+    if (y.done) {
+      return 1
+    }
     const d = x.value.codePointAt(0)! - y.value.codePointAt(0)!
-    if (d !== 0) return d
+    if (d !== 0) {
+      return d
+    }
   }
 }
 
@@ -93,11 +109,17 @@ const toNumber = (u: unknown): number =>
   )
 
 const compareDefined = (a: unknown, b: unknown): number => {
-  if (Predicate.isString(a) && Predicate.isString(b)) return compareText(a, b)
+  if (Predicate.isString(a) && Predicate.isString(b)) {
+    return compareText(a, b)
+  }
   const x = toNumber(a)
   const y = toNumber(b)
-  if (x < y) return -1
-  if (x > y) return 1
+  if (x < y) {
+    return -1
+  }
+  if (x > y) {
+    return 1
+  }
   return 0
 }
 

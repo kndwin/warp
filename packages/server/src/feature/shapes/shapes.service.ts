@@ -53,7 +53,9 @@ export class Shapes extends Context.Service<
         const create = Effect.fnUntraced(function* (shape: Shape.Any, params: Params) {
           const { hash, where } = Shape.makeInstance(shape, params)
           const existing = active.get(hash)
-          if (existing) return existing
+          if (existing) {
+            return existing
+          }
           const table = shape.table
           const path = `/shapes/${table.name}/${hash}-${epoch}`
           const keep = mapExprToPredicate({ expr: where })
@@ -85,7 +87,9 @@ export class Shapes extends Context.Service<
 
         const resolve = Effect.fn("Shapes.resolve")(function* (name: string, rawParams: unknown) {
           const shape = byName.get(name)
-          if (!shape) return yield* new ShapeNotFound({ name })
+          if (!shape) {
+            return yield* new ShapeNotFound({ name })
+          }
           const params = yield* (
             Schema.decodeUnknownEffect(shape.params)(rawParams).pipe(
               Effect.flatMap(Schema.encodeEffect(shape.params))
@@ -104,7 +108,9 @@ export class Shapes extends Context.Service<
           entry: ActiveShape,
           change: Change
         ): Effect.fn.Return<ShapeMessage | undefined, Schema.SchemaError> {
-          if (change.tbl !== entry.shape.table.name) return undefined
+          if (change.tbl !== entry.shape.table.name) {
+            return undefined
+          }
           const move = getMove({
             before: change.old !== null && entry.matches(change.old),
             after: change.new !== null && entry.matches(change.new)
@@ -122,17 +128,25 @@ export class Shapes extends Context.Service<
         })
 
         const fanOutOnce = Effect.gen(function* () {
-          if (active.size === 0) return
+          if (active.size === 0) {
+            return
+          }
           const from = Math.min(...[...active.values()].map((s) => s.position))
           const changes = yield* outbox.readAfter(from)
           const last = changes.at(-1)
-          if (last === undefined) return
+          if (last === undefined) {
+            return
+          }
           for (const entry of active.values()) {
             const messages: Array<ShapeMessage> = []
             for (const change of changes) {
-              if (change.id <= entry.position) continue
+              if (change.id <= entry.position) {
+                continue
+              }
               const m = yield* messageFor(entry, change)
-              if (m) messages.push(m)
+              if (m) {
+                messages.push(m)
+              }
             }
             yield* append(entry.path, messages)
             entry.position = last.id

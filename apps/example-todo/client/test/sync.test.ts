@@ -52,29 +52,21 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
     }).pipe(Effect.scoped)
   )
 
-  it.effect("routes a write through the definition's own handler", () =>
+  it.effect("writes through Warp's /mutations when the definition has no handler", () =>
     Effect.gen(function* () {
       // Arrange
-      const org = (yield* openOrg("handler")).org
-      const { api } = yield* WarpClient
-      const handled: Array<string> = []
+      const sql = yield* SqlClient.SqlClient
+      const { org } = yield* openOrg("default-writes")
       const todos = yield* DurableStreamCollection.make(
-        DurableStreamCollection.makeDefinition({
-          shape: TodosCollection.definition.shape,
-          onUpdate: ({ key, patch }) =>
-            Effect.sync(() => handled.push(key)).pipe(
-              Effect.andThen(
-                api.warp.mutate({ payload: { mutations: [{ _tag: "update", table: "todos", key, patch }] } })
-              )
-            )
-        }),
+        DurableStreamCollection.makeDefinition({ shape: TodosCollection.definition.shape }),
         { orgId: org }
       )
       yield* waitFor(SubscriptionRef.changes(todos.status), (status) => status === "ready")
       // Act
       yield* todos.update(`${org}-ship`, { done: true })
       // Assert
-      assert.deepStrictEqual(handled, [`${org}-ship`])
+      const [row] = yield* sql<{ readonly done: boolean }>`SELECT done FROM todos WHERE id = ${`${org}-ship`}`
+      assert.strictEqual(row?.done, true)
       assert.strictEqual(todos.get(`${org}-ship`)?.done, true)
     }).pipe(Effect.scoped)
   )

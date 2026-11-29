@@ -38,8 +38,11 @@ export const make = <Row>() =>
       for (const key of keys) {
         const row = pending.filter((p) => p.key === key).reduce((r, p) => p.apply(r), synced.get(key))
         const previous = visible.get(key)
-        if (row === undefined) visible.delete(key)
-        else if (previous === undefined || !isSameRow(previous, row)) visible.set(key, row)
+        if (row === undefined) {
+          visible.delete(key)
+        } else if (previous === undefined || !isSameRow(previous, row)) {
+          visible.set(key, row)
+        }
       }
     }
     const publish = Effect.suspend(() => SubscriptionRef.set(rows, new Map(visible)))
@@ -48,7 +51,9 @@ export const make = <Row>() =>
       Effect.suspend(() => {
         const touched = new Set<string>()
         if (changes.replace) {
-          for (const key of synced.keys()) touched.add(key)
+          for (const key of synced.keys()) {
+            touched.add(key)
+          }
           synced.clear()
         }
         for (const [key, row] of changes.upserts ?? []) {
@@ -59,7 +64,9 @@ export const make = <Row>() =>
           synced.delete(key)
           touched.add(key)
         }
-        for (const p of pending.filter(settles)) touched.add(p.key)
+        for (const p of pending.filter(settles)) {
+          touched.add(p.key)
+        }
         pending = pending.filter((p) => !settles(p))
         recompute(touched)
         return publish

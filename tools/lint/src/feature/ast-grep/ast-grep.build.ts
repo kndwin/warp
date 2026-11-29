@@ -20,7 +20,9 @@ const scanRule = Effect.fn("lint/ast-grep/scanRule")(function* (ruleFile: string
       )
     )
   )
-  if (targets.length === 0) return []
+  if (targets.length === 0) {
+    return []
+  }
   const globs = Array.flatMap(kinds[mapRuleFileToRuleKind({ ruleFile })] ?? [], (s) => ["--globs", `**/*${s}`])
   const output = yield* spawner.string(
     ChildProcess.make(
@@ -63,10 +65,15 @@ export const scan = Effect.fn("lint/ast-grep/scan")(function* (only?: ReadonlyAr
 const main = Effect.gen(function* () {
   const path = yield* Path.Path
   const { rules, matches } = yield* scan()
-  for (const m of matches)
+  for (const m of matches) {
     yield* Console.log(`${path.relative(repoRoot, m.file)}:${m.line}: error ${m.ruleId}: ${m.message}`)
+  }
   yield* Console.log(`ast-grep: ${matches.length} problem(s) from ${rules} rule file(s)`)
-  if (matches.length > 0) yield* Effect.sync(() => (process.exitCode = 1))
+  if (matches.length > 0) {
+    yield* Effect.sync(() => (process.exitCode = 1))
+  }
 })
 
-if (import.meta.main) BunRuntime.runMain(main.pipe(Effect.provide(BunServices.layer)))
+if (import.meta.main) {
+  BunRuntime.runMain(main.pipe(Effect.provide(BunServices.layer)))
+}

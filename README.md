@@ -39,6 +39,12 @@ Each collection is itself a service, declared in a `*.collection.ts` with `Durab
 `QueryCollection.Service` and opened by its layer, so there's no hand-written sync service in between. Both
 collections persist to OPFS, so a reload with the server down still shows the last synced todos and users.
 
+Todo writes go through the app's own HttpApi (`TodosGroup`), so the server can run side effects in the same
+transaction: `TodosCollection`'s `onInsert`, `onUpdate` and `onDelete` call it, and its handlers write with
+`Write.make` from `@warp/server`, which returns the transaction's txid for the collection to settle on. The server
+runs its schema with effect's `Migrator` (`*.migration.ts` per feature), reads its settings with `Config`, and starts
+`DurableStreamsServer` from `@warp/server` for development.
+
 `shared` declares only what the client sees. The server keeps its own `UserRecord` model, with the `passwordHash`
 column, and maps it to `UserSchema` in the users handlers. On the client a `Todo` is a row of `TodoShape`, already
 filtered to one org.

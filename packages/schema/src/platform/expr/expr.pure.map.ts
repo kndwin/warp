@@ -16,7 +16,9 @@ const sqlOps: Record<CmpOp, string> = { eq: "=", neq: "<>", lt: "<", lte: "<=", 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`)
 
 const litValue = (e: Expr): Json => {
-  if (e._tag !== "Lit") throw new UnboundParam({ name: e._tag })
+  if (e._tag !== "Lit") {
+    throw new UnboundParam({ name: e._tag })
+  }
   return e.value
 }
 
@@ -44,23 +46,31 @@ export const mapExprToFragment = ({ expr, sql }: MapExprToFragmentInput): Statem
       case "Cmp":
         return sql`${go(e.left)} ${sql.literal(sqlOps[e.op])} ${go(e.right)}`
       case "In":
-        if (e.values.length === 0) return sql.literal(pick(e.not, "1=1", "1=0"))
+        if (e.values.length === 0) {
+          return sql.literal(pick(e.not, "1=1", "1=0"))
+        }
         return sql`${go(e.col)} ${sql.literal(pick(e.not, "NOT IN", "IN"))} ${sql.in(e.values.map(litValue))}`
       case "IsNull":
         return sql`${go(e.col)} ${sql.literal(pick(e.not, "IS NOT NULL", "IS NULL"))}`
       case "StartsWith": {
         const prefix = litValue(e.prefix)
-        if (prefix === null) return sql`${go(e.col)} = NULL`
+        if (prefix === null) {
+          return sql`${go(e.col)} = NULL`
+        }
         return sql.onDialectOrElse({
           sqlite: () => sql`substr(${go(e.col)}, 1, length(${prefix})) = ${prefix}`,
           orElse: () => sql`${go(e.col)} LIKE ${escapeLike(String(prefix)) + "%"}`
         })
       }
       case "And":
-        if (e.args.length === 0) return sql.literal("1=1")
+        if (e.args.length === 0) {
+          return sql.literal("1=1")
+        }
         return sql.and(e.args.map(go))
       case "Or":
-        if (e.args.length === 0) return sql.literal("1=0")
+        if (e.args.length === 0) {
+          return sql.literal("1=0")
+        }
         return sql.or(e.args.map(go))
       case "Not":
         return sql`NOT (${go(e.arg)})`
@@ -96,8 +106,12 @@ const valueOf = (e: Expr, env: Env): unknown => {
 }
 
 const anyOf = (results: ReadonlyArray<Tri>, decisive: boolean): Tri => {
-  if (results.includes(decisive)) return decisive
-  if (results.includes(null)) return null
+  if (results.includes(decisive)) {
+    return decisive
+  }
+  if (results.includes(null)) {
+    return null
+  }
   return !decisive
 }
 
@@ -107,22 +121,34 @@ const test = (e: Expr, env: Env): Tri => {
     case "Lit":
     case "Param": {
       const v = valueOf(e, env)
-      if (v === null) return null
+      if (v === null) {
+        return null
+      }
       return Boolean(v)
     }
     case "Cmp": {
       const l = valueOf(e.left, env)
       const r = valueOf(e.right, env)
-      if (l === null || r === null) return null
+      if (l === null || r === null) {
+        return null
+      }
       return applyOp(e.op, getComparison({ left: l, right: r }))
     }
     case "In": {
-      if (e.values.length === 0) return e.not
+      if (e.values.length === 0) {
+        return e.not
+      }
       const v = valueOf(e.col, env)
-      if (v === null) return null
+      if (v === null) {
+        return null
+      }
       const values = e.values.map((c) => valueOf(c, env))
-      if (values.some((x) => x !== null && getComparison({ left: v, right: x }) === 0)) return !e.not
-      if (values.includes(null)) return null
+      if (values.some((x) => x !== null && getComparison({ left: v, right: x }) === 0)) {
+        return !e.not
+      }
+      if (values.includes(null)) {
+        return null
+      }
       return e.not
     }
     case "IsNull":
@@ -130,7 +156,9 @@ const test = (e: Expr, env: Env): Tri => {
     case "StartsWith": {
       const v = valueOf(e.col, env)
       const p = valueOf(e.prefix, env)
-      if (v === null || p === null) return null
+      if (v === null || p === null) {
+        return null
+      }
       return String(v).startsWith(String(p))
     }
     case "And":
@@ -145,7 +173,9 @@ const test = (e: Expr, env: Env): Tri => {
       )
     case "Not": {
       const r = test(e.arg, env)
-      if (r === null) return null
+      if (r === null) {
+        return null
+      }
       return !r
     }
   }

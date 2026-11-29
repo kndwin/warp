@@ -3,7 +3,7 @@ import { type User, UserNotFound } from "@warp/example-todo-shared/DomainSchema"
 import { Effect, Schema } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { SqlClient, SqlModel, SqlSchema } from "effect/sql"
-import { UserRecord } from "./users-api.schema.ts"
+import { UserRecord } from "./user.schema.ts"
 
 const toUser = ({ id, orgId, name }: UserRecord): User => ({ id, orgId, name })
 

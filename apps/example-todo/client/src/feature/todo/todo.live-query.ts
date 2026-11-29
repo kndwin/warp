@@ -5,7 +5,13 @@ import * as Expr from "@warp/schema/Expr"
 import type { Todo } from "./todo.collection.ts"
 import type { TodoItem } from "./todo.schema.ts"
 
-export const TodoItemsQuery = (todos: Collection<Todo, any, any>, users: Collection<User, any, any>) =>
+export const TodoItemsQuery = ({
+  todos,
+  users
+}: {
+  readonly todos: Collection<Todo, any, any>
+  readonly users: Collection<User, any, any>
+}) =>
   LiveQuery.make({
     from: { t: todos },
     join: { with: { u: users }, on: (c) => Expr.eq(c.t.assigneeId, c.u.id), kind: "left" },

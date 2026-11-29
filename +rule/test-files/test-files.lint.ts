@@ -25,7 +25,9 @@ export default RuleModule.make(import.meta.url, {
       return {
         CallExpression: (node: any) => {
           const body = node.arguments?.at(-1)
-          if (!isTestCall(node.callee) || !/Function/.test(body?.type ?? "")) return Effect.void
+          if (!isTestCall(node.callee) || !/Function/.test(body?.type ?? "")) {
+            return Effect.void
+          }
           const [start, end] = span(body)
           const marks = ctx.sourceCode
             .getAllComments()

@@ -23,6 +23,7 @@ const conventions: ReadonlyArray<Convention> = [
   { suffix: ".service.ts", pattern: /^[A-Z]\w*$/, expected: "a PascalCase service", every: true },
   { suffix: ".collection.ts", pattern: /^[A-Z]\w*Collection$/, expected: "…Collection", every: true },
   { suffix: ".live-query.ts", pattern: /^[A-Z]\w*Query$/, expected: "…Query", every: true },
+  { suffix: ".migration.ts", pattern: /^[A-Z]\w*Migration$/, expected: "…Migration", every: true },
   {
     suffix: ".component.ts",
     pattern: /^([A-Z]\w*|on[A-Z]\w*)$/,

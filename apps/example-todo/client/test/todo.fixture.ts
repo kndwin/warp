@@ -1,10 +1,10 @@
-import { DurableStreamTestServer } from "@durable-streams/server"
 import { NodeHttpServer } from "@effect/platform-node"
 import { PgClient } from "@effect/sql-pg"
 import * as DurableStreamCollection from "@warp/client/DurableStreamCollection"
 import * as QueryCollection from "@warp/client/QueryCollection"
 import { WarpClient } from "@warp/client/WarpClient"
-import { Context, Effect, Layer, Option, Redacted, Stream } from "effect"
+import { DurableStreamsServer } from "@warp/server/DurableStreamsServer"
+import { Effect, Layer, Option, Redacted, Stream } from "effect"
 import { FetchHttpClient, HttpRouter, HttpServer } from "effect/http"
 import { SqlClient } from "effect/sql"
 import { createServer } from "node:http"
@@ -17,20 +17,6 @@ import * as Server from "@warp/example-todo-server/Server"
 
 const pgUrl = process.env["WARP_PG_URL"] ?? "postgres://warp@localhost:5433/warp_test"
 
-class Streams extends Context.Service<Streams, { readonly url: string }>()("@warp/example-todo-client/test/Streams") {
-  static readonly layer = Layer.effect(
-    Streams,
-    Effect.acquireRelease(
-      Effect.promise(async () => {
-        const server = new DurableStreamTestServer({ port: 0, longPollTimeout: 2_000 })
-        await server.start()
-        return server
-      }),
-      (server) => Effect.promise(() => server.stop())
-    ).pipe(Effect.map((server) => Streams.of({ url: server.url })))
-  )
-}
-
 const Database = Layer.effectDiscard(
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
@@ -42,14 +28,14 @@ const Database = Layer.effectDiscard(
 
 const Backend = Layer.unwrap(
   Effect.gen(function* () {
-    const streams = yield* Streams
+    const streams = yield* DurableStreamsServer
     return HttpRouter.serve(Server.make({ streamsUrl: streams.url }), { disableLogger: true }).pipe(
       Layer.provideMerge(NodeHttpServer.layer(createServer, { port: 0 }))
     )
   })
 ).pipe(
   Layer.provideMerge(Database),
-  Layer.provideMerge(Streams.layer),
+  Layer.provideMerge(DurableStreamsServer.layer({ port: 0, longPollTimeout: 2_000 })),
   Layer.provideMerge(PgClient.layer({ url: Redacted.make(pgUrl) }))
 )
 
@@ -96,7 +82,7 @@ export const openOrg = (org: string) =>
     yield* seedOrg(org)
     const todos = yield* DurableStreamCollection.make(TodosCollection.definition, { orgId: org })
     const users = yield* QueryCollection.make(UsersCollection.definition, { orgId: org })
-    const items = TodoItemsQuery(todos, users)
+    const items = TodoItemsQuery({ todos, users })
     yield* waitFor(items, (r) => r.status === "ready" && r.rows.length === 4)
     return { org, todos, users, items }
   })

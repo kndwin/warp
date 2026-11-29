@@ -2,6 +2,7 @@ import { type Mutation, MutationRejected, type MutationResult } from "@warp/sche
 import type * as Table from "@warp/schema/Table"
 import { Context, Effect, Layer, Match, Predicate, Schema } from "effect"
 import { SqlClient, SqlModel } from "effect/sql"
+import * as Write from "../../platform/write/write.make.ts"
 
 const toRejection = (e: unknown): MutationRejected =>
   Match.value(e).pipe(
@@ -38,7 +39,9 @@ export class Mutations extends Context.Service<
         const one = (m: Mutation) =>
           Effect.gen(function* () {
             const entry = repos.get(m.table)
-            if (!entry) return yield* new MutationRejected({ reason: `unknown table ${m.table}` })
+            if (!entry) {
+              return yield* new MutationRejected({ reason: `unknown table ${m.table}` })
+            }
             const { repo, table } = entry
             const model = table.model
             switch (m._tag) {
@@ -62,11 +65,11 @@ export class Mutations extends Context.Service<
           }) as Effect.Effect<void, unknown>
 
         const apply = (mutations: ReadonlyArray<Mutation>) =>
-          Effect.gen(function* () {
-            for (const m of mutations) yield* one(m)
-            const [row] = yield* sql<{ readonly txid: string }>`SELECT pg_current_xact_id()::text AS txid`
-            return { txid: row?.txid ?? "" }
-          }).pipe(sql.withTransaction, Effect.mapError(toRejection))
+          Write.make(Effect.forEach(mutations, one, { discard: true })).pipe(
+            Effect.map(({ txid }) => ({ txid })),
+            Effect.provideService(SqlClient.SqlClient, sql),
+            Effect.mapError(toRejection)
+          )
 
         return Mutations.of({ apply })
       })

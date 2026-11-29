@@ -20,9 +20,15 @@ export default RuleModule.make(import.meta.url, {
       return {
         ExportNamedDeclaration: (node: any) => {
           const d = node.declaration
-          if (d === null || d === undefined || d.type.startsWith("TS")) return Effect.void
-          if (d.type === "FunctionDeclaration") return Effect.void
-          if (d.type !== "VariableDeclaration") return RuleModule.makeReport(node, message)
+          if (d === null || d === undefined || d.type.startsWith("TS")) {
+            return Effect.void
+          }
+          if (d.type === "FunctionDeclaration") {
+            return Effect.void
+          }
+          if (d.type !== "VariableDeclaration") {
+            return RuleModule.makeReport(node, message)
+          }
           return Match.value(d.declarations.every((v: any) => isFunction(v.init))).pipe(
             Match.when(true, () => Effect.void),
             Match.orElse(() => RuleModule.makeReport(node, message))

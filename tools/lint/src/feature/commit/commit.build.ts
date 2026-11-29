@@ -29,7 +29,9 @@ const main = Effect.gen(function* () {
     commits,
     (line) => !isConventionalSubject({ subject: line.slice(line.indexOf(" ") + 1) })
   )
-  for (const line of invalid) yield* Console.error(`not a conventional commit: ${line}`)
+  for (const line of invalid) {
+    yield* Console.error(`not a conventional commit: ${line}`)
+  }
   if (invalid.length > 0) {
     yield* Console.error("Subjects must look like `type(scope): description`, with type one of")
     yield* Console.error("feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert.")
@@ -37,4 +39,6 @@ const main = Effect.gen(function* () {
   }
 })
 
-if (import.meta.main) BunRuntime.runMain(main.pipe(Effect.provide(BunServices.layer)))
+if (import.meta.main) {
+  BunRuntime.runMain(main.pipe(Effect.provide(BunServices.layer)))
+}

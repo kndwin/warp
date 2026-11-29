@@ -9,6 +9,17 @@ export class Todo extends Model.Class<Todo>("Todo")({
   done: Schema.Boolean
 }) {}
 
+export const TodoPatchSchema = Schema.Struct({
+  title: Schema.optionalKey(Schema.String),
+  done: Schema.optionalKey(Schema.Boolean),
+  assigneeId: Schema.optionalKey(Schema.NullOr(Schema.String))
+})
+export type TodoPatch = typeof TodoPatchSchema.Type
+
+export class TodoRejected extends Schema.TaggedError<TodoRejected>()("TodoRejected", {
+  reason: Schema.String
+}) {}
+
 export const UserSchema = Schema.Struct({
   id: Schema.String,
   orgId: Schema.String,

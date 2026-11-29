@@ -10,8 +10,11 @@ import { isGoverned } from "../../tools/lint/src/platform/kind/kinds.pure.predic
 import { getFileKind, getKebabProblem } from "../../tools/lint/src/platform/kind/kinds.pure.ts"
 
 const findDoc = (dir: string, kind: string): boolean => {
-  for (let d = dir; d !== parse(d).root; d = dirname(d))
-    if (existsSync(mapRuleKindToDocPath({ dir: d, kind: kind }))) return true
+  for (let d = dir; d !== parse(d).root; d = dirname(d)) {
+    if (existsSync(mapRuleKindToDocPath({ dir: d, kind: kind }))) {
+      return true
+    }
+  }
   return false
 }
 
@@ -31,17 +34,24 @@ const check = (path: string): string | undefined => {
   }
   const inTest = /\/test\//.test(path)
   if ("colocated" in kind) {
-    if (inTest) return "test/ holds *.test.ts, *.test-d.ts and *.fixture.ts; *.pure.test.ts sits next to its *.pure.ts."
-    if (!existsSync(path.replace(/\.test\.ts$/, ".ts"))) return "A *.pure.test.ts sits next to the *.pure.ts it tests."
+    if (inTest) {
+      return "test/ holds *.test.ts, *.test-d.ts and *.fixture.ts; *.pure.test.ts sits next to its *.pure.ts."
+    }
+    if (!existsSync(path.replace(/\.test\.ts$/, ".ts"))) {
+      return "A *.pure.test.ts sits next to the *.pure.ts it tests."
+    }
   } else if ("test" in kind !== inTest) {
     return Match.value(inTest).pipe(
       Match.when(true, () => "test/ holds only *.test.ts, *.test-d.ts and *.fixture.ts."),
       Match.orElse(() => "Tests belong in test/ (or next to a *.pure.ts).")
     )
   }
-  if ("name" in kind && !/\/apps\//.test(path)) return "main.ts is for app entries (apps/*)."
-  if ("doc" in kind && !findDoc(dirname(path), kind.doc))
+  if ("name" in kind && !/\/apps\//.test(path)) {
+    return "main.ts is for app entries (apps/*)."
+  }
+  if ("doc" in kind && !findDoc(dirname(path), kind.doc)) {
     return `*${kind.suffix} files need +rule/${kind.doc}/${kind.doc}.md in this folder or an ancestor.`
+  }
   return undefined
 }
 

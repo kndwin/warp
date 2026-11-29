@@ -76,7 +76,9 @@ const writeExamples = Effect.gen(function* () {
   for (const e of examples) {
     yield* fs.makeDirectory(path.dirname(e.path), { recursive: true })
     yield* fs.writeFileString(e.path, e.code)
-    if (e.path.endsWith(".pure.ts") && !e.untested) yield* fs.writeFileString(siblingTest(e.path), "export {}\n")
+    if (e.path.endsWith(".pure.ts") && !e.untested) {
+      yield* fs.writeFileString(siblingTest(e.path), "export {}\n")
+    }
   }
 })
 
@@ -88,8 +90,9 @@ const removeExamples = Effect.gen(function* () {
     yield* fs.remove(e.path, { force: true })
     yield* fs.remove(siblingTest(e.path), { force: true })
   }
-  for (const dir of [...dirs, path.join(repoRoot, "packages", "__rules__")])
+  for (const dir of [...dirs, path.join(repoRoot, "packages", "__rules__")]) {
     yield* fs.remove(dir, { recursive: true, force: true })
+  }
 }).pipe(Effect.orDie)
 
 const oxlint = Effect.gen(function* () {
@@ -132,8 +135,9 @@ class Findings extends Context.Service<Findings, MutableHashMap.MutableHashMap<s
       const files = Array.map(examples, (e) => e.path)
       const reported = [...(yield* oxlint), ...(yield* scan(files)).matches]
       const found = MutableHashMap.empty<string, ReadonlyArray<string>>()
-      for (const { file, ruleId } of reported)
+      for (const { file, ruleId } of reported) {
         MutableHashMap.set(found, file, [...Option.getOrElse(MutableHashMap.get(found, file), () => []), ruleId])
+      }
       return found
     })
   ).pipe(Layer.provide(BunServices.layer))
@@ -162,12 +166,14 @@ layer(Findings.layer, { timeout: "120 seconds" })("every +rule md example", (it)
           // Act
           const ids = Option.getOrElse(MutableHashMap.get(found, e.path), () => [])
           // Assert
-          if (e.good)
+          if (e.good) {
             assert.deepStrictEqual(
               ids.filter((id) => id.startsWith(`${e.kind}/`)),
               []
             )
-          else assert.include(ids, e.expected)
+          } else {
+            assert.include(ids, e.expected)
+          }
         })
     )
   }

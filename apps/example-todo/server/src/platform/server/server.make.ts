@@ -1,30 +1,21 @@
+import { AppApi, TodoShape, TodoTable } from "@warp/example-todo-shared/Domain"
 import * as WarpServer from "@warp/server/WarpServer"
 import { Effect, Layer } from "effect"
 import { FetchHttpClient } from "effect/http"
 import { HttpApiBuilder } from "effect/http-api"
-import { SqlClient } from "effect/sql"
-import * as UsersApi from "../../feature/users-api/users-api.make.ts"
-import { AppApi, TodoShape, TodoTable } from "@warp/example-todo-shared/Domain"
+import { Migrator, SqlClient } from "effect/sql"
+import * as TodoApi from "../../feature/todo/todo-api.make.ts"
+import { CreateTodosMigration } from "../../feature/todo/todo.migration.ts"
+import * as UserApi from "../../feature/user/user-api.make.ts"
+import { CreateUsersMigration } from "../../feature/user/user.migration.ts"
 
 export const makeMigration = () =>
-  Effect.gen(function* () {
-    const sql = yield* SqlClient.SqlClient
-    yield* sql`
-      CREATE TABLE IF NOT EXISTS users (
-        id text PRIMARY KEY,
-        "orgId" text NOT NULL,
-        name text NOT NULL,
-        "passwordHash" text NOT NULL
-      )`
-    yield* sql`
-      CREATE TABLE IF NOT EXISTS todos (
-        id text PRIMARY KEY,
-        "orgId" text NOT NULL,
-        "assigneeId" text,
-        title text NOT NULL CHECK (title <> ''),
-        done boolean NOT NULL DEFAULT false
-      )`
-    yield* WarpServer.makeMigration([TodoTable])
+  Migrator.make<never>({})({
+    loader: Migrator.fromRecord({
+      "1_create_users": CreateUsersMigration,
+      "2_create_todos": CreateTodosMigration,
+      "3_warp_outbox": WarpServer.makeMigration([TodoTable])
+    })
   })
 
 export const makeDemoSeed = (orgId: string) =>
@@ -43,7 +34,8 @@ export const makeDemoSeed = (orgId: string) =>
 export const make = (config: { readonly streamsUrl: string; readonly publicStreamsUrl?: string | undefined }) =>
   HttpApiBuilder.layer(AppApi).pipe(
     Layer.provide([
-      UsersApi.make(),
+      UserApi.make(),
+      TodoApi.make(),
       WarpServer.make(AppApi, {
         tables: [TodoTable],
         shapes: [TodoShape],

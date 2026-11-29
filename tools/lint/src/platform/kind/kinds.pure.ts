@@ -22,7 +22,9 @@ export const getKebabProblem = ({ path }: PathInput): string | undefined => {
   const within = mapPathToPosixPath({ path }).match(
     /(?:^|\/)(?:packages\/(?:themes\/)?[^/]+|apps\/[^/]+(?:\/(?!src\/|test\/)[^/]+)?|tools\/[^/]+)\/((?:src|test)\/.*)$/
   )?.[1]
-  if (within === undefined) return undefined
+  if (within === undefined) {
+    return undefined
+  }
   const segments = within.split("/")
   const file = segments.at(-1) ?? ""
   const kind = getFileKind({ path: file })
