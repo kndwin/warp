@@ -40,12 +40,11 @@ Each collection is itself a service, declared in a `*.collection.ts` with `Durab
 collections persist to OPFS, so a reload with the server down still shows the last synced todos and users.
 
 Todo writes go through the app's own HttpApi (`TodosGroup`), so the server can run side effects in the same
-transaction. Like TanStack DB's electric collection, the client decides when a write is synced:
-`TodosCollection`'s handlers call the endpoint, then `sync.awaitMatch` for the change that write produces (the insert,
-the update carrying the patched values, the delete). The server handlers are plain transactional writes; they return
-no txid, and the change still reaches clients only through the outbox trigger. An endpoint that can return the
-transaction's txid (`Write.make` in `@warp/server`) lets a handler use `sync.awaitTxid` instead, which can't be fooled
-by someone else's identical change. The server runs its schema with effect's `Migrator` (`*.migration.ts` per
+transaction. Like TanStack DB's electric collection, the client decides when a write is synced, and by default
+it waits for the change the write produced (`awaitMutation`), so `TodosCollection`'s handlers are just the request.
+The server trims titles on update; `settle: { by: "key" }` copes with rewrites like that, at the cost of matching any
+change to the row. The server handlers are plain transactional writes that return no txid; an endpoint that can
+return one (`Write.make` in `@warp/server`) lets a handler use `sync.awaitTxid` instead. The server runs its schema with effect's `Migrator` (`*.migration.ts` per
 feature), reads its settings with `Config`, and starts `DurableStreamsServer` from `@warp/server` for development.
 
 `shared` declares only what the client sees. The server keeps its own `UserRecord` model, with the `passwordHash`
@@ -91,9 +90,9 @@ The no-comments rule keeps these notes here rather than in the code.
 - **Fan-out.** Shape creation and fan-out share a semaphore, so a new shape's position can't be skipped by a fan-out
   batch in flight. Each change is tested against each shape on its table: old matches / new matches decides insert,
   update, delete or skip (`getMove`).
-- **Settling.** A write applies to a pending layer at once, and the collection's handler decides when it's synced: it
-  waits with `sync.awaitTxid(txid)` or `sync.awaitMatch(predicate)`, and the pending entry is dropped when the
-  handler's Effect completes. Both resolve only after the change is applied to the synced rows, so nothing flickers.
+- **Settling.** A write applies to a pending layer at once and is dropped once its change is back: after the handler
+  returns, the collection waits for the change that reflects the write (`settle.by` values or key, or `settle.match`),
+  unless the handler already waited itself with `sync.awaitTxid`, `sync.awaitMatch` or `sync.awaitMutation`. Both resolve only after the change is applied to the synced rows, so nothing flickers.
   A change can arrive before the request that caused it returns, so the collection keeps the txids and recent changes
   it has seen; `awaitMatch` only looks at changes that arrived after the write started. A query
   collection settles on the handler's response, and drops any fetch that started before a write settled.

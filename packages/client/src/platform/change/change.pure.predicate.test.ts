@@ -39,4 +39,15 @@ describe("isChangeOf", () => {
     // Assert
     assert.deepStrictEqual(results, [true, false])
   })
+
+  it("matches any change to the key when settling by key", () => {
+    // Arrange
+    const mutation: Mutation<Row, Row> = { _tag: "Update", key: "a", patch: { title: "  Ship  " } }
+    // Act
+    const results = [updated("a", row), deleted("a"), updated("b", row)].map((change) =>
+      isChangeOf({ mutation, change, by: "key" })
+    )
+    // Assert
+    assert.deepStrictEqual(results, [true, true, false])
+  })
 })

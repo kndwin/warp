@@ -17,7 +17,7 @@ import {
 } from "effect"
 import type { Scope } from "effect"
 import type { HttpClient } from "effect/http"
-import { Change, Mutation } from "../../platform/change/change.constant.ts"
+import { Change, Mutation, type SettleBy } from "../../platform/change/change.constant.ts"
 import { isChangeOf } from "../../platform/change/change.pure.predicate.ts"
 import * as CollectionCore from "../../platform/collection/collection.make.ts"
 import type { Collection } from "../../platform/collection/collection.make.ts"
@@ -56,12 +56,18 @@ export interface Sync<Row> {
     match: (change: Change<Row>) => boolean,
     options?: { readonly timeout?: Duration.Input }
   ) => Effect.Effect<void, MutationFailed>
-  readonly awaitMutation: (options?: { readonly timeout?: Duration.Input }) => Effect.Effect<void, MutationFailed>
+  readonly awaitMutation: (options?: Settle<Row, any>) => Effect.Effect<void, MutationFailed>
+}
+
+export interface Settle<Row, New> {
+  readonly by?: SettleBy
+  readonly match?: (change: Change<Row>, mutation: Mutation<Row, New>) => boolean
+  readonly timeout?: Duration.Input
 }
 
 export interface Definition<S extends Shape.Any, R = never> {
   readonly shape: S
-  readonly settleTimeout?: Duration.Input
+  readonly settle?: Settle<Shape.Row<S>, Create<S>>
   readonly persist?: { readonly key: (params: Shape.Params<S>) => string }
   readonly onInsert?: (args: {
     readonly row: Create<S>
@@ -232,15 +238,17 @@ export const make = <S extends Shape.Any, R = never>(
     const awaitDone = (done: Deferred.Deferred<void>, timeout: Duration.Input | undefined, reason: string) =>
       Deferred.await(done).pipe(
         Effect.timeoutOrElse({
-          duration: timeout ?? definition.settleTimeout ?? "15 seconds",
+          duration: timeout ?? definition.settle?.timeout ?? "15 seconds",
           orElse: () => Effect.fail(new MutationFailed({ reason }))
         })
       )
 
-    const makeSync = (after: number, mutation: Mutation<Row, Create<S>>): Sync<Row> => {
+    const makeSync = (after: number, mutation: Mutation<Row, Create<S>>) => {
+      let used = false
       const sync: Sync<Row> = {
         awaitTxid: (txid, options) =>
           Effect.gen(function* () {
+            used = true
             if (seen.has(txid)) {
               return
             }
@@ -253,6 +261,7 @@ export const make = <S extends Shape.Any, R = never>(
           }),
         awaitMatch: (match, options) =>
           Effect.gen(function* () {
+            used = true
             if (history.some((entry) => entry.seq > after && match(entry.change))) {
               return
             }
@@ -262,9 +271,20 @@ export const make = <S extends Shape.Any, R = never>(
               Effect.ensuring(Effect.sync(() => matchers.delete(matcher)))
             )
           }),
-        awaitMutation: (options) => sync.awaitMatch((change) => isChangeOf({ mutation, change }), options)
+        awaitMutation: (options) => {
+          const by = options?.by ?? definition.settle?.by ?? "values"
+          const match = options?.match ?? definition.settle?.match
+          return sync.awaitMatch(
+            (change) =>
+              Match.value(match).pipe(
+                Match.when(undefined, () => isChangeOf({ mutation, change, by })),
+                Match.orElse((custom) => custom(change, mutation))
+              ),
+            options
+          )
+        }
       }
-      return sync
+      return { sync, isUsed: () => used }
     }
 
     const send = (mutation: WireMutation) => (sync: Sync<Row>) =>
@@ -277,12 +297,15 @@ export const make = <S extends Shape.Any, R = never>(
     ) =>
       Effect.gen(function* () {
         const key = mutation.key
-        const sync = makeSync(seq, mutation)
+        const { sync, isUsed } = makeSync(seq, mutation)
         const p = yield* core.addPending(key, apply)
         yield* handler(sync).pipe(
           Effect.provideContext(context),
           Effect.mapError((e) => new MutationFailed({ reason: reasonOf(e) }))
         )
+        if (!isUsed()) {
+          yield* sync.awaitMutation()
+        }
         yield* core.dropPending(p)
       }).pipe(Effect.tapError(() => core.dropPendingFor(mutation.key, apply)))
 

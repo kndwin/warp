@@ -22,7 +22,8 @@ export const make = () =>
         update: ({ params, payload }) =>
           Effect.gen(function* () {
             const current = yield* repo.findById(params.id)
-            yield* repo.updateVoid(Todo.update.make({ ...current, ...payload, id: params.id }))
+            const title = (payload.title ?? current.title).trim()
+            yield* repo.updateVoid(Todo.update.make({ ...current, ...payload, title, id: params.id }))
             yield* Effect.logInfo("todo updated", params.id)
           }).pipe(sql.withTransaction, Effect.mapError(reject)),
         remove: ({ params }) =>

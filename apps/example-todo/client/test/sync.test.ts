@@ -3,6 +3,7 @@ import * as DurableStreamCollection from "@warp/client/DurableStreamCollection"
 import { WarpClient } from "@warp/client/WarpClient"
 import { Effect, SubscriptionRef } from "effect"
 import { TodosCollection } from "../src/feature/todo/todo.collection.ts"
+import { AppClient } from "../src/platform/api/app-client.service.ts"
 import { SqlClient } from "effect/sql"
 import { labels, openOrg, TodoApp, waitFor } from "./todo.fixture.ts"
 
@@ -90,6 +91,48 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
       // Assert
       assert.strictEqual(error._tag, "MutationFailed")
       assert.strictEqual(todos.get(`${org}-ship`)?.done, false)
+    }).pipe(Effect.scoped)
+  )
+
+  it.effect("settles a write the server rewrites when settling by key", () =>
+    Effect.gen(function* () {
+      // Arrange
+      const { org } = yield* openOrg("rewrite-key")
+      const api = yield* AppClient
+      const todos = yield* DurableStreamCollection.make(
+        DurableStreamCollection.makeDefinition({
+          shape: TodosCollection.definition.shape,
+          settle: { by: "key" },
+          onUpdate: ({ key, patch }) => api.todos.update({ params: { id: key }, payload: patch })
+        }),
+        { orgId: org }
+      )
+      yield* waitFor(SubscriptionRef.changes(todos.status), (status) => status === "ready")
+      // Act
+      yield* todos.update(`${org}-ship`, { title: "  Ship it  " })
+      // Assert
+      assert.strictEqual(todos.get(`${org}-ship`)?.title, "Ship it")
+    }).pipe(Effect.scoped)
+  )
+
+  it.effect("fails a write the server rewrites when settling by values", () =>
+    Effect.gen(function* () {
+      // Arrange
+      const { org } = yield* openOrg("rewrite-values")
+      const api = yield* AppClient
+      const todos = yield* DurableStreamCollection.make(
+        DurableStreamCollection.makeDefinition({
+          shape: TodosCollection.definition.shape,
+          settle: { timeout: "500 millis" },
+          onUpdate: ({ key, patch }) => api.todos.update({ params: { id: key }, payload: patch })
+        }),
+        { orgId: org }
+      )
+      yield* waitFor(SubscriptionRef.changes(todos.status), (status) => status === "ready")
+      // Act
+      const error = yield* Effect.flip(todos.update(`${org}-ship`, { title: "  Ship it  " }))
+      // Assert
+      assert.strictEqual(error.reason, "no matching change arrived")
     }).pipe(Effect.scoped)
   )
 

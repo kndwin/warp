@@ -1,14 +1,19 @@
 import { Equal, Predicate } from "effect"
-import { Change, Mutation } from "./change.constant.ts"
+import { Change, Mutation, type SettleBy } from "./change.constant.ts"
 
 export const isChangeOf = <Row, Create>({
   mutation,
-  change
+  change,
+  by = "values"
 }: {
   readonly mutation: Mutation<Row, Create>
   readonly change: Change<Row>
-}): boolean =>
-  Mutation.$match(mutation, {
+  readonly by?: SettleBy
+}): boolean => {
+  if (by === "key") {
+    return change.key === mutation.key
+  }
+  return Mutation.$match(mutation, {
     Insert: ({ key }) => Change.$is("Insert")(change) && change.key === key,
     Update: ({ key, patch }) =>
       Change.$is("Update")(change) &&
@@ -18,3 +23,4 @@ export const isChangeOf = <Row, Create>({
       ),
     Delete: ({ key }) => Change.$is("Delete")(change) && change.key === key
   })
+}

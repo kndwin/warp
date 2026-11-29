@@ -9,22 +9,19 @@ export type Todo = Shape.Row<typeof TodoShape>
 export class TodosCollection extends DurableStreamCollection.Service<TodosCollection>()("example-todo/Todos", {
   shape: TodoShape,
   persist: { key: ({ orgId }) => `todos:${orgId}` },
-  onInsert: ({ row, sync }) =>
+  onInsert: ({ row }) =>
     Effect.gen(function* () {
       const api = yield* AppClient
       yield* api.todos.create({ payload: row })
-      yield* sync.awaitMutation()
     }),
-  onUpdate: ({ key, patch, sync }) =>
+  onUpdate: ({ key, patch }) =>
     Effect.gen(function* () {
       const api = yield* AppClient
       yield* api.todos.update({ params: { id: key }, payload: patch })
-      yield* sync.awaitMutation()
     }),
-  onDelete: ({ key, sync }) =>
+  onDelete: ({ key }) =>
     Effect.gen(function* () {
       const api = yield* AppClient
       yield* api.todos.remove({ params: { id: key } })
-      yield* sync.awaitMutation()
     })
 }) {}

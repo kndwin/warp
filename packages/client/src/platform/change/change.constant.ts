@@ -23,3 +23,5 @@ export interface MutationDefinition extends Data.TaggedEnum.WithGenerics<2> {
 }
 
 export const Mutation = Data.taggedEnum<MutationDefinition>()
+
+export type SettleBy = "values" | "key"
