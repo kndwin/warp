@@ -1,6 +1,5 @@
 update issues
-set title = btrim(coalesce(:title::nullable(text), title)),
-  closed = coalesce(:closed::nullable(boolean), closed),
-  "projectId" = coalesce(:projectId::nullable(text), "projectId")
+set title = trim(coalesce(:title::nullable(text), title)),
+  closed = coalesce(:closed::nullable(int), closed),
+  projectId = coalesce(:projectId::nullable(text), projectId)
 where id = :id
-returning id

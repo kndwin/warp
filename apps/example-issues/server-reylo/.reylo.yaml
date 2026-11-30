@@ -1,1 +1,1 @@
-direct_url: ${DATABASE_URL:-postgres://warp@localhost:5433/warp_issues_reylo}
+direct_url: ${DATABASE_URL:-mysql://warp:warp@127.0.0.1:3307/warp_issues_reylo}

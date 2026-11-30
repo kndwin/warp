@@ -1,5 +1,6 @@
 import { Context, Effect, Layer } from "effect"
 import type { SqlError } from "effect/sql"
+import * as MysqlChangeFeed from "../mysql-change-feed/mysql-change-feed.make.ts"
 import * as PostgresChangeFeed from "../postgres-change-feed/postgres-change-feed.make.ts"
 import * as SqliteChangeFeed from "../sqlite-change-feed/sqlite-change-feed.make.ts"
 import type { ChangeSchema } from "./change-feed.schema.ts"
@@ -19,4 +20,5 @@ export class ChangeFeed extends Context.Service<
 >()("@warp/server/change-feed") {
   static readonly postgres = Layer.effect(ChangeFeed, Effect.map(PostgresChangeFeed.make(), ChangeFeed.of))
   static readonly sqlite = Layer.effect(ChangeFeed, Effect.map(SqliteChangeFeed.make(), ChangeFeed.of))
+  static readonly mysql = Layer.effect(ChangeFeed, Effect.map(MysqlChangeFeed.make(), ChangeFeed.of))
 }

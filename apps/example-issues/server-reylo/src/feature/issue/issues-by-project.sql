@@ -1,3 +1,3 @@
-select id, "projectId", "assigneeId", title, closed
+select id, projectId, assigneeId, title, closed
 from issues
-where "projectId" = :projectId
+where projectId = :projectId

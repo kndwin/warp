@@ -1,7 +1,7 @@
 import { Effect } from "effect"
 import { SqlClient } from "effect/sql"
 import type { ChangeSchema, RowSchema } from "../change-feed/change-feed.schema.ts"
-import * as SqliteTable from "../sqlite-table/sqlite-table.make.ts"
+import * as TableInfo from "../table-info/table-info.make.ts"
 
 const quote = (name: string) => `"${name.replaceAll(`"`, `""`)}"`
 
@@ -24,7 +24,7 @@ export const make = () =>
       if (known !== undefined) {
         return known
       }
-      const { decode } = yield* SqliteTable.make(sql, table)
+      const { decode } = yield* TableInfo.make(sql, table)
       tables.set(table, decode)
       return decode
     })
@@ -47,7 +47,7 @@ export const make = () =>
         )`
       yield* sql`INSERT OR IGNORE INTO warp_tx (id, txid, counter) VALUES (1, NULL, 0)`
       for (const table of names) {
-        const { columns } = yield* SqliteTable.make(sql, table)
+        const { columns } = yield* TableInfo.make(sql, table)
         const json = (ref: string) => `json_object(${columns.map((c) => `${text(c)}, ${ref}.${quote(c)}`).join(", ")})`
         const ops = [
           { op: "insert", event: "INSERT", old: "NULL", new: json("NEW") },

@@ -7,8 +7,8 @@ import { Effect, Schema } from "effect"
 import { SqlClient, type Statement } from "effect/sql"
 import type { RowSchema } from "../../platform/change-feed/change-feed.schema.ts"
 import * as ShapeSource from "../../platform/shape-source/shape-source.make.ts"
-import * as SqliteTable from "../../platform/sqlite-table/sqlite-table.make.ts"
-import { mapRowToSqlite } from "../../platform/sqlite-table/sqlite-table.pure.map.ts"
+import * as TableInfo from "../../platform/table-info/table-info.make.ts"
+import { mapRowToStored } from "../../platform/table-info/table-info.pure.map.ts"
 
 type Where<S extends Shape.Any> =
   | {
@@ -28,7 +28,8 @@ export const makeWrites = <S extends Shape.Any>(shape: S, table: string) =>
     const key = sql(shape.key)
     const bindable = (row: { readonly [field: string]: unknown }) =>
       sql.onDialectOrElse({
-        sqlite: () => mapRowToSqlite({ row }),
+        sqlite: () => mapRowToStored({ row }),
+        mysql: () => mapRowToStored({ row }),
         orElse: () => row
       })
     const writes: ShapeSource.Writes<S> = {
@@ -72,7 +73,7 @@ export const make = <S extends Shape.Any>(shape: S, options: { readonly table: s
       )
     }
 
-    const sqliteTable = yield* Effect.cached(SqliteTable.make(sql, table))
+    const tableInfo = yield* Effect.cached(TableInfo.make(sql, table))
 
     const snapshotPg = (where: Statement.Fragment) =>
       sql<{ readonly row: typeof RowSchema.Type }>`
@@ -80,9 +81,9 @@ export const make = <S extends Shape.Any>(shape: S, options: { readonly table: s
         Effect.map((rows) => rows.map((r) => r.row))
       )
 
-    const snapshotSqlite = (where: Statement.Fragment) =>
+    const snapshotStored = (where: Statement.Fragment) =>
       Effect.gen(function* () {
-        const { decode } = yield* sqliteTable
+        const { decode } = yield* tableInfo
         const rows = yield* sql<typeof RowSchema.Type>`SELECT * FROM ${sql(table)} WHERE ${where}`
         return rows.map(decode)
       })
@@ -90,7 +91,8 @@ export const make = <S extends Shape.Any>(shape: S, options: { readonly table: s
     const snapshot = Effect.fnUntraced(function* (params: Shape.Params<S>) {
       const where = yield* filter(params)
       return yield* sql.onDialectOrElse({
-        sqlite: () => snapshotSqlite(where),
+        sqlite: () => snapshotStored(where),
+        mysql: () => snapshotStored(where),
         orElse: () => snapshotPg(where)
       })
     })
@@ -105,7 +107,7 @@ export const make = <S extends Shape.Any>(shape: S, options: { readonly table: s
 
     const hitsSqlite = (where: Statement.Fragment, rows: ReadonlyArray<typeof RowSchema.Type>) =>
       Effect.gen(function* () {
-        const { columns } = yield* sqliteTable
+        const { columns } = yield* tableInfo
         const input = JSON.stringify(rows.map((row, i) => ({ ...row, "~warp_i": i })))
         const fields = sql.csv(
           [...columns, "~warp_i"].map((c) => sql`json_extract(c.value, ${`$."${c}"`}) AS ${sql(c)}`)
@@ -115,6 +117,16 @@ export const make = <S extends Shape.Any>(shape: S, options: { readonly table: s
           SELECT "~warp_i" AS i FROM ${sql(table)} WHERE ${where}`
       })
 
+    const hitsMysql = (where: Statement.Fragment, rows: ReadonlyArray<typeof RowSchema.Type>) =>
+      Effect.gen(function* () {
+        const { jsonTableColumns } = yield* tableInfo
+        const input = JSON.stringify(rows.map((row, i) => ({ ...row, "~warp_i": i })))
+        const columns = sql.literal(jsonTableColumns([{ name: "~warp_i", type: "int" }]))
+        return yield* sql<{ readonly i: number }>`
+          WITH ${sql(table)} AS (SELECT c.* FROM JSON_TABLE(${input}, '$[*]' COLUMNS (${columns})) AS c)
+          SELECT ${sql("~warp_i")} AS i FROM ${sql(table)} WHERE ${where}`
+      })
+
     const matches = Effect.fnUntraced(function* (params: Shape.Params<S>, rows: ReadonlyArray<typeof RowSchema.Type>) {
       if (rows.length === 0) {
         return []
@@ -122,6 +134,7 @@ export const make = <S extends Shape.Any>(shape: S, options: { readonly table: s
       const where = yield* filter(params)
       const hits = yield* sql.onDialectOrElse({
         sqlite: () => hitsSqlite(where, rows),
+        mysql: () => hitsMysql(where, rows),
         orElse: () => hitsPg(where, rows)
       })
       const hit = new Set(hits.map((h) => Number(h.i)))

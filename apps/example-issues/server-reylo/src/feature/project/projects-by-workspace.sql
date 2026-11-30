@@ -1,3 +1,3 @@
-select id, "workspaceId", name
+select id, workspaceId, name
 from projects
-where "workspaceId" = :workspaceId
+where workspaceId = :workspaceId

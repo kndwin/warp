@@ -108,8 +108,12 @@ for (const { name, server, app } of servers) {
         const sql = yield* SqlClient.SqlClient
         const { workspace, items } = yield* openWorkspace(server, "plain-sql")
         // Act
-        yield* sql`INSERT INTO issues (id, "projectId", "assigneeId", title, closed)
-          VALUES (${`${workspace}-sql`}, ${`${workspace}-sync`}, ${`${workspace}-lin`}, 'Alpha', false)`
+        yield* sql`INSERT INTO issues ${sql.insert({
+          id: `${workspace}-sql`,
+          projectId: `${workspace}-sync`,
+          assigneeId: `${workspace}-lin`,
+          title: "Alpha"
+        })}`
         yield* sql`UPDATE issues SET closed = true WHERE id = ${`${workspace}-1`}`
         // Assert
         const after = yield* waitFor(items, (r) => r.rows.length === 4 && r.rows.filter((x) => x.closed).length === 2)

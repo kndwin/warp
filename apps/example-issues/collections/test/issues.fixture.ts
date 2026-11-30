@@ -1,4 +1,5 @@
 import { NodeHttpServer } from "@effect/platform-node"
+import { MysqlClient } from "@effect/sql-mysql2"
 import { PgClient } from "@effect/sql-pg"
 import { SqliteClient } from "@effect/sql-sqlite-node"
 import * as CollectionQuery from "@warp/client/collection-query"
@@ -20,6 +21,8 @@ import { AppClient } from "../src/platform/api/app-client.service.ts"
 
 export const pgUrl = process.env["WARP_PG_URL"] ?? "postgres://warp@localhost:5433/warp_test"
 
+export const mysqlUrl = process.env["WARP_MYSQL_URL"] ?? "mysql://warp:warp@127.0.0.1:3307/warp_test"
+
 export interface IssuesServer {
   readonly makeMigration: () => Effect.Effect<unknown, unknown, SqlClient.SqlClient>
   readonly makeDemoSeed: (workspace: string) => Effect.Effect<void, unknown, SqlClient.SqlClient>
@@ -35,6 +38,19 @@ export const postgres = (migrateTables: Effect.Effect<unknown, unknown, SqlClien
     const sql = yield* SqlClient.SqlClient
     yield* sql`DROP SCHEMA public CASCADE`
     yield* sql`CREATE SCHEMA public`
+    yield* migrateTables
+  })
+})
+
+export const mysql = (migrateTables: Effect.Effect<unknown, unknown, SqlClient.SqlClient>) => ({
+  client: MysqlClient.layer({ url: Redacted.make(mysqlUrl) }) as Layer.Layer<SqlClient.SqlClient, unknown>,
+  prepare: Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient
+    const tables = yield* sql<{ readonly name: string }>`
+      SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE()`
+    for (const { name } of tables) {
+      yield* sql`DROP TABLE ${sql(name)}`
+    }
     yield* migrateTables
   })
 })

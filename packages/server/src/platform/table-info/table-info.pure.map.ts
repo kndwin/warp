@@ -1,5 +1,5 @@
 import type { RowSchema } from "../change-feed/change-feed.schema.ts"
-import type { MapRowToSqliteInputSchema, MapSqliteToRowInputSchema } from "./sqlite-table.schema.ts"
+import type { MapRowToStoredInputSchema, MapStoredToRowInputSchema } from "./table-info.schema.ts"
 
 const toStored = (value: unknown) => {
   if (typeof value === "boolean") {
@@ -15,8 +15,8 @@ const fromStored = (isBoolean: boolean, value: unknown) => {
   return value
 }
 
-export const mapRowToSqlite = ({ row }: typeof MapRowToSqliteInputSchema.Type): typeof RowSchema.Type =>
+export const mapRowToStored = ({ row }: typeof MapRowToStoredInputSchema.Type): typeof RowSchema.Type =>
   Object.fromEntries(Object.entries(row).map(([name, value]) => [name, toStored(value)]))
 
-export const mapSqliteToRow = ({ row, booleans }: typeof MapSqliteToRowInputSchema.Type): typeof RowSchema.Type =>
+export const mapStoredToRow = ({ row, booleans }: typeof MapStoredToRowInputSchema.Type): typeof RowSchema.Type =>
   Object.fromEntries(Object.entries(row).map(([name, value]) => [name, fromStored(booleans.includes(name), value)]))

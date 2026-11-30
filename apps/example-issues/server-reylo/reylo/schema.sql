@@ -1,20 +1,20 @@
 create table members (
-  id text primary key,
-  "workspaceId" text not null,
-  name text not null,
-  email text not null
+  id varchar(64) primary key,
+  workspaceId varchar(64) not null,
+  name varchar(255) not null,
+  email varchar(255) not null
 );
 
 create table projects (
-  id text primary key,
-  "workspaceId" text not null,
-  name text not null
+  id varchar(64) primary key,
+  workspaceId varchar(64) not null,
+  name varchar(255) not null
 );
 
 create table issues (
-  id text primary key,
-  "projectId" text not null,
-  "assigneeId" text,
-  title text not null check (title <> ''),
+  id varchar(64) primary key,
+  projectId varchar(64) not null,
+  assigneeId varchar(64),
+  title varchar(255) not null check (title <> ''),
   closed boolean not null default false
 );

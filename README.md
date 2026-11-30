@@ -5,8 +5,9 @@ collections of shape rows, and the UI reads a local cache. This repo is the smal
 
 ## Develop
 
-Scripts run on Bun, which is installed as a dev dependency. Tests need Postgres for the Postgres servers (SQLite runs in memory); set `WARP_PG_URL` (default
-`postgres://warp@localhost:5433/warp_test`).
+Scripts run on Bun, which is installed as a dev dependency. The e2e tests need Postgres and MySQL 8.0.38 or later
+(SQLite runs in memory): set `WARP_PG_URL` (default `postgres://warp@localhost:5433/warp_test`) and `WARP_MYSQL_URL`
+(default `mysql://warp:warp@127.0.0.1:3307/warp_test`).
 
 ```bash
 pnpm install
@@ -61,7 +62,7 @@ apps/example-issues/
   client-effect-react/  the same board in React, through @effect/atom-react
   server-sql/           effect/sql on SQLite
   server-qb/            effect-qb on Postgres, with database/ (effect-db, pinned to effect 4.0)
-  server-reylo/         reylo on Postgres
+  server-reylo/         reylo on MySQL
 ```
 
 Both clients use the same `collections` package and differ only in their view layer; any client works with any
@@ -80,7 +81,7 @@ Each server picks a database by providing a `ChangeFeed` layer, the part of Warp
 | :------------- | :------- | :-------------------- |
 | `server-sql`   | SQLite   | `ChangeFeed.sqlite`   |
 | `server-qb`    | Postgres | `ChangeFeed.postgres` |
-| `server-reylo` | Postgres | `ChangeFeed.postgres` |
+| `server-reylo` | MySQL    | `ChangeFeed.mysql`    |
 
 ```ts
 export const Feed = ChangeFeed.sqlite
@@ -93,7 +94,7 @@ HttpApiBuilder.layer(AppApi).pipe(
 ```
 
 Each server's own `Migrator` installs the feed's triggers, which neither effect-db nor reylo manages. `SqlShape`
-works on both databases; `QbShape` and `ReyloShape` are Postgres-only.
+works on all three databases, `ReyloShape` on Postgres and MySQL, and `QbShape` on Postgres.
 
 The client mixes the collection kinds over the three contracts:
 
@@ -109,7 +110,7 @@ contract's row Schema before they go on the wire.
 ```bash
 pnpm --filter @warp/example-issues-server-sql dev     # API :3000, streams :4437, DATABASE_FILE warp-issues.db
 pnpm --filter @warp/example-issues-server-qb dev      # effectdb migrate up first; API :3001, streams :4438, …/warp_issues_qb
-pnpm --filter @warp/example-issues-server-reylo dev   # reylo migrate deploy first; API :3002, streams :4439, …/warp_issues_reylo
+pnpm --filter @warp/example-issues-server-reylo dev   # reylo migrate deploy first; API :3002, streams :4439, MySQL …:3307/warp_issues_reylo
 pnpm --filter @warp/example-issues-client-effect-ui dev      # http://localhost:5173, proxied to :3000 / :4437
 pnpm --filter @warp/example-issues-client-effect-react dev   # http://localhost:5175, proxied to :3000 / :4437
 ```
@@ -128,9 +129,12 @@ dev` applies and locks it, and `reylo migrate deploy` applies it elsewhere (the 
 Queries are `.sql` files next to their feature; `pnpm --filter @warp/example-issues-server-reylo generate` runs `reylo
 generate typescript` into `src/platform/query/query.generated.ts`, typed against a dev database. reylo queries
 implement Standard Query (`text`, `encode`, `output`), so `ReyloSql` runs them through `effect/sql`, inside Warp's
-transactions, rather than through a second driver. For fan-out, `ReyloShape` prepends a CTE named after the table
-that holds the changed rows, so the query's own text decides which match; a CTE rather than a temporary table, since
-the driver reuses prepared statements and Postgres doesn't replan one when a temporary table starts shadowing a name.
+transactions, rather than through a second driver. On MySQL, rows come back through reylo's own decoder (`decode`, over
+value rows), which turns `TINYINT(1)` into booleans. MySQL has no `RETURNING`, so a write is followed by a select, and
+a boolean parameter is passed as `0`/`1` (`::nullable(int)`). For fan-out, `ReyloShape` prepends a CTE named after the
+table that holds the changed rows (`jsonb_populate_recordset` on Postgres, `JSON_TABLE` on MySQL), so the query's own
+text decides which match; a CTE rather than a temporary table, since the driver reuses prepared statements and
+Postgres doesn't replan one when a temporary table starts shadowing a name.
 reylo declares Node 24; its CLI and runtime work here on Node 22.
 
 **The effect-ui client** is an [effect-ui](https://github.com/Effect-TS/ui) app styled with
@@ -161,14 +165,14 @@ reload with the server down still shows the last synced rows.
 
 ## Packages
 
-| package               | what it is                                                                                                            |
-| :-------------------- | :-------------------------------------------------------------------------------------------------------------------- |
-| `@warp/schema`        | `Shape` contracts, the `CollectionExpression` filter language and its two compilers, the sync protocol                |
-| `@warp/server`        | `ShapeSource` and `ShapeSources`, the `SqlShape` adapter, change feeds (Postgres, SQLite), shape streams, mutations   |
-| `@warp/server-qb`     | the `QbShape` adapter and `QbSql` (render effect-qb plans for Postgres, run them through `effect/sql`)                |
-| `@warp/server-reylo`  | the `ReyloShape` adapter and `ReyloSql` (run any Standard Query, such as a reylo `.sql` import, through `effect/sql`) |
-| `@warp/client`        | `DurableStreamCollection`, `QueryCollection`, optimistic writes, `CollectionQuery` (client join)                      |
-| `apps/example-issues` | the example above: `shared`, `collections`, two clients and three servers                                             |
+| package               | what it is                                                                                                                 |
+| :-------------------- | :------------------------------------------------------------------------------------------------------------------------- |
+| `@warp/schema`        | `Shape` contracts, the `CollectionExpression` filter language and its two compilers, the sync protocol                     |
+| `@warp/server`        | `ShapeSource` and `ShapeSources`, the `SqlShape` adapter, change feeds (Postgres, MySQL, SQLite), shape streams, mutations |
+| `@warp/server-qb`     | the `QbShape` adapter and `QbSql` (render effect-qb plans for Postgres, run them through `effect/sql`)                     |
+| `@warp/server-reylo`  | the `ReyloShape` adapter and `ReyloSql` (run any Standard Query, such as a reylo `.sql` import, through `effect/sql`)      |
+| `@warp/client`        | `DurableStreamCollection`, `QueryCollection`, optimistic writes, `CollectionQuery` (client join)                           |
+| `apps/example-issues` | the example above: `shared`, `collections`, two clients and three servers                                                  |
 
 effect-qb 0.24 declares `effect >=4.0 <4.1`; `pnpm-workspace.yaml` allows 4.1, and the examples' tests run on 4.1.7.
 It also pins `@effect/platform-node-shared` to 4.0.0 under effect-db's `@effect/platform-node`, which would otherwise
@@ -185,7 +189,7 @@ strict `tsconfig.json`.
 | Server sources behind one seam, from different adapters in one app                                 | `shape-source.make.ts`, `sql-shape.make.ts`, `qb-shape.make.ts` | issues e2e: effect-qb and raw SQL sources side by side                     |
 | Fan-out asks the source, so filters keep the database's own semantics                              | `matches` in each adapter, `shapes.service.ts`                  | e2e: move-out of an effect-qb shape, plain-SQL change streamed             |
 | One `CollectionExpression` AST, compiled to an `effect/sql` Fragment and to an in-memory predicate | `collection-expression.*`                                       | `collection-expression-agreement.test.ts`: Postgres == SQLite == predicate |
-| Change feed via triggers, on Postgres or SQLite, so handlers use plain `effect/sql`                | `change-feed.service.ts`                                        | e2e on both databases: handlers, `/mutations` and plain SQL all sync       |
+| Change feed via triggers, on Postgres, MySQL or SQLite, so handlers use plain `effect/sql`         | `change-feed.service.ts`                                        | e2e on all three databases: handlers, `/mutations` and plain SQL all sync  |
 | Shape logs on durable streams, snapshot at a known outbox position, move-in / move-out             | `shapes.service.ts`, `getMove`                                  | e2e                                                                        |
 | Optimistic writes: settle strategies (stream), response settling (query), rollback on rejection    | `durable-stream-collection.make.ts`, `query-collection.make.ts` | e2e                                                                        |
 | Client-side join across both collection types                                                      | `collection-query.dsl.ts`                                       | e2e in both apps                                                           |
@@ -207,10 +211,16 @@ The no-comments rule keeps these notes here rather than in the code.
   generated per table from its columns (`json_object(...)`). SQLite has no transaction id, so Warp stamps one: a
   `/mutations` write bumps a counter in `warp_tx` and the triggers copy it; changes made outside Warp carry no txid.
   Booleans are stored as `0`/`1` and read back as booleans from columns declared `boolean`.
+- **MySQL** (`ChangeFeed.mysql`): MySQL runs writers concurrently, so every trigger first updates the `warp_tx` row,
+  holding its row lock until commit: tracked writes commit one at a time and `warp_changes.id` order is commit order.
+  A snapshot reads the position and the rows in one `REPEATABLE READ` transaction, so they agree without a lock.
+  Like SQLite, MySQL has no transaction id SQL can read, so `/mutations` writes stamp one through `warp_tx`. Triggers
+  build rows with `JSON_OBJECT(...)`; `TINYINT(1)` columns read back as booleans. Trigger DDL runs unprepared, since
+  MySQL can't prepare it.
 - **Fan-out.** Shape creation and fan-out share a semaphore, so a new shape's position can't be skipped by a fan-out
   batch in flight. For each active shape instance and each batch of changes on its table, Warp hands the changed rows'
   old and new versions to the source's `matches`, which asks the database: every adapter evaluates the shape's filter
-  against a CTE that shadows the table with those rows (`jsonb_populate_record` on Postgres, `json_each` on SQLite). Old matches / new matches decides insert,
+  against a CTE that shadows the table with those rows (`jsonb_populate_record` on Postgres, `JSON_TABLE` on MySQL, `json_each` on SQLite). Old matches / new matches decides insert,
   update, delete or skip (`getMove`). That's one query per active instance per batch; the filter is never evaluated in
   JS on the server, so collation and `NULL` rules are exactly the database's.
 - **Settling.** A write applies to a pending layer at once and is dropped once its change is back: the handler

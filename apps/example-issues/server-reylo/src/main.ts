@@ -1,5 +1,5 @@
 import { NodeHttpServer, NodeRuntime } from "@effect/platform-node"
-import { PgClient } from "@effect/sql-pg"
+import { MysqlClient } from "@effect/sql-mysql2"
 import { DurableStreamsServer } from "@warp/server/durable-streams-server"
 import { Config, Effect, Layer, Redacted } from "effect"
 import { HttpRouter } from "effect/http"
@@ -9,9 +9,9 @@ import * as Server from "./platform/server/server.make.ts"
 const Database = Layer.unwrap(
   Effect.gen(function* () {
     const url = yield* Config.Redacted("DATABASE_URL").pipe(
-      Config.withDefault(Redacted.make("postgres://warp@localhost:5433/warp_issues_reylo"))
+      Config.withDefault(Redacted.make("mysql://warp:warp@127.0.0.1:3307/warp_issues_reylo"))
     )
-    return PgClient.layer({ url })
+    return MysqlClient.layer({ url })
   })
 )
 

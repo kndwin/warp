@@ -1,4 +1,4 @@
-select id, "workspaceId", name
+select id, workspaceId, name
 from members
-where "workspaceId" = :workspaceId
+where workspaceId = :workspaceId
 order by name
