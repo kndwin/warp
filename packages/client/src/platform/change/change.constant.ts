@@ -2,8 +2,8 @@ import { Data } from "effect"
 
 export type Change<Row> = Data.TaggedEnum<{
   Insert: { readonly key: string; readonly value: Row; readonly txid: string | null }
-  Update: { readonly key: string; readonly value: Row; readonly txid: string }
-  Delete: { readonly key: string; readonly txid: string }
+  Update: { readonly key: string; readonly value: Row; readonly txid: string | null }
+  Delete: { readonly key: string; readonly txid: string | null }
 }>
 
 export interface ChangeDefinition extends Data.TaggedEnum.WithGenerics<1> {

@@ -2,8 +2,8 @@ import { Schema } from "effect"
 
 export const ShapeMessageSchema = Schema.Union([
   Schema.TaggedStruct("insert", { key: Schema.String, value: Schema.Unknown, txid: Schema.NullOr(Schema.String) }),
-  Schema.TaggedStruct("update", { key: Schema.String, value: Schema.Unknown, txid: Schema.String }),
-  Schema.TaggedStruct("delete", { key: Schema.String, txid: Schema.String }),
+  Schema.TaggedStruct("update", { key: Schema.String, value: Schema.Unknown, txid: Schema.NullOr(Schema.String) }),
+  Schema.TaggedStruct("delete", { key: Schema.String, txid: Schema.NullOr(Schema.String) }),
   Schema.TaggedStruct("control", { control: Schema.Literals(["snapshot-end", "must-refetch"]) })
 ])
 

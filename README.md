@@ -5,7 +5,7 @@ collections of shape rows, and the UI reads a local cache. This repo is the smal
 
 ## Develop
 
-Scripts run on Bun, which is installed as a dev dependency. Tests need Postgres; set `WARP_PG_URL` (default
+Scripts run on Bun, which is installed as a dev dependency. Tests need Postgres for the Postgres servers (SQLite runs in memory); set `WARP_PG_URL` (default
 `postgres://warp@localhost:5433/warp_test`).
 
 ```bash
@@ -59,9 +59,9 @@ apps/example-issues/
                         CollectionQuery; its test suite runs against every server
   client-effect-ui/     the board in effect-ui, styled with weft
   client-effect-react/  the same board in React, through @effect/atom-react
-  server-sql/           effect/sql
-  server-qb/            effect-qb, with database/ (effect-db, pinned to effect 4.0)
-  server-reylo/         reylo
+  server-sql/           effect/sql on SQLite
+  server-qb/            effect-qb on Postgres, with database/ (effect-db, pinned to effect 4.0)
+  server-reylo/         reylo on Postgres
 ```
 
 Both clients use the same `collections` package and differ only in their view layer; any client works with any
@@ -74,7 +74,26 @@ server. The suite in `collections/test/issues.test.ts` runs unchanged against al
 | `server-qb`    | `QbShape` for issues and projects, `SqlShape` `whereSql` for members               | effect-qb `*.table.ts`; effect-db generates and applies `server-qb/database/migrations` | effect-qb plans run through `QbSql`                          |
 | `server-reylo` | `ReyloShape` over `.sql` files for all three                                       | `reylo/schema.sql`; reylo writes, locks and deploys `reylo/migrations`                  | reylo `.sql` queries run through `ReyloSql`                  |
 
-Each server's own `Migrator` also installs Warp's outbox trigger, which neither effect-db nor reylo manages.
+Each server picks a database by providing a `ChangeFeed` layer, the part of Warp that captures changes:
+
+| server         | database | change feed           |
+| :------------- | :------- | :-------------------- |
+| `server-sql`   | SQLite   | `ChangeFeed.sqlite`   |
+| `server-qb`    | Postgres | `ChangeFeed.postgres` |
+| `server-reylo` | Postgres | `ChangeFeed.postgres` |
+
+```ts
+export const Feed = ChangeFeed.sqlite
+
+WarpServer.makeMigration().pipe(Effect.provide([Shapes, Feed]))
+HttpApiBuilder.layer(AppApi).pipe(
+  Layer.provide([IssueApi.make(), WarpServer.make(AppApi, config)]),
+  Layer.provide([Shapes, Feed])
+)
+```
+
+Each server's own `Migrator` installs the feed's triggers, which neither effect-db nor reylo manages. `SqlShape`
+works on both databases; `QbShape` and `ReyloShape` are Postgres-only.
 
 The client mixes the collection kinds over the three contracts:
 
@@ -88,7 +107,7 @@ The client mixes the collection kinds over the three contracts:
 contract's row Schema before they go on the wire.
 
 ```bash
-pnpm --filter @warp/example-issues-server-sql dev     # API :3000, streams :4437, DATABASE_URL …/warp_issues_sql
+pnpm --filter @warp/example-issues-server-sql dev     # API :3000, streams :4437, DATABASE_FILE warp-issues.db
 pnpm --filter @warp/example-issues-server-qb dev      # effectdb migrate up first; API :3001, streams :4438, …/warp_issues_qb
 pnpm --filter @warp/example-issues-server-reylo dev   # reylo migrate deploy first; API :3002, streams :4439, …/warp_issues_reylo
 pnpm --filter @warp/example-issues-client-effect-ui dev      # http://localhost:5173, proxied to :3000 / :4437
@@ -145,7 +164,7 @@ reload with the server down still shows the last synced rows.
 | package               | what it is                                                                                                            |
 | :-------------------- | :-------------------------------------------------------------------------------------------------------------------- |
 | `@warp/schema`        | `Shape` contracts, the `CollectionExpression` filter language and its two compilers, the sync protocol                |
-| `@warp/server`        | `ShapeSource` and `ShapeSources`, the `SqlShape` adapter, the outbox trigger, shape streams, mutations                |
+| `@warp/server`        | `ShapeSource` and `ShapeSources`, the `SqlShape` adapter, change feeds (Postgres, SQLite), shape streams, mutations   |
 | `@warp/server-qb`     | the `QbShape` adapter and `QbSql` (render effect-qb plans for Postgres, run them through `effect/sql`)                |
 | `@warp/server-reylo`  | the `ReyloShape` adapter and `ReyloSql` (run any Standard Query, such as a reylo `.sql` import, through `effect/sql`) |
 | `@warp/client`        | `DurableStreamCollection`, `QueryCollection`, optimistic writes, `CollectionQuery` (client join)                      |
@@ -166,7 +185,7 @@ strict `tsconfig.json`.
 | Server sources behind one seam, from different adapters in one app                                 | `shape-source.make.ts`, `sql-shape.make.ts`, `qb-shape.make.ts` | issues e2e: effect-qb and raw SQL sources side by side                     |
 | Fan-out asks the source, so filters keep the database's own semantics                              | `matches` in each adapter, `shapes.service.ts`                  | e2e: move-out of an effect-qb shape, plain-SQL change streamed             |
 | One `CollectionExpression` AST, compiled to an `effect/sql` Fragment and to an in-memory predicate | `collection-expression.*`                                       | `collection-expression-agreement.test.ts`: Postgres == SQLite == predicate |
-| Outbox via trigger, so handlers use plain `effect/sql`                                             | `outbox.service.ts`                                             | e2e: writes through handlers, `/mutations` and plain SQL all sync          |
+| Change feed via triggers, on Postgres or SQLite, so handlers use plain `effect/sql`                | `change-feed.service.ts`                                        | e2e on both databases: handlers, `/mutations` and plain SQL all sync       |
 | Shape logs on durable streams, snapshot at a known outbox position, move-in / move-out             | `shapes.service.ts`, `getMove`                                  | e2e                                                                        |
 | Optimistic writes: settle strategies (stream), response settling (query), rollback on rejection    | `durable-stream-collection.make.ts`, `query-collection.make.ts` | e2e                                                                        |
 | Client-side join across both collection types                                                      | `collection-query.dsl.ts`                                       | e2e in both apps                                                           |
@@ -175,19 +194,25 @@ strict `tsconfig.json`.
 
 The no-comments rule keeps these notes here rather than in the code.
 
-- **Change capture.** A trigger writes `{txid, table, op, old, new}` for every row change into `warp_changes`, in the
-  same transaction as the write. It captures the old row atomically, so move-in/move-out is correct, and it captures
-  writes made outside Warp too.
-- **Commit order.** One advisory lock (`outboxLockId`) serializes tracked writes from their first change until commit,
-  so `warp_changes.id` order is commit order. A new shape takes its snapshot under the same lock, so no write lands
-  between reading the outbox position and reading the rows. The lock caps write throughput; a WAL source replaces it
-  later.
+- **Change capture.** A `ChangeFeed` (`change-feed.service.ts`) installs triggers that write
+  `{txid, table, op, old, new}` for every row change into `warp_changes`, in the same transaction as the write. They
+  capture the old row atomically, so move-in/move-out is correct, and they capture writes made outside Warp too. The
+  feed also takes snapshots at a known position (`snapshot`) and wraps `/mutations` writes to return a txid (`write`).
+  Reads never split a transaction across pages.
+- **Postgres** (`ChangeFeed.postgres`): one advisory lock serializes tracked writes from their first change until
+  commit, so `warp_changes.id` order is commit order. A new shape takes its snapshot under the same lock, so no write
+  lands between reading the position and reading the rows. The txid is `pg_current_xact_id()`. The lock caps write
+  throughput; a WAL feed replaces it later.
+- **SQLite** (`ChangeFeed.sqlite`): SQLite has one writer, so id order is commit order without a lock. Triggers are
+  generated per table from its columns (`json_object(...)`). SQLite has no transaction id, so Warp stamps one: a
+  `/mutations` write bumps a counter in `warp_tx` and the triggers copy it; changes made outside Warp carry no txid.
+  Booleans are stored as `0`/`1` and read back as booleans from columns declared `boolean`.
 - **Fan-out.** Shape creation and fan-out share a semaphore, so a new shape's position can't be skipped by a fan-out
   batch in flight. For each active shape instance and each batch of changes on its table, Warp hands the changed rows'
-  old and new versions to the source's `matches`, which asks Postgres: `SqlShape` and `QbShape` both evaluate the
-  shape's filter against a CTE that shadows the table with those rows. Old matches / new matches decides insert,
+  old and new versions to the source's `matches`, which asks the database: every adapter evaluates the shape's filter
+  against a CTE that shadows the table with those rows (`jsonb_populate_record` on Postgres, `json_each` on SQLite). Old matches / new matches decides insert,
   update, delete or skip (`getMove`). That's one query per active instance per batch; the filter is never evaluated in
-  JS on the server, so collation and `NULL` rules are exactly Postgres's.
+  JS on the server, so collation and `NULL` rules are exactly the database's.
 - **Settling.** A write applies to a pending layer at once and is dropped once its change is back: the handler
   returns a `SettleStrategy` (`TransactionId`, `Values`, `Key`, `Match`, `Delay` or `None`), and the collection waits
   for it. The waits resolve only after the change is applied to the synced rows, so nothing flickers.

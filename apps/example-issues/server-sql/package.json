@@ -2,7 +2,7 @@
   "name": "@warp/example-issues-server-sql",
   "version": "0.0.0",
   "private": true,
-  "description": "The issues example on plain effect/sql: SqlShape sources (a typed CollectionExpression filter or a raw Statement fragment), hand-written Migrator migrations and effect/sql handlers.",
+  "description": "The issues example on plain effect/sql and SQLite (the SQLite change feed): SqlShape sources (a typed CollectionExpression filter or a raw Statement fragment), hand-written Migrator migrations and effect/sql handlers.",
   "type": "module",
   "exports": {
     "./server": "./src/platform/server/server.make.ts"
@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@effect/platform-node": "4.1.7",
-    "@effect/sql-pg": "4.1.7",
+    "@effect/sql-sqlite-node": "4.1.7",
     "@warp/example-issues-shared": "workspace:*",
     "@warp/schema": "workspace:*",
     "@warp/server": "workspace:*",

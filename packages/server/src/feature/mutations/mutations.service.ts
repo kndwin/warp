@@ -1,9 +1,8 @@
 import { type MutationResultSchema, MutationRejected, type MutationSchema } from "@warp/schema/protocol-schema"
 import type * as Shape from "@warp/schema/shape"
 import { Context, Effect, Layer, Schema } from "effect"
-import { SqlClient } from "effect/sql"
+import { ChangeFeed } from "../../platform/change-feed/change-feed.service.ts"
 import { ShapeSources } from "../../platform/shape-source/shape-source.service.ts"
-import * as Write from "../../platform/write/write.make.ts"
 import { mapErrorToRejection } from "./mutations.pure.map.ts"
 
 export class Mutations extends Context.Service<
@@ -17,7 +16,7 @@ export class Mutations extends Context.Service<
   static readonly layer = Layer.effect(
     Mutations,
     Effect.gen(function* () {
-      const sql = yield* SqlClient.SqlClient
+      const feed = yield* ChangeFeed
       const sources = yield* ShapeSources
 
       const one = Effect.fnUntraced(function* (m: typeof MutationSchema.Type) {
@@ -47,9 +46,8 @@ export class Mutations extends Context.Service<
       })
 
       const apply = (mutations: ReadonlyArray<typeof MutationSchema.Type>) =>
-        Write.make(Effect.forEach(mutations, one, { discard: true })).pipe(
+        feed.write(Effect.forEach(mutations, one, { discard: true })).pipe(
           Effect.map(({ txid }) => ({ txid })),
-          Effect.provideService(SqlClient.SqlClient, sql),
           Effect.mapError((error) => mapErrorToRejection({ error }))
         )
 

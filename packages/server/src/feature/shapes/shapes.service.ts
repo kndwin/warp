@@ -7,10 +7,8 @@ import {
 import type * as Shape from "@warp/schema/shape"
 import { Context, Effect, Layer, Match, Schedule, Schema, Semaphore } from "effect"
 import { HttpClient, HttpClientRequest } from "effect/http"
-import { SqlClient } from "effect/sql"
-import { outboxLockId } from "../../platform/outbox/outbox.constant.ts"
-import type { ChangeSchema, RowSchema } from "../../platform/outbox/outbox.schema.ts"
-import { Outbox } from "../../platform/outbox/outbox.service.ts"
+import type { ChangeSchema, RowSchema } from "../../platform/change-feed/change-feed.schema.ts"
+import { ChangeFeed } from "../../platform/change-feed/change-feed.service.ts"
 import type { ShapeSource } from "../../platform/shape-source/shape-source.make.ts"
 import { ShapeSources } from "../../platform/shape-source/shape-source.service.ts"
 import { getMove } from "./shapes.pure.ts"
@@ -40,8 +38,7 @@ export class Shapes extends Context.Service<
     Layer.effect(
       Shapes,
       Effect.gen(function* () {
-        const sql = yield* SqlClient.SqlClient
-        const outbox = yield* Outbox
+        const feed = yield* ChangeFeed
         const sources = yield* ShapeSources
         const http = (yield* HttpClient.HttpClient).pipe(HttpClient.filterStatusOk)
         const active = new Map<string, ActiveShape>()
@@ -91,11 +88,7 @@ export class Shapes extends Context.Service<
           }
           const path = `/shapes/${source.shape.name}/${crypto.randomUUID()}`
           const toWire = wireOf(source)
-          const { position, rows } = yield* Effect.gen(function* () {
-            yield* sql`SELECT pg_advisory_xact_lock(${outboxLockId})`
-            const [latest] = yield* sql<{ readonly p: string }>`SELECT coalesce(max(id), 0) AS p FROM warp_changes`
-            return { position: Number(latest?.p ?? 0), rows: yield* source.snapshot(params) }
-          }).pipe(sql.withTransaction)
+          const { position, value: rows } = yield* feed.snapshot(source.snapshot(params))
 
           const snapshot: Array<typeof ShapeMessageSchema.Type> = []
           for (const row of rows) {
@@ -184,7 +177,7 @@ export class Shapes extends Context.Service<
             return
           }
           const from = Math.min(...[...active.values()].map((s) => s.position))
-          const changes = yield* outbox.readAfter(from)
+          const changes = yield* feed.readAfter(from)
           const last = changes.at(-1)
           if (last === undefined) {
             return

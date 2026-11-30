@@ -1,9 +1,9 @@
-export const outboxLockId = 7_406_001
+export const lockId = 7_406_001
 
 export const captureFunctionSql = `
   CREATE OR REPLACE FUNCTION warp_capture() RETURNS trigger LANGUAGE plpgsql AS $$
   BEGIN
-    PERFORM pg_advisory_xact_lock(${outboxLockId});
+    PERFORM pg_advisory_xact_lock(${lockId});
     INSERT INTO warp_changes (txid, tbl, op, old, new) VALUES (
       pg_current_xact_id()::text,
       TG_TABLE_NAME,

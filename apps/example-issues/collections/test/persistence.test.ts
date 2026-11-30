@@ -9,7 +9,7 @@ import { FetchHttpClient } from "effect/http"
 import { IssueCollection } from "../src/feature/issue/issue.collection.ts"
 import { ProjectCollection } from "../src/feature/project/project.collection.ts"
 import { AppClient } from "../src/platform/api/app-client.service.ts"
-import { makeIssuesApp, waitFor } from "./issues.fixture.ts"
+import { makeIssuesApp, sqlite, waitFor } from "./issues.fixture.ts"
 
 const unreachable = "http://127.0.0.1:9"
 
@@ -17,7 +17,7 @@ const Offline = Layer.mergeAll(WarpClient.layer({ baseUrl: unreachable }), AppCl
   Layer.provideMerge(FetchHttpClient.layer)
 )
 
-layer(makeIssuesApp(Server, Effect.void), { timeout: "60 seconds", excludeTestServices: true })("persistence", (it) => {
+layer(makeIssuesApp(Server, sqlite), { timeout: "60 seconds", excludeTestServices: true })("persistence", (it) => {
   it.effect("starts a durable-stream collection from the store while offline", () =>
     Effect.gen(function* () {
       // Arrange

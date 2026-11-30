@@ -24,6 +24,7 @@
   "devDependencies": {
     "@effect/platform-node": "4.1.7",
     "@effect/sql-pg": "4.1.7",
+    "@effect/sql-sqlite-node": "4.1.7",
     "@effect/vitest": "4.1.7",
     "@warp/example-issues-server-qb": "workspace:*",
     "@warp/example-issues-server-reylo": "workspace:*",

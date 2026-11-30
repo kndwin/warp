@@ -4,15 +4,15 @@ import type { HttpApi } from "effect/http-api"
 import { HttpApiBuilder } from "effect/http-api"
 import { Mutations } from "../../feature/mutations/mutations.service.ts"
 import { Shapes } from "../../feature/shapes/shapes.service.ts"
-import { Outbox } from "../outbox/outbox.service.ts"
+import { ChangeFeed } from "../change-feed/change-feed.service.ts"
 import { ShapeSources } from "../shape-source/shape-source.service.ts"
 
 export const makeMigration = () =>
   Effect.gen(function* () {
-    const outbox = yield* Outbox
+    const feed = yield* ChangeFeed
     const sources = yield* ShapeSources
-    yield* outbox.install(sources.tables)
-  }).pipe(Effect.provide(Outbox.layer))
+    yield* feed.install(sources.tables)
+  })
 
 export const make = (
   api: object,
@@ -30,4 +30,4 @@ export const make = (
         mutate: ({ payload }) => mutations.apply(payload.mutations)
       })
     })
-  ).pipe(Layer.provide([Shapes.layer(config), Mutations.layer]), Layer.provide(Outbox.layer))
+  ).pipe(Layer.provide([Shapes.layer(config), Mutations.layer]))

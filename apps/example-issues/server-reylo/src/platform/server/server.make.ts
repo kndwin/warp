@@ -1,4 +1,5 @@
 import { AppApi } from "@warp/example-issues-shared/domain-http-api"
+import { ChangeFeed } from "@warp/server/change-feed"
 import { ShapeSources } from "@warp/server/shape-sources"
 import * as WarpServer from "@warp/server/warp-server"
 import { Effect, Layer } from "effect"
@@ -13,10 +14,12 @@ import { ProjectShapeSource } from "../../feature/project/project.shape-source.t
 
 export const Shapes = ShapeSources.layer([IssueShapeSource, ProjectShapeSource, MemberShapeSource])
 
+export const Feed = ChangeFeed.postgres
+
 export const makeMigration = () =>
   Migrator.make<never>({})({
     loader: Migrator.fromRecord({
-      "1_warp_outbox": WarpServer.makeMigration().pipe(Effect.provide(Shapes))
+      "1_warp_outbox": WarpServer.makeMigration().pipe(Effect.provide([Shapes, Feed]))
     })
   })
 
@@ -46,6 +49,6 @@ export const make = (config: { readonly streamsUrl: string; readonly publicStrea
       MemberApi.make(),
       WarpServer.make(AppApi, { streamsUrl: config.streamsUrl, publicStreamsUrl: config.publicStreamsUrl })
     ]),
-    Layer.provide(Shapes),
+    Layer.provide([Shapes, Feed]),
     Layer.provide(FetchHttpClient.layer)
   )

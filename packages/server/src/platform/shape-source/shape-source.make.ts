@@ -2,7 +2,7 @@ import type { MutationRejected } from "@warp/schema/protocol-schema"
 import type * as Shape from "@warp/schema/shape"
 import type { Effect } from "effect"
 import type { SqlError } from "effect/sql"
-import type { RowSchema } from "../outbox/outbox.schema.ts"
+import type { RowSchema } from "../change-feed/change-feed.schema.ts"
 
 export interface Writes<S extends Shape.Any> {
   readonly insert: (row: Shape.Row<S>) => Effect.Effect<void, SqlError.SqlError | MutationRejected>

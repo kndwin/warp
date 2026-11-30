@@ -2,15 +2,14 @@
   "name": "@warp/server",
   "version": "0.0.0",
   "private": true,
-  "description": "Warp's server: shape sources (raw SQL here, others in their own packages), the outbox trigger, shape logs on durable streams, and the mutation endpoint.",
+  "description": "Warp's server: shape sources (raw SQL here, others in their own packages), change feeds (a Postgres or SQLite trigger outbox), shape logs on durable streams, and the mutation endpoint.",
   "type": "module",
   "exports": {
     "./warp-server": "./src/platform/warp-server/warp-server.make.ts",
-    "./outbox": "./src/platform/outbox/outbox.service.ts",
+    "./change-feed": "./src/platform/change-feed/change-feed.service.ts",
     "./shapes": "./src/feature/shapes/shapes.service.ts",
     "./mutations": "./src/feature/mutations/mutations.service.ts",
     "./durable-streams-server": "./src/platform/durable-streams/durable-streams.service.ts",
-    "./write": "./src/platform/write/write.make.ts",
     "./shape-source": "./src/platform/shape-source/shape-source.make.ts",
     "./shape-sources": "./src/platform/shape-source/shape-source.service.ts",
     "./sql-shape": "./src/feature/sql-shape/sql-shape.make.ts"

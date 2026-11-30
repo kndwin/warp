@@ -6,6 +6,13 @@ import { SqlClient, SqlSchema } from "effect/sql"
 
 const reject = (e: unknown) => new IssueRejected({ reason: String(e) })
 
+const stored = (value: unknown) => {
+  if (typeof value === "boolean") {
+    return Number(value)
+  }
+  return value
+}
+
 export const make = () =>
   HttpApiBuilder.group(
     AppApi,
@@ -22,7 +29,8 @@ export const make = () =>
           Effect.gen(function* () {
             const current = yield* titleOf(params.id)
             const title = (payload.title ?? current.title).trim()
-            yield* sql`UPDATE issues SET ${sql.update({ ...payload, title })} WHERE id = ${params.id}`
+            const patch = Object.fromEntries(Object.entries({ ...payload, title }).map(([k, v]) => [k, stored(v)]))
+            yield* sql`UPDATE issues SET ${sql.update(patch)} WHERE id = ${params.id}`
           }).pipe(sql.withTransaction, Effect.mapError(reject))
       })
     })

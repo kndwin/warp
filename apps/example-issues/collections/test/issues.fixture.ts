@@ -1,5 +1,6 @@
 import { NodeHttpServer } from "@effect/platform-node"
 import { PgClient } from "@effect/sql-pg"
+import { SqliteClient } from "@effect/sql-sqlite-node"
 import * as CollectionQuery from "@warp/client/collection-query"
 import * as DurableStreamCollection from "@warp/client/durable-stream-collection"
 import * as QueryCollection from "@warp/client/query-collection"
@@ -28,16 +29,25 @@ export interface IssuesServer {
 export const runCli = (command: string, args: ReadonlyArray<string>, cwd: string) =>
   Effect.try(() => execFileSync(command, [...args], { cwd, stdio: "pipe" }))
 
-export const makeIssuesApp = (
-  server: IssuesServer,
-  migrateTables: Effect.Effect<unknown, unknown, SqlClient.SqlClient>
-) => {
+export const postgres = (migrateTables: Effect.Effect<unknown, unknown, SqlClient.SqlClient>) => ({
+  client: PgClient.layer({ url: Redacted.make(pgUrl) }) as Layer.Layer<SqlClient.SqlClient, unknown>,
+  prepare: Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient
+    yield* sql`DROP SCHEMA public CASCADE`
+    yield* sql`CREATE SCHEMA public`
+    yield* migrateTables
+  })
+})
+
+export const sqlite = {
+  client: SqliteClient.layer({ filename: ":memory:" }) as Layer.Layer<SqlClient.SqlClient, unknown>,
+  prepare: Effect.void
+}
+
+export const makeIssuesApp = (server: IssuesServer, database: ReturnType<typeof postgres>) => {
   const Database = Layer.effectDiscard(
     Effect.gen(function* () {
-      const sql = yield* SqlClient.SqlClient
-      yield* sql`DROP SCHEMA public CASCADE`
-      yield* sql`CREATE SCHEMA public`
-      yield* migrateTables
+      yield* database.prepare
       yield* server.makeMigration()
     })
   )
@@ -51,7 +61,7 @@ export const makeIssuesApp = (
   ).pipe(
     Layer.provideMerge(Database),
     Layer.provideMerge(DurableStreamsServer.layer({ port: 0, longPollTimeout: 2_000 })),
-    Layer.provideMerge(PgClient.layer({ url: Redacted.make(pgUrl) }))
+    Layer.provideMerge(database.client)
   )
   const Clients = Layer.unwrap(
     Effect.gen(function* () {

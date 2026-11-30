@@ -1,17 +1,15 @@
 import { NodeHttpServer, NodeRuntime } from "@effect/platform-node"
-import { PgClient } from "@effect/sql-pg"
+import { SqliteClient } from "@effect/sql-sqlite-node"
 import { DurableStreamsServer } from "@warp/server/durable-streams-server"
-import { Config, Effect, Layer, Redacted } from "effect"
+import { Config, Effect, Layer } from "effect"
 import { HttpRouter } from "effect/http"
 import { createServer } from "node:http"
 import * as Server from "./platform/server/server.make.ts"
 
 const Database = Layer.unwrap(
   Effect.gen(function* () {
-    const url = yield* Config.Redacted("DATABASE_URL").pipe(
-      Config.withDefault(Redacted.make("postgres://warp@localhost:5433/warp_issues_sql"))
-    )
-    return PgClient.layer({ url })
+    const filename = yield* Config.String("DATABASE_FILE").pipe(Config.withDefault("warp-issues.db"))
+    return SqliteClient.layer({ filename })
   })
 )
 
