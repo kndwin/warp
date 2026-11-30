@@ -22,7 +22,10 @@ const conventions: ReadonlyArray<Convention> = [
   },
   { suffix: ".service.ts", pattern: /^[A-Z]\w*$/, expected: "a PascalCase service", every: true },
   { suffix: ".collection.ts", pattern: /^[A-Z]\w*Collection$/, expected: "…Collection", every: true },
-  { suffix: ".shape.ts", pattern: /^[A-Z]\w*ShapeSource$/, expected: "…ShapeSource", every: true },
+  { suffix: ".table.ts", pattern: /^[A-Z]\w*Table$/, expected: "…Table", every: true },
+  { suffix: ".shape.ts", pattern: /^[A-Z]\w*Shape$/, expected: "…Shape", every: true },
+  { suffix: ".shape-source.ts", pattern: /^[A-Z]\w*ShapeSource$/, expected: "…ShapeSource", every: true },
+  { suffix: ".http-api.ts", pattern: /^[A-Z]\w*(Group|Api)$/, expected: "…Group or …Api", every: true },
   { suffix: ".collection-query.ts", pattern: /^[A-Z]\w*CollectionQuery$/, expected: "…CollectionQuery", every: true },
   { suffix: ".migration.ts", pattern: /^[A-Z]\w*Migration$/, expected: "…Migration", every: true },
   {

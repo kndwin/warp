@@ -1,6 +1,6 @@
 import * as DurableStreamCollection from "@warp/client/durable-stream-collection"
 import { SettleStrategy } from "@warp/client/settle-strategy"
-import { TodoShape } from "@warp/example-todo-shared/domain"
+import { TodoShape } from "@warp/example-todo-shared/domain-shape"
 import { Effect } from "effect"
 import { AppClient } from "../../platform/api/app-client.service.ts"
 

@@ -2,12 +2,13 @@
   "name": "@warp/example-issues-server",
   "version": "0.0.0",
   "private": true,
-  "description": "The issues example's server: effect-qb tables and shape sources next to a raw SQL one, with a durable-streams server for development.",
+  "description": "The issues example's server: effect-qb tables (migrated by effect-db) and shape sources next to a raw SQL one, with a durable-streams server for development.",
   "type": "module",
   "exports": {
     "./server": "./src/platform/server/server.make.ts"
   },
   "scripts": {
+    "predev": "pnpm --filter @warp/example-issues-database migrate",
     "dev": "bun src/main.ts",
     "test": "vitest run --passWithNoTests"
   },

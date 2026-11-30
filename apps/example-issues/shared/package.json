@@ -5,7 +5,8 @@
   "description": "The issues example's contract: row Schemas, shape contracts and the HttpApi both sides share.",
   "type": "module",
   "exports": {
-    "./domain": "./src/platform/domain/domain.constant.ts",
+    "./domain-shape": "./src/platform/domain/domain.shape.ts",
+    "./domain-http-api": "./src/platform/domain/domain.http-api.ts",
     "./domain-schema": "./src/platform/domain/domain.schema.ts"
   },
   "dependencies": {

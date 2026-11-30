@@ -21,7 +21,8 @@ pnpm run ci   # format, lint, typecheck, test and rule tests
 
 ## Shapes are contracts
 
-A shape is a contract, declared once in an app's `shared` package and used by both sides: a name, a params Schema,
+A shape is a contract, declared once in an app's `shared` package (`domain.shape.ts`, next to `domain.http-api.ts`
+and `domain.schema.ts`) and used by both sides: a name, a params Schema,
 a row Schema and a key. It says nothing about storage.
 
 ```ts
@@ -31,7 +32,7 @@ export const TodoShape = Shape.make("todos", { params: { orgId: Schema.String },
 - **Client.** Both collection kinds take a contract. `DurableStreamCollection` follows its durable stream;
   `QueryCollection` reads Warp's snapshot endpoint (`POST /warp/shapes/:name/rows`), or your own `fetch`, and
   refetches. Switching a collection between live and request/response is switching the class.
-- **Server.** A `*.shape.ts` implements the contract with an adapter, and `ShapeSources.layer([...])` lists them.
+- **Server.** A `*.shape-source.ts` implements the contract with an adapter, and `ShapeSources.layer([...])` lists them.
   Warp only talks to a `ShapeSource`: its table, `snapshot(params)`, `matches(params, rows)` and optional `writes`.
 
   | adapter         | package                    | filter                                                                 |
@@ -58,7 +59,7 @@ pnpm --filter @warp/example-todo-client dev     # http://localhost:5173
 ```
 
 ```bash
-pnpm --filter @warp/example-issues-server dev   # API :3001, streams :4438, DATABASE_URL …/warp_issues
+pnpm --filter @warp/example-issues-server dev   # runs effectdb migrate up first; API :3001, streams :4438, DATABASE_URL …/warp_issues
 pnpm --filter @warp/example-issues-client dev   # http://localhost:5174
 ```
 
@@ -72,8 +73,13 @@ The two apps use a different mix of the layers:
 | issues | projects | `QbShape`                                 | `QueryCollection`, Warp snapshot       | none                                     |
 | issues | members  | `SqlShape`, raw `whereSql`                | `QueryCollection`, app HttpApi fetch   | none                                     |
 
-Both servers run their schema with effect's `Migrator` (`*.migration.ts` per feature): the todo app's are hand-written
-SQL, the issues app's tables are rendered from effect-qb (`Query.createTable`). Handlers are plain `effect/sql`
+The todo server runs hand-written SQL migrations with effect's `Migrator` (`*.migration.ts` per feature). The issues
+app declares its tables in effect-qb (`*.table.ts`) and lets [effect-db](https://github.com/relsunkaev/effect-qb)
+manage them: `apps/example-issues/database` runs `effectdb migrate generate` over `../server/src/**/*.table.ts` and
+commits the SQL it writes (`migrations/0001_create_tables.sql`), and `effectdb migrate up` applies it. effect-db
+doesn't own triggers, so the issues server's own `Migrator` only installs Warp's outbox. effect-db requires effect
+4.0 (it imports `effect/Crypto`, which 4.1 moved), so the `database` package pins effect 4.0.0 on its own; it reads
+the server's tables, built on 4.1.7, without trouble. Handlers are plain `effect/sql`
 (`sql`, `sql.insert`, `sql.update`, `SqlSchema`). The todo server trims titles on update, which is why its `onUpdate`
 settles with `Key()`. `users` has a `passwordHash` column and `members` an `email` column that the contracts leave out,
 so neither is ever sent: a source's rows are decoded with the contract's row Schema before they go on the wire.
@@ -96,6 +102,8 @@ it. Each screen follows weft's component parts (`*.{schema,update,view,command,s
 | `apps/example-*`  | the two examples above, each as `shared`, `server` and `client`                                        |
 
 effect-qb 0.24 declares `effect >=4.0 <4.1`; `pnpm-workspace.yaml` allows 4.1, and the examples' tests run on 4.1.7.
+It also pins `@effect/platform-node-shared` to 4.0.0 under effect-db's `@effect/platform-node`, which would otherwise
+resolve to the workspace's 4.1.7.
 It also ships TypeScript sources rather than `.d.ts`, so the packages that import it are type-checked by
 `tsconfig.qb.json`, with `exactOptionalPropertyTypes` and the unused-locals checks off; everything else stays on the
 strict `tsconfig.json`.

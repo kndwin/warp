@@ -1,4 +1,4 @@
-import { AppApi } from "@warp/example-todo-shared/domain"
+import { AppApi } from "@warp/example-todo-shared/domain-http-api"
 import { UserNotFound, UserSchema } from "@warp/example-todo-shared/domain-schema"
 import { Effect, Schema } from "effect"
 import { HttpApiBuilder } from "effect/http-api"

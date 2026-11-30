@@ -1,46 +1,39 @@
 # rule: shape files
 
-A `*.shape.ts` file, on a server, **implements a shape contract**: it says which table a shape reads, how its
-filter is written, and so which rows a client with given params sees. The contract itself (`Shape.make` with
-`params`, `row` and `key`) is shared and lives in the app's `shared` package, next to its HttpApi.
+A `*.shape.ts` file, in an app's `shared` package, declares **shape contracts**: what a client can subscribe to,
+with no word about storage. Both sides import it: collections on the client, shape sources on the server
+(`+rule/shape-source-files/shape-source-files.md`).
 
 ```ts
-export const TodoShapeSource = SqlShape.make(TodoShape, {
-  table: "todos",
-  where: (row, params) => CollectionExpression.eq(row.orgId, params.orgId)
+export const TodoShape = Shape.make("todos", {
+  params: { orgId: Schema.String },
+  row: TodoRowSchema,
+  key: "id"
 })
 ```
 
-- Every export is a shape source named `…ShapeSource`, made by an adapter. Adapters:
-
-  | adapter                       | package                    | filter                                                                      |
-  | :---------------------------- | :------------------------- | :-------------------------------------------------------------------------- |
-  | `SqlShape.make(shape, { … })` | `@warp/server/sql-shape`   | `where: (row, params) => CollectionExpression`, typed by the contract's row |
-  |                               |                            | or `whereSql: (sql, params) => sql\`…\``, a raw `Statement` fragment        |
-  | `QbShape.make(shape, { … })`  | `@warp/server-qb/qb-shape` | `where: (params) => Query.eq(Table.column, …)`, over an effect-qb table     |
-
-  `QbShape` also checks at compile time that the contract's row fits the table.
-
-- The server lists its sources once, `ShapeSources.layer([TodoShapeSource, UserShapeSource])`, and Warp's
-  outbox migration installs its trigger on each source's table.
-- Warp only talks to a source through `ShapeSource` (`snapshot`, `matches`, `writes`), so sources from different
-  adapters mix in one app. Fan-out asks each source which changed rows match, so filters keep their database's own
-  semantics.
-- It is a data module, so `+rule/pure-files/pure-files.md` applies: declaring a source runs nothing; the
-  `ShapeSources` layer builds it.
+- Every export is a contract named `…Shape`, made with `Shape.make(name, { params, row, key })`.
+- `row` is a Schema from the app's `*.schema.ts`; `key` is one of its fields.
+- It is a data module, so `+rule/pure-files/pure-files.md` applies.
 
 ## ✅
 
 ```ts good path=packages/__rules__/src/note.shape.ts
-import * as SqlShape from "@warp/server/sql-shape"
+import * as Shape from "@warp/schema/shape"
+import { Schema } from "effect"
 
-export const NoteShapeSource = SqlShape.make(null as never, { table: "notes", whereSql: (sql) => sql`true` })
+export const NoteShape = Shape.make("notes", {
+  params: {},
+  row: Schema.Struct({ id: Schema.String }),
+  key: "id"
+})
 ```
 
-## ❌ a source without the suffix → function-names/prefix
+## ❌ a contract without the suffix → function-names/prefix
 
 ```ts bad path=packages/__rules__/src/memo.shape.ts
-import * as SqlShape from "@warp/server/sql-shape"
+import * as Shape from "@warp/schema/shape"
+import { Schema } from "effect"
 
-export const memos = SqlShape.make(null as never, { table: "memos", whereSql: (sql) => sql`true` })
+export const memos = Shape.make("memos", { params: {}, row: Schema.Struct({ id: Schema.String }), key: "id" })
 ```

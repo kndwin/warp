@@ -1,4 +1,4 @@
-import { AppApi } from "@warp/example-issues-shared/domain"
+import { AppApi } from "@warp/example-issues-shared/domain-http-api"
 import { MemberRowSchema } from "@warp/example-issues-shared/domain-schema"
 import { Effect, Schema } from "effect"
 import { HttpApiBuilder } from "effect/http-api"

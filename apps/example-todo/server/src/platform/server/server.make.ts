@@ -1,4 +1,4 @@
-import { AppApi } from "@warp/example-todo-shared/domain"
+import { AppApi } from "@warp/example-todo-shared/domain-http-api"
 import { ShapeSources } from "@warp/server/shape-sources"
 import * as WarpServer from "@warp/server/warp-server"
 import { Effect, Layer } from "effect"
@@ -6,11 +6,11 @@ import { FetchHttpClient } from "effect/http"
 import { HttpApiBuilder } from "effect/http-api"
 import { Migrator, SqlClient } from "effect/sql"
 import * as TodoApi from "../../feature/todo/todo-api.make.ts"
-import { TodoShapeSource } from "../../feature/todo/todo.shape.ts"
+import { TodoShapeSource } from "../../feature/todo/todo.shape-source.ts"
 import { CreateTodosMigration } from "../../feature/todo/todo.migration.ts"
 import * as UserApi from "../../feature/user/user-api.make.ts"
 import { CreateUsersMigration } from "../../feature/user/user.migration.ts"
-import { UserShapeSource } from "../../feature/user/user.shape.ts"
+import { UserShapeSource } from "../../feature/user/user.shape-source.ts"
 
 export const Shapes = ShapeSources.layer([TodoShapeSource, UserShapeSource])
 

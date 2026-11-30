@@ -1,4 +1,4 @@
-import { UserShape } from "@warp/example-todo-shared/domain"
+import { UserShape } from "@warp/example-todo-shared/domain-shape"
 import * as SqlShape from "@warp/server/sql-shape"
 
 export const UserShapeSource = SqlShape.make(UserShape, {

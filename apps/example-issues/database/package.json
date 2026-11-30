@@ -1,0 +1,16 @@
+{
+  "name": "@warp/example-issues-database",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The issues example's schema, managed by effect-db from the server's effect-qb tables. Pinned to effect 4.0, which effect-db requires; the apps run on 4.1.",
+  "type": "module",
+  "scripts": {
+    "generate": "effectdb migrate generate",
+    "migrate": "effectdb migrate up"
+  },
+  "dependencies": {
+    "effect": "4.0.0",
+    "effect-db": "0.24.2",
+    "effect-qb": "0.24.2"
+  }
+}

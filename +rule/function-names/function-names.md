@@ -13,7 +13,10 @@ names are allowed. Read a call site and you know what it does without opening th
 | `*.service.ts`          | every export is a PascalCase `Context.Service`                    | `Shapes`, `Mutations`, `WarpClient`                                                                    |
 | `*.schema.ts`           | every export is a Schema named `…Schema`                          | `ShapeMessageSchema`                                                                                   |
 | `*.collection.ts`       | every export is a collection definition named `…Collection`       | `TodoCollection`, `UserCollection`                                                                     |
-| `*.shape.ts`            | every export is a shape source named `…ShapeSource`               | `TodoShapeSource`, `IssueShapeSource`                                                                  |
+| `*.table.ts`            | every export is an effect-qb table named `…Table`                 | `IssueTable`, `MemberTable`                                                                            |
+| `*.shape.ts`            | every export is a shape contract named `…Shape`                   | `TodoShape`, `IssueShape`                                                                              |
+| `*.shape-source.ts`     | every export is a shape source named `…ShapeSource`               | `TodoShapeSource`, `IssueShapeSource`                                                                  |
+| `*.http-api.ts`         | every export is an HttpApi group or API, `…Group` or `…Api`       | `TodosGroup`, `AppApi`                                                                                 |
 | `*.collection-query.ts` | every export is a collection query named `…CollectionQuery`       | `TodoItemsCollectionQuery`                                                                             |
 | `*.migration.ts`        | every export is a migration Effect named `…Migration`             | `CreateTodosMigration`                                                                                 |
 | `*.component.ts`        | a PascalCase component and its `…Def`, or `on…` for a handler     | `TodoListDef`, `TodoList`                                                                              |

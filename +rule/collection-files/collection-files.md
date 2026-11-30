@@ -19,7 +19,8 @@ export class UserCollection extends QueryCollection.Service<UserCollection>()("e
 
 Both kinds take a **shape contract** (`Shape.make(name, { params, row, key })` from the app's `shared` package):
 its params, its row Schema and its key. The contract says nothing about how the server stores the rows; the
-server implements it in a `*.shape.ts` (`+rule/shape-files/shape-files.md`). Changing a collection from live to
+contract lives in a `*.shape.ts` (`+rule/shape-files/shape-files.md`) and the server implements it in a
+`*.shape-source.ts` (`+rule/shape-source-files/shape-source-files.md`). Changing a collection from live to
 request/response is changing `DurableStreamCollection.Service` to `QueryCollection.Service`.
 
 - Exports are collection services, made with `DurableStreamCollection.Service` or `QueryCollection.Service`, and

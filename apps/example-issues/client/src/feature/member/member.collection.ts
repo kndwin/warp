@@ -1,5 +1,5 @@
 import * as QueryCollection from "@warp/client/query-collection"
-import { MemberShape } from "@warp/example-issues-shared/domain"
+import { MemberShape } from "@warp/example-issues-shared/domain-shape"
 import { Effect } from "effect"
 import { AppClient } from "../../platform/api/app-client.service.ts"
 

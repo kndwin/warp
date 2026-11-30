@@ -10,7 +10,10 @@ import { DurableStreamsServer } from "@warp/server/durable-streams-server"
 import { Effect, Layer, Option, Redacted, Stream } from "effect"
 import { FetchHttpClient, HttpRouter, HttpServer } from "effect/http"
 import { SqlClient } from "effect/sql"
+import { execFileSync } from "node:child_process"
 import { createServer } from "node:http"
+import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 import { IssueCollection } from "../src/feature/issue/issue.collection.ts"
 import type { IssueItemSchema } from "../src/feature/issue/issue.schema.ts"
 import { MemberCollection } from "../src/feature/member/member.collection.ts"
@@ -19,11 +22,24 @@ import { AppClient } from "../src/platform/api/app-client.service.ts"
 
 const pgUrl = process.env["WARP_PG_URL"] ?? "postgres://warp@localhost:5433/warp_test"
 
+const databasePackage = fileURLToPath(new URL("../../database", import.meta.url))
+
+const effectDbUp = Effect.try(() =>
+  execFileSync(
+    join(databasePackage, "node_modules/.bin/effectdb"),
+    ["migrate", "up", "--url", pgUrl, "--log-level", "none"],
+    {
+      cwd: databasePackage
+    }
+  )
+)
+
 const Database = Layer.effectDiscard(
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
     yield* sql`DROP SCHEMA public CASCADE`
     yield* sql`CREATE SCHEMA public`
+    yield* effectDbUp
     yield* Server.makeMigration()
   })
 )

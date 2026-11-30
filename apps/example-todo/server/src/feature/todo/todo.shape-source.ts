@@ -1,4 +1,4 @@
-import { TodoShape } from "@warp/example-todo-shared/domain"
+import { TodoShape } from "@warp/example-todo-shared/domain-shape"
 import * as CollectionExpression from "@warp/schema/collection-expression"
 import * as SqlShape from "@warp/server/sql-shape"
 

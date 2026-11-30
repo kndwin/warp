@@ -1,27 +1,21 @@
-import { AppApi } from "@warp/example-issues-shared/domain"
+import { AppApi } from "@warp/example-issues-shared/domain-http-api"
 import { ShapeSources } from "@warp/server/shape-sources"
 import * as WarpServer from "@warp/server/warp-server"
 import { Effect, Layer } from "effect"
 import { FetchHttpClient } from "effect/http"
 import { HttpApiBuilder } from "effect/http-api"
 import { Migrator, SqlClient } from "effect/sql"
-import { CreateIssuesMigration } from "../../feature/issue/issue.migration.ts"
-import { IssueShapeSource } from "../../feature/issue/issue.shape.ts"
+import { IssueShapeSource } from "../../feature/issue/issue.shape-source.ts"
 import * as MemberApi from "../../feature/member/member-api.make.ts"
-import { CreateMembersMigration } from "../../feature/member/member.migration.ts"
-import { MemberShapeSource } from "../../feature/member/member.shape.ts"
-import { CreateProjectsMigration } from "../../feature/project/project.migration.ts"
-import { ProjectShapeSource } from "../../feature/project/project.shape.ts"
+import { MemberShapeSource } from "../../feature/member/member.shape-source.ts"
+import { ProjectShapeSource } from "../../feature/project/project.shape-source.ts"
 
 export const Shapes = ShapeSources.layer([IssueShapeSource, ProjectShapeSource, MemberShapeSource])
 
 export const makeMigration = () =>
   Migrator.make<never>({})({
     loader: Migrator.fromRecord({
-      "1_create_members": CreateMembersMigration,
-      "2_create_projects": CreateProjectsMigration,
-      "3_create_issues": CreateIssuesMigration,
-      "4_warp_outbox": WarpServer.makeMigration().pipe(Effect.provide(Shapes))
+      "1_warp_outbox": WarpServer.makeMigration().pipe(Effect.provide(Shapes))
     })
   })
 
