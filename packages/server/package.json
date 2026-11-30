@@ -5,12 +5,12 @@
   "description": "Warp's server: the outbox trigger, shape logs on durable streams, and the mutation endpoint.",
   "type": "module",
   "exports": {
-    "./WarpServer": "./src/platform/warp-server/warp-server.make.ts",
-    "./Outbox": "./src/platform/outbox/outbox.service.ts",
-    "./Shapes": "./src/feature/shapes/shapes.service.ts",
-    "./Mutations": "./src/feature/mutations/mutations.service.ts",
-    "./DurableStreamsServer": "./src/platform/durable-streams/durable-streams.service.ts",
-    "./Write": "./src/platform/write/write.make.ts"
+    "./warp-server": "./src/platform/warp-server/warp-server.make.ts",
+    "./outbox": "./src/platform/outbox/outbox.service.ts",
+    "./shapes": "./src/feature/shapes/shapes.service.ts",
+    "./mutations": "./src/feature/mutations/mutations.service.ts",
+    "./durable-streams-server": "./src/platform/durable-streams/durable-streams.service.ts",
+    "./write": "./src/platform/write/write.make.ts"
   },
   "scripts": {
     "test": "vitest run"

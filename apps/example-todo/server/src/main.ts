@@ -1,6 +1,6 @@
 import { NodeHttpServer, NodeRuntime } from "@effect/platform-node"
 import { PgClient } from "@effect/sql-pg"
-import { DurableStreamsServer } from "@warp/server/DurableStreamsServer"
+import { DurableStreamsServer } from "@warp/server/durable-streams-server"
 import { Config, Effect, Layer, Redacted } from "effect"
 import { HttpRouter } from "effect/http"
 import { createServer } from "node:http"

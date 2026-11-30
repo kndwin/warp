@@ -1,10 +1,10 @@
 import { Match, Predicate } from "effect"
 import {
   type And,
-  type ComposeBoundInput,
+  type ComposeBoundInputSchema,
   type Expr,
-  type ExprInput,
-  type GetComparisonInput,
+  type ExprInputSchema,
+  type GetComparisonInputSchema,
   type Or,
   UnboundParam
 } from "./expr.schema.ts"
@@ -31,7 +31,7 @@ const mapNodes = (e: Expr, f: (e: Expr) => Expr): Expr => {
   }
 }
 
-export const getColumns = ({ expr }: ExprInput): ReadonlySet<string> => {
+export const getColumns = ({ expr }: typeof ExprInputSchema.Type): ReadonlySet<string> => {
   const out = new Set<string>()
   mapNodes(expr, (n) => {
     if (n._tag === "Col") {
@@ -42,7 +42,7 @@ export const getColumns = ({ expr }: ExprInput): ReadonlySet<string> => {
   return out
 }
 
-export const composeBound = ({ expr, params }: ComposeBoundInput): Expr =>
+export const composeBound = ({ expr, params }: typeof ComposeBoundInputSchema.Type): Expr =>
   mapNodes(expr, (n) => {
     if (n._tag !== "Param") {
       return n
@@ -60,7 +60,7 @@ const byKey = ([a]: readonly [string, Expr], [b]: readonly [string, Expr]) =>
     Match.orElse(() => 0)
   )
 
-export const composeNormalized = ({ expr }: ExprInput): Expr =>
+export const composeNormalized = ({ expr }: typeof ExprInputSchema.Type): Expr =>
   mapNodes(expr, (n) => {
     if (n._tag !== "And" && n._tag !== "Or") {
       return n
@@ -123,7 +123,7 @@ const compareDefined = (a: unknown, b: unknown): number => {
   return 0
 }
 
-export const getComparison = ({ left, right }: GetComparisonInput): number =>
+export const getComparison = ({ left, right }: typeof GetComparisonInputSchema.Type): number =>
   Match.value({ leftMissing: Predicate.isNullish(left), rightMissing: Predicate.isNullish(right) }).pipe(
     Match.when({ leftMissing: true, rightMissing: true }, () => 0),
     Match.when({ leftMissing: true }, () => 1),

@@ -1,9 +1,9 @@
 import { type FileKind, fileKinds, kinds } from "./kinds.constant.ts"
 import { Match } from "effect"
 import { mapPathToPosixPath, mapRuleFileToRuleKind } from "./kinds.pure.map.ts"
-import type { PathInput, RuleFileInput } from "./kinds.schema.ts"
+import type { PathInputSchema, RuleFileInputSchema } from "./kinds.schema.ts"
 
-export const getFileKind = ({ path }: PathInput): FileKind | undefined => {
+export const getFileKind = ({ path }: typeof PathInputSchema.Type): FileKind | undefined => {
   const file = mapPathToPosixPath({ path }).split("/").at(-1) ?? ""
   return fileKinds.find((k) =>
     Match.value<FileKind>(k).pipe(
@@ -13,12 +13,12 @@ export const getFileKind = ({ path }: PathInput): FileKind | undefined => {
   )
 }
 
-export const getRuleSuffixes = ({ ruleFile }: RuleFileInput): ReadonlyArray<string> =>
+export const getRuleSuffixes = ({ ruleFile }: typeof RuleFileInputSchema.Type): ReadonlyArray<string> =>
   kinds[mapRuleFileToRuleKind({ ruleFile })] ?? []
 
 const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
-export const getKebabProblem = ({ path }: PathInput): string | undefined => {
+export const getKebabProblem = ({ path }: typeof PathInputSchema.Type): string | undefined => {
   const within = mapPathToPosixPath({ path }).match(
     /(?:^|\/)(?:packages\/(?:themes\/)?[^/]+|apps\/[^/]+(?:\/(?!src\/|test\/)[^/]+)?|tools\/[^/]+)\/((?:src|test)\/.*)$/
   )?.[1]

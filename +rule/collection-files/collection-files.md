@@ -8,14 +8,13 @@ component asks for a `Command.Service`.
 export class TodosCollection extends DurableStreamCollection.Service<TodosCollection>()("example-todo/Todos", {
   shape: TodoShape
 }) {}
-export type Todo = Shape.Row<typeof TodoShape>
 
 // TodosCollection.layer({ orgId }) opens it; `yield* TodosCollection` is the open collection:
 // insert, update, delete, get, rows, status, and the params it was opened with.
 ```
 
-- Exports are collection services, made with `DurableStreamCollection.Service` or `QueryCollection.Service`, plus
-  the types that go with them. A plain definition (`makeDefinition`) is named `…Collection` too.
+- Exports are collection services, made with `DurableStreamCollection.Service` or `QueryCollection.Service`, and
+  nothing else: no row types (`no-type-exports`). Code that needs a row writes `Shape.Row<typeof TodoShape>`. A plain definition (`makeDefinition`) is named `…Collection` too.
 - Both kinds take the same options, so they read alike:
 
   | option                             | `QueryCollection`         | `DurableStreamCollection`                        |
@@ -26,7 +25,7 @@ export type Todo = Shape.Row<typeof TodoShape>
   | freshness                          | `refetchInterval`         | live; `settleTimeout` bounds a write's wait      |
 
 - A durable-stream write is synced when the change it produced comes back on the stream. Each handler returns a
-  `SettleStrategy` (`@warp/client/SettleStrategy`) saying how to tell, and the collection waits for it before dropping
+  `SettleStrategy` (`@warp/client/settle-strategy`) saying how to tell, and the collection waits for it before dropping
   the write's pending value. `settleTimeout` (default 15 seconds) fails a wait that doesn't finish:
   - `TransactionId({ txid })`: the change from that transaction. Exact; needs an endpoint that returns its txid.
   - `Values()`: the same key, and for an update every patched field (`Equal.equals`). Someone else's write can't
@@ -46,7 +45,7 @@ export type Todo = Shape.Row<typeof TodoShape>
 ## ✅
 
 ```ts good
-import * as QueryCollection from "@warp/client/QueryCollection"
+import * as QueryCollection from "@warp/client/query-collection"
 
 export class TagsCollection extends QueryCollection.Service<TagsCollection>()("rules/Tags", {
   getKey: (tag: string) => tag,
@@ -57,7 +56,19 @@ export class TagsCollection extends QueryCollection.Service<TagsCollection>()("r
 ## ❌ a definition without the suffix → function-names/prefix
 
 ```ts bad
-import * as QueryCollection from "@warp/client/QueryCollection"
+import * as QueryCollection from "@warp/client/query-collection"
 
 export const tags = QueryCollection.makeDefinition({ getKey: (tag: string) => tag, fetch: () => null as never })
+```
+
+## ❌ a row type → collection-files/no-type-exports
+
+```ts bad
+import * as QueryCollection from "@warp/client/query-collection"
+
+export class TagsCollection extends QueryCollection.Service<TagsCollection>()("rules/Tags", {
+  getKey: (tag: string) => tag,
+  fetch: () => null as never
+}) {}
+export type Tag = string
 ```

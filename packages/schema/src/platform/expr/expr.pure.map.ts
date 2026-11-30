@@ -2,12 +2,12 @@ import { Match, Predicate } from "effect"
 import type { Statement } from "effect/sql"
 import { getComparison } from "./expr.pure.ts"
 import {
-  type CmpOp,
-  type Env,
+  type CmpOpSchema,
+  type EnvSchema,
   type Expr,
-  type ExprInput,
-  type Json,
-  type MapExprToFragmentInput,
+  type ExprInputSchema,
+  type JsonSchema,
+  type MapExprToFragmentInputSchema,
   UnboundParam
 } from "./expr.schema.ts"
 
@@ -17,11 +17,11 @@ const fieldOf = (value: unknown, field: string): unknown =>
     Match.orElse(() => undefined)
   )
 
-const sqlOps: Record<CmpOp, string> = { eq: "=", neq: "<>", lt: "<", lte: "<=", gt: ">", gte: ">=" }
+const sqlOps: Record<typeof CmpOpSchema.Type, string> = { eq: "=", neq: "<>", lt: "<", lte: "<=", gt: ">", gte: ">=" }
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`)
 
-const litValue = (e: Expr): Json => {
+const litValue = (e: Expr): typeof JsonSchema.Type => {
   if (e._tag !== "Lit") {
     throw new UnboundParam({ name: e._tag })
   }
@@ -34,7 +34,7 @@ const pick = (flag: boolean, yes: string, no: string) =>
     Match.orElse(() => no)
   )
 
-export const mapExprToFragment = ({ expr, sql }: MapExprToFragmentInput): Statement.Fragment => {
+export const mapExprToFragment = ({ expr, sql }: typeof MapExprToFragmentInputSchema.Type): Statement.Fragment => {
   const go = (e: Expr): Statement.Fragment => {
     switch (e._tag) {
       case "Col":
@@ -87,7 +87,7 @@ export const mapExprToFragment = ({ expr, sql }: MapExprToFragmentInput): Statem
 
 type Tri = boolean | null
 
-const applyOp = (op: CmpOp, d: number): boolean =>
+const applyOp = (op: typeof CmpOpSchema.Type, d: number): boolean =>
   Match.value(op).pipe(
     Match.when("eq", () => d === 0),
     Match.when("neq", () => d !== 0),
@@ -98,7 +98,7 @@ const applyOp = (op: CmpOp, d: number): boolean =>
     Match.exhaustive
   )
 
-const valueOf = (e: Expr, env: Env): unknown => {
+const valueOf = (e: Expr, env: typeof EnvSchema.Type): unknown => {
   switch (e._tag) {
     case "Col":
       return fieldOf(env[e.table], e.name) ?? null
@@ -121,7 +121,7 @@ const anyOf = (results: ReadonlyArray<Tri>, decisive: boolean): Tri => {
   return !decisive
 }
 
-const test = (e: Expr, env: Env): Tri => {
+const test = (e: Expr, env: typeof EnvSchema.Type): Tri => {
   switch (e._tag) {
     case "Col":
     case "Lit":
@@ -188,6 +188,6 @@ const test = (e: Expr, env: Env): Tri => {
 }
 
 export const mapExprToPredicate =
-  ({ expr }: ExprInput) =>
-  (env: Env): boolean =>
+  ({ expr }: typeof ExprInputSchema.Type) =>
+  (env: typeof EnvSchema.Type): boolean =>
     test(expr, env) === true

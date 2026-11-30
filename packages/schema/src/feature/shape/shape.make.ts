@@ -1,7 +1,7 @@
 import { Schema, Struct } from "effect"
 import * as Expr from "../../platform/expr/expr.dsl.ts"
 import { composeBound, composeNormalized, getColumns } from "../../platform/expr/expr.pure.ts"
-import type { Expr as ExprNode, Param, Params as BoundParams } from "../../platform/expr/expr.schema.ts"
+import type { Expr as ExprNode, Param, ParamsSchema } from "../../platform/expr/expr.schema.ts"
 import type * as Table from "../../platform/table/table.make.ts"
 import { InvalidShape } from "./shape.schema.ts"
 
@@ -74,7 +74,7 @@ const fnv1a = (s: string): string => {
   return (h >>> 0).toString(16).padStart(8, "0")
 }
 
-export const makeInstance = (shape: Any, params: BoundParams) => {
+export const makeInstance = (shape: Any, params: typeof ParamsSchema.Type) => {
   const where = composeNormalized({ expr: composeBound({ expr: shape.where, params }) })
   const hash = fnv1a(JSON.stringify([shape.table.name, where, shape.columns.toSorted()]))
   return { where, hash }

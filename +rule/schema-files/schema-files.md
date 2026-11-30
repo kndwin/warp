@@ -2,22 +2,22 @@
 
 A `*.schema.ts` file holds **Schemas**: the shapes of data, built with `Schema.*`, `Model.*`, or
 `UiSchema.*` (from `@effect/ui`) for a component's messages.
-Each export is a Schema, optionally with its type next to it:
+Each export is a Schema. Code that needs its type writes `typeof ToneSchema.Type`; there's no alias
+(`+rule/types-from-schema/types-from-schema.md`):
 
 ```ts
 export const ToneSchema = Schema.Literals(["primary", "neutral", "danger"])
-export type Tone = typeof ToneSchema.Type
 ```
 
-- Exports are Schemas, named `…Schema`, and their types, named without the suffix.
+- Exports are Schemas, named `…Schema`.
 - Schema classes count as Schemas and are named for what they are: errors
   (`class ShapeNotFound extends Schema.TaggedError<ShapeNotFound>()(…)`) and models
   (`class Todo extends Model.Class<Todo>("Todo")(…)`).
 - A recursive shape (`Expr`) is declared as a type next to its Schema.
-- Exports are Schemas and types only. A function goes in a `*.pure.ts`; a plain value in a
+- Exports are Schemas, plus the plain types of recursive shapes. A function goes in a `*.pure.ts`; a plain value in a
   `*.constant.ts`.
 - Imports come from `effect` (and `effect/*`, for `Model` or a type), `@effect/ui`, another `*.schema.ts`, or a
-  package export of one, named `…Schema` (`@warp/schema/ExprSchema`). A schema never pulls in
+  package export of one, named `…-schema` (`@warp/schema/expr-schema`). A schema never pulls in
   runtime code.
 - Exported functions in a `*.pure.ts` take their input as one of these Schema types
   (`+rule/pure-files/pure-files.md`).
@@ -30,7 +30,6 @@ export type Tone = typeof ToneSchema.Type
 import { Schema } from "effect"
 
 export const SizeSchema = Schema.Literals(["sm", "md"]).pipe(Schema.annotate({ title: "Size" }))
-export type Size = typeof SizeSchema.Type
 export const PointSchema = Schema.Struct({ x: Schema.Number, y: Schema.Number })
 ```
 

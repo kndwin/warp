@@ -1,5 +1,5 @@
 import { UiSchema } from "@effect/ui"
-import { StatusSchema } from "@warp/client/CollectionSchema"
+import { StatusSchema } from "@warp/client/collection-schema"
 import { Schema } from "effect"
 import { TodoItemSchema } from "./todo.schema.ts"
 
@@ -9,7 +9,6 @@ export const TodoListModelSchema = Schema.Struct({
   draft: Schema.String,
   error: Schema.String
 })
-export type TodoListModel = typeof TodoListModelSchema.Type
 
 export const TodoListMessageSchema = UiSchema.TaggedEnum({
   Synced: { status: StatusSchema, rows: Schema.Array(TodoItemSchema) },

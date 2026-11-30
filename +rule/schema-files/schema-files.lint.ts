@@ -26,7 +26,7 @@ const allowedImport = (source: string) =>
   source.startsWith("effect/") ||
   source === "@effect/ui" ||
   (source.startsWith(".") && source.endsWith(".schema.ts")) ||
-  /^@[\w-]+\/[\w-]+\/\w*Schema$/.test(source)
+  /^@[\w-]+\/[\w-]+\/([\w-]+-)?schema$/.test(source)
 
 const isSchemaClass = (d: any) => d.type === "ClassDeclaration" && schemaRoots.has(rootOf(d.superClass) ?? "")
 

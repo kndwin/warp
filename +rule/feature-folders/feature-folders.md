@@ -27,9 +27,9 @@ each other only through `package.json` `exports`.
 ## ✅ a feature using the platform
 
 ```ts good path=packages/__rules__/src/feature/greet/greet.pure.ts
-import type { GetGreetingInput } from "../../platform/text/text.schema.ts"
+import type { GetGreetingInputSchema } from "../../platform/text/text.schema.ts"
 
-export const getGreeting = ({ name }: GetGreetingInput) => `Hello, ${name}`
+export const getGreeting = ({ name }: typeof GetGreetingInputSchema.Type) => `Hello, ${name}`
 ```
 
 ## ✅ a feature using another feature's collection
@@ -50,7 +50,7 @@ export const loose = 1
 
 ```ts bad path=packages/__rules__/src/feature/farewell/farewell.pure.ts
 import { getGreeting } from "../greet/greet.pure.ts"
-import type { GetFarewellInput } from "./farewell.schema.ts"
+import type { GetFarewellInputSchema } from "./farewell.schema.ts"
 
-export const getFarewell = ({ name }: GetFarewellInput) => `${getGreeting({ name })}, and goodbye`
+export const getFarewell = ({ name }: typeof GetFarewellInputSchema.Type) => `${getGreeting({ name })}, and goodbye`
 ```

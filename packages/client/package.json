@@ -5,17 +5,17 @@
   "description": "Warp's client: collections synced from durable streams or HttpApi endpoints, optimistic writes, and client-side live queries.",
   "type": "module",
   "exports": {
-    "./Collection": "./src/platform/collection/collection.make.ts",
-    "./CollectionSchema": "./src/platform/collection/collection.schema.ts",
-    "./DurableStream": "./src/platform/durable-stream/durable-stream.make.ts",
-    "./WarpClient": "./src/platform/warp-client/warp-client.service.ts",
-    "./DurableStreamCollection": "./src/feature/durable-stream-collection/durable-stream-collection.make.ts",
-    "./QueryCollection": "./src/feature/query-collection/query-collection.make.ts",
-    "./LiveQuery": "./src/feature/live-query/live-query.make.ts",
-    "./CollectionStore": "./src/platform/store/store.service.ts",
-    "./CollectionStoreSchema": "./src/platform/store/store.schema.ts",
-    "./Change": "./src/platform/change/change.constant.ts",
-    "./SettleStrategy": "./src/platform/settle/settle.constant.ts"
+    "./collection": "./src/platform/collection/collection.make.ts",
+    "./collection-schema": "./src/platform/collection/collection.schema.ts",
+    "./durable-stream": "./src/platform/durable-stream/durable-stream.make.ts",
+    "./warp-client": "./src/platform/warp-client/warp-client.service.ts",
+    "./durable-stream-collection": "./src/feature/durable-stream-collection/durable-stream-collection.make.ts",
+    "./query-collection": "./src/feature/query-collection/query-collection.make.ts",
+    "./live-query": "./src/feature/live-query/live-query.make.ts",
+    "./collection-store": "./src/platform/store/store.service.ts",
+    "./collection-store-schema": "./src/platform/store/store.schema.ts",
+    "./change": "./src/platform/change/change.constant.ts",
+    "./settle-strategy": "./src/platform/settle/settle.constant.ts"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests"

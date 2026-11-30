@@ -41,7 +41,7 @@ const conventions: ReadonlyArray<Convention> = [
     expected: "view, head, or a PascalCase fragment",
     every: true
   },
-  { suffix: ".command.ts", pattern: /^[A-Z]\w*$/, expected: "a PascalCase Command", every: true },
+  { suffix: ".command.ts", pattern: /^[A-Z]\w*Command$/, expected: "…Command", every: true },
   { suffix: ".subscription.ts", pattern: /^subscriptions$/, expected: "subscriptions", every: true },
   { suffix: ".route.ts", pattern: /^[A-Z]\w*Route$/, expected: "…Route", every: true }
 ]
@@ -62,6 +62,12 @@ const exportedNames = (node: any): ReadonlyArray<{ readonly name: string; readon
     Match.orElse(() => [])
   )
 
+const exportedNamesWithClasses = (node: any) =>
+  Match.value(node.declaration?.type).pipe(
+    Match.when("ClassDeclaration", () => [{ name: node.declaration.id?.name ?? "", isFunction: false }]),
+    Match.orElse(() => exportedNames(node))
+  )
+
 const see = "See +rule/function-names/function-names.md."
 
 export default RuleModule.make(import.meta.url, {
@@ -77,7 +83,7 @@ export default RuleModule.make(import.meta.url, {
       return {
         ExportNamedDeclaration: (node: any) =>
           Effect.forEach(
-            exportedNames(node).filter((e) => e.isFunction || convention?.every === true),
+            exportedNamesWithClasses(node).filter((e) => e.isFunction || convention?.every === true),
             ({ name }) =>
               Match.value(convention).pipe(
                 Match.when(undefined, () => Effect.void),
@@ -91,6 +97,31 @@ export default RuleModule.make(import.meta.url, {
                 )
               ),
             { discard: true }
+          )
+      }
+    }
+  }),
+  "mappers-in-map-files": Rule.define({
+    name: "mappers-in-map-files",
+    meta: Rule.meta({ type: "problem", description: `Mappers live in a *.pure.map.ts as mapXToY. ${see}` }),
+    create: function* () {
+      const ctx = yield* RuleContext
+      const governed = /\.(make|service)\.ts$/.test(ctx.filename)
+      return {
+        VariableDeclarator: (node: any) =>
+          Match.value(
+            governed &&
+              node.parent?.parent?.type === "Program" &&
+              /^(to|map)[A-Z]/.test(node.id?.name ?? "") &&
+              isFunctionLike(node.init)
+          ).pipe(
+            Match.when(true, () =>
+              RuleModule.makeReport(
+                node,
+                `\`${node.id.name}\` converts one representation into another: move it to a *.pure.map.ts and name it mapXToY. ${see}`
+              )
+            ),
+            Match.orElse(() => Effect.void)
           )
       }
     }

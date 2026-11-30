@@ -2,10 +2,8 @@ import { Predicate, Schema } from "effect"
 import type { Statement } from "effect/sql"
 
 export const JsonSchema = Schema.NullOr(Schema.Union([Schema.String, Schema.Number, Schema.Boolean]))
-export type Json = typeof JsonSchema.Type
 
 export const CmpOpSchema = Schema.Literals(["eq", "neq", "lt", "lte", "gt", "gte"])
-export type CmpOp = typeof CmpOpSchema.Type
 
 export interface Col<A = unknown> {
   readonly _tag: "Col"
@@ -20,11 +18,11 @@ export interface Param<A = unknown> {
 }
 export interface Lit {
   readonly _tag: "Lit"
-  readonly value: Json
+  readonly value: typeof JsonSchema.Type
 }
 export interface Cmp {
   readonly _tag: "Cmp"
-  readonly op: CmpOp
+  readonly op: typeof CmpOpSchema.Type
   readonly left: Expr
   readonly right: Expr
 }
@@ -75,24 +73,18 @@ export const ExprSchema: Schema.Codec<Expr> = Schema.Union([
 ])
 
 export const ParamsSchema = Schema.Record(Schema.String, JsonSchema)
-export type Params = typeof ParamsSchema.Type
 
 export const EnvSchema = Schema.Record(Schema.String, Schema.Unknown)
-export type Env = typeof EnvSchema.Type
 
 export const SqlConstructorSchema = Schema.declare((u: unknown): u is Statement.Constructor => Predicate.isFunction(u))
 
 export const ExprInputSchema = Schema.Struct({ expr: ExprSchema })
-export type ExprInput = typeof ExprInputSchema.Type
 
 export const ComposeBoundInputSchema = Schema.Struct({ expr: ExprSchema, params: ParamsSchema })
-export type ComposeBoundInput = typeof ComposeBoundInputSchema.Type
 
 export const GetComparisonInputSchema = Schema.Struct({ left: Schema.Unknown, right: Schema.Unknown })
-export type GetComparisonInput = typeof GetComparisonInputSchema.Type
 
 export const MapExprToFragmentInputSchema = Schema.Struct({ expr: ExprSchema, sql: SqlConstructorSchema })
-export type MapExprToFragmentInput = typeof MapExprToFragmentInputSchema.Type
 
 export class UnboundParam extends Schema.TaggedError<UnboundParam>()("UnboundParam", {
   name: Schema.String

@@ -33,8 +33,8 @@ pnpm --filter @warp/example-todo-client dev   # http://localhost:5173
 The client is an [effect-ui](https://github.com/Effect-TS/ui) app styled with [weft](https://github.com/kndwin/weft)
 v0.0.14. `weft add` and `weft theme` wrote `client/src/platform/ui/` (components and the `brand` theme); that folder is
 weft's, so lint and format skip it. The todo list follows weft's component parts: `todo-list.{schema,define,update,
-view,command,subscription,component}.ts`. Its subscription streams a `LiveQuery`, and its commands (`InsertTodo`,
-`UpdateTodo`, `DeleteTodo`) are `Command.Service`s that call `insert`, `update` and `delete` on `TodosCollection`.
+view,command,subscription,component}.ts`. Its subscription streams a `LiveQuery`, and its commands (`InsertTodoCommand`,
+`UpdateTodoCommand`, `DeleteTodoCommand`) are `Command.Service`s that call `insert`, `update` and `delete` on `TodosCollection`.
 Each collection is itself a service, declared in a `*.collection.ts` with `DurableStreamCollection.Service` or
 `QueryCollection.Service` and opened by its layer, so there's no hand-written sync service in between. Both
 collections persist to OPFS, so a reload with the server down still shows the last synced todos and users.
@@ -66,7 +66,7 @@ filtered to one org.
 
 | Idea                                                                                               | Where                                                           | Proven by                                                    |
 | :------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------- | :----------------------------------------------------------- |
-| `Model.Class` is the one table definition (database, wire and mutation variants)                   | `@warp/schema/Table`, `apps/todo/.../domain.schema.ts`          | e2e                                                          |
+| `Model.Class` is the one table definition (database, wire and mutation variants)                   | `@warp/schema/table`, `apps/todo/.../domain.schema.ts`          | e2e                                                          |
 | One `Expr` AST, compiled to an `effect/sql` Fragment and to an in-memory predicate                 | `expr.dsl.ts`, `expr.pure.map.ts`                               | `expr-agreement.test.ts`: Postgres == SQLite == predicate    |
 | `Statement` reused as the SQL target (identifiers, params, `sql.and/or/in`, dialects), not the AST | `mapExprToFragment`                                             | same                                                         |
 | Outbox via trigger, so mutation handlers use plain `SqlModel` repositories                         | `outbox.service.ts`, `mutations.service.ts`                     | e2e: writes through the repo and through plain SQL both sync |

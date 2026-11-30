@@ -1,7 +1,7 @@
 import { Context, flow, Layer } from "effect"
 import { HttpClient, HttpClientRequest } from "effect/http"
 import { HttpApiClient } from "effect/http-api"
-import { AppApi } from "@warp/example-todo-shared/Domain"
+import { AppApi } from "@warp/example-todo-shared/domain"
 
 export class AppClient extends Context.Service<AppClient, HttpApiClient.ForApi<typeof AppApi>>()(
   "@warp/example-todo-client/AppClient"

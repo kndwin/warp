@@ -1,6 +1,6 @@
 import { Effect, Match, Option, Stream } from "effect"
 import { HttpClient, HttpClientRequest } from "effect/http"
-import type { Batch, ReadState } from "./durable-stream.schema.ts"
+import type { BatchSchema, ReadStateSchema } from "./durable-stream.schema.ts"
 
 const withParam = (
   request: HttpClientRequest.HttpClientRequest,
@@ -16,9 +16,9 @@ const withParam = (
 export const make = (
   url: string,
   options?: { readonly offset?: string; readonly live?: boolean }
-): Stream.Stream<Batch, unknown, HttpClient.HttpClient> => {
+): Stream.Stream<typeof BatchSchema.Type, unknown, HttpClient.HttpClient> => {
   const live = options?.live ?? true
-  return Stream.paginate<ReadState, Batch, unknown, HttpClient.HttpClient>(
+  return Stream.paginate<typeof ReadStateSchema.Type, typeof BatchSchema.Type, unknown, HttpClient.HttpClient>(
     { offset: options?.offset ?? "-1", cursor: undefined, upToDate: false },
     (state) =>
       Effect.gen(function* () {
@@ -33,9 +33,9 @@ export const make = (
         )
         const offset = response.headers["stream-next-offset"] ?? state.offset
         const upToDate = response.headers["stream-up-to-date"] === "true"
-        const next: ReadState = { offset, cursor: response.headers["stream-cursor"], upToDate }
+        const next: typeof ReadStateSchema.Type = { offset, cursor: response.headers["stream-cursor"], upToDate }
         const following = Match.value(!live && upToDate).pipe(
-          Match.when(true, () => Option.none<ReadState>()),
+          Match.when(true, () => Option.none<typeof ReadStateSchema.Type>()),
           Match.orElse(() => Option.some(next))
         )
         return [[{ messages, offset, upToDate }], following] as const

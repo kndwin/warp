@@ -6,4 +6,3 @@ export const TodoItemSchema = Schema.Struct({
   done: Schema.Boolean,
   assignee: Schema.NullOr(Schema.String)
 })
-export type TodoItem = typeof TodoItemSchema.Type

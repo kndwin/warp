@@ -14,7 +14,6 @@ export const TodoPatchSchema = Schema.Struct({
   done: Schema.optionalKey(Schema.Boolean),
   assigneeId: Schema.optionalKey(Schema.NullOr(Schema.String))
 })
-export type TodoPatch = typeof TodoPatchSchema.Type
 
 export class TodoRejected extends Schema.TaggedError<TodoRejected>()("TodoRejected", {
   reason: Schema.String
@@ -25,7 +24,6 @@ export const UserSchema = Schema.Struct({
   orgId: Schema.String,
   name: Schema.String
 })
-export type User = typeof UserSchema.Type
 
 export class UserNotFound extends Schema.TaggedError<UserNotFound>()("UserNotFound", {
   id: Schema.String

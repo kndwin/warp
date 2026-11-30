@@ -5,7 +5,7 @@ builds it. It is where Warp talks to Postgres, durable streams and HTTP, owns fi
 state.
 
 ```ts
-export class Shapes extends Context.Service<Shapes, { readonly resolve: … }>()("@warp/server/Shapes") {
+export class Shapes extends Context.Service<Shapes, { readonly resolve: … }>()("@warp/server/shapes") {
   static readonly layer = (config: …) => Layer.effect(Shapes, Effect.gen(function* () { … }))
 }
 ```

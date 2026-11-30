@@ -1,11 +1,10 @@
-import { AppApi } from "@warp/example-todo-shared/Domain"
-import { type User, UserNotFound } from "@warp/example-todo-shared/DomainSchema"
+import { AppApi } from "@warp/example-todo-shared/domain"
+import { UserNotFound } from "@warp/example-todo-shared/domain-schema"
 import { Effect, Schema } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { SqlClient, SqlModel, SqlSchema } from "effect/sql"
+import { mapUserRecordToUser } from "./user.pure.map.ts"
 import { UserRecord } from "./user.schema.ts"
-
-const toUser = ({ id, orgId, name }: UserRecord): User => ({ id, orgId, name })
 
 export const make = () =>
   HttpApiBuilder.group(
@@ -26,13 +25,13 @@ export const make = () =>
       return handlers.handleAll({
         list: ({ params }) =>
           byOrg(params.orgId).pipe(
-            Effect.map((users) => users.map(toUser)),
+            Effect.map((users) => users.map((userRecord) => mapUserRecordToUser({ userRecord }))),
             Effect.orDie
           ),
         rename: ({ params, payload }) =>
           repo.findById(params.id).pipe(
             Effect.flatMap((user) => repo.update(UserRecord.update.make({ ...user, name: payload.name }))),
-            Effect.map(toUser),
+            Effect.map((userRecord) => mapUserRecordToUser({ userRecord })),
             Effect.catchTag("NoSuchElementError", () => Effect.fail(new UserNotFound({ id: params.id }))),
             Effect.catchTag(["SchemaError", "SqlError"], Effect.die)
           )

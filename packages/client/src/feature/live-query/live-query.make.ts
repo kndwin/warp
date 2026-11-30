@@ -1,10 +1,10 @@
-import type { Col, Env, Expr } from "@warp/schema/ExprSchema"
-import { mapExprToPredicate } from "@warp/schema/ExprMap"
-import { getComparison } from "@warp/schema/ExprPure"
-import * as Table from "@warp/schema/Table"
+import type { Col, EnvSchema, Expr } from "@warp/schema/expr-schema"
+import { mapExprToPredicate } from "@warp/schema/expr-map"
+import { getComparison } from "@warp/schema/expr-pure"
+import * as Table from "@warp/schema/table"
 import { Match, Predicate, Stream, SubscriptionRef } from "effect"
 import type { Collection } from "../../platform/collection/collection.make.ts"
-import type { Status } from "../../platform/collection/collection.schema.ts"
+import type { StatusSchema } from "../../platform/collection/collection.schema.ts"
 
 type AnyCollection = Collection<any, any, any>
 type RowOf<C> = C extends Collection<infer R, any, any> ? R : never
@@ -30,7 +30,7 @@ export interface Query<FA extends string, F extends AnyCollection, JA extends st
 }
 
 export interface Result<Out> {
-  readonly status: Status
+  readonly status: typeof StatusSchema.Type
   readonly rows: ReadonlyArray<Out>
 }
 
@@ -40,16 +40,16 @@ const fieldOf = (value: unknown, field: string): unknown =>
     Match.orElse(() => undefined)
   )
 
-const worst = (statuses: ReadonlyArray<Status>): Status =>
+const worst = (statuses: ReadonlyArray<typeof StatusSchema.Type>): typeof StatusSchema.Type =>
   Match.value({
     error: statuses.includes("error"),
     loading: statuses.includes("loading"),
     cached: statuses.includes("cached")
   }).pipe(
-    Match.when({ error: true }, (): Status => "error"),
-    Match.when({ loading: true }, (): Status => "loading"),
-    Match.when({ cached: true }, (): Status => "cached"),
-    Match.orElse((): Status => "ready")
+    Match.when({ error: true }, (): typeof StatusSchema.Type => "error"),
+    Match.when({ loading: true }, (): typeof StatusSchema.Type => "loading"),
+    Match.when({ cached: true }, (): typeof StatusSchema.Type => "cached"),
+    Match.orElse((): typeof StatusSchema.Type => "ready")
   )
 
 const equiJoinKeys = (on: Expr, fromAlias: string, joinAlias: string) => {
@@ -81,7 +81,7 @@ const indexBy = (rows: Iterable<unknown>, column: string) => {
 
 const valueAt = (e: Record<string, unknown>, c: Col) => fieldOf(e[c.table], c.name)
 
-const predicateOf = (expr: Expr | undefined): ((env: Env) => boolean) => {
+const predicateOf = (expr: Expr | undefined): ((env: typeof EnvSchema.Type) => boolean) => {
   if (expr === undefined) {
     return () => true
   }
@@ -140,13 +140,13 @@ export const make = <
         envs.push({ [fromAlias]: l, [joinAlias]: r })
       }
     }
-    const kept = envs.filter((e) => where(e as Env))
+    const kept = envs.filter((e) => where(e as typeof EnvSchema.Type))
     kept.sort((a, b) => order.reduce((d, c) => d || getComparison({ left: valueAt(a, c), right: valueAt(b, c) }), 0))
     return kept.map((e) => query.select(e as Env2<FA, F, JA, J>))
   }
 
   const empty = Stream.succeed<ReadonlyMap<string, unknown>>(new Map())
-  const ready = Stream.succeed<Status>("ready")
+  const ready = Stream.succeed<typeof StatusSchema.Type>("ready")
   return Stream.zipLatestAll(
     SubscriptionRef.changes(from.rows),
     Match.value(joined).pipe(

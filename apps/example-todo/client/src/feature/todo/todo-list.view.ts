@@ -7,9 +7,9 @@ import { Separator } from "../../platform/ui/separator.ts"
 import { HStack, VStack } from "../../platform/ui/stack.ts"
 import { Text } from "../../platform/ui/text.ts"
 import type { TodoListDef } from "./todo-list.component.ts"
-import { type TodoListModel, TodoListMessageSchema as Msg } from "./todo-list.schema.ts"
+import { type TodoListModelSchema, TodoListMessageSchema as Msg } from "./todo-list.schema.ts"
 
-const getStatusLabel = (model: TodoListModel) =>
+const getStatusLabel = (model: typeof TodoListModelSchema.Type) =>
   Match.value(model.status).pipe(
     Match.when("loading", () => "Syncing…"),
     Match.when("cached", () => "Offline · saved on this device"),

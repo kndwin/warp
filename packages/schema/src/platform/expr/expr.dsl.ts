@@ -1,7 +1,7 @@
 import { Match, Predicate } from "effect"
-import type { CmpOp, Col, Expr, Json, Param } from "./expr.schema.ts"
+import type { CmpOpSchema, Col, Expr, JsonSchema, Param } from "./expr.schema.ts"
 
-export type Operand<A> = Col<A> | Param<A> | (A & Json)
+export type Operand<A> = Col<A> | Param<A> | (A & typeof JsonSchema.Type)
 
 const isNode = (u: unknown): u is Col | Param =>
   Predicate.isObject(u) && Predicate.hasProperty(u, "_tag") && (u._tag === "Col" || u._tag === "Param")
@@ -9,10 +9,10 @@ const isNode = (u: unknown): u is Col | Param =>
 const operand = (u: unknown): Expr =>
   Match.value(isNode(u)).pipe(
     Match.when(true, () => u as Col | Param),
-    Match.orElse((): Expr => ({ _tag: "Lit", value: u as Json }))
+    Match.orElse((): Expr => ({ _tag: "Lit", value: u as typeof JsonSchema.Type }))
   )
 
-const cmp = (op: CmpOp, left: unknown, right: unknown): Expr => ({
+const cmp = (op: typeof CmpOpSchema.Type, left: unknown, right: unknown): Expr => ({
   _tag: "Cmp",
   op,
   left: operand(left),
@@ -21,7 +21,7 @@ const cmp = (op: CmpOp, left: unknown, right: unknown): Expr => ({
 
 export const col = <A>(table: string, name: string): Col<A> => ({ _tag: "Col", table, name })
 export const param = <A>(name: string): Param<A> => ({ _tag: "Param", name })
-export const lit = (value: Json): Expr => ({ _tag: "Lit", value })
+export const lit = (value: typeof JsonSchema.Type): Expr => ({ _tag: "Lit", value })
 
 export const eq = <A>(left: Operand<A>, right: Operand<NoInfer<A>>): Expr => cmp("eq", left, right)
 export const neq = <A>(left: Operand<A>, right: Operand<NoInfer<A>>): Expr => cmp("neq", left, right)

@@ -5,7 +5,7 @@ import { scanRuleFiles, repoRoot } from "../../platform/discover/discover.build.
 import { kinds } from "../../platform/kind/kinds.constant.ts"
 import { isInScope } from "../../platform/kind/kinds.pure.predicate.ts"
 import { mapRuleFileToRuleKind, mapRuleFileToScope } from "../../platform/kind/kinds.pure.map.ts"
-import { AstGrepOutputSchema, type Finding } from "./ast-grep.schema.ts"
+import { AstGrepOutputSchema, type FindingSchema } from "./ast-grep.schema.ts"
 
 const scanRule = Effect.fn("lint/ast-grep/scanRule")(function* (ruleFile: string, only?: ReadonlyArray<string>) {
   const path = yield* Path.Path
@@ -46,7 +46,7 @@ const scanRule = Effect.fn("lint/ast-grep/scanRule")(function* (ruleFile: string
   )
   const found = yield* Schema.decodeUnknownEffect(AstGrepOutputSchema)(output.trim() || "[]")
   return Array.filter(
-    Array.map(found, (m): Finding => ({
+    Array.map(found, (m): typeof FindingSchema.Type => ({
       ruleId: m.ruleId,
       file: path.join(dir, m.file),
       line: m.range.start.line + 1,

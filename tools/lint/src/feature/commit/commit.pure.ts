@@ -1,9 +1,9 @@
 import { Array, Match, String } from "effect"
-import type { PushInput } from "./commit.schema.ts"
+import type { PushInputSchema } from "./commit.schema.ts"
 
 const isZeroSha = (sha: string) => /^0*$/.test(sha)
 
-export const getPushRanges = ({ input }: PushInput): ReadonlyArray<ReadonlyArray<string>> =>
+export const getPushRanges = ({ input }: typeof PushInputSchema.Type): ReadonlyArray<ReadonlyArray<string>> =>
   Array.flatMap(
     Array.filter(String.split(input, "\n"), (line) => line.trim() !== ""),
     (line: string): ReadonlyArray<ReadonlyArray<string>> => {

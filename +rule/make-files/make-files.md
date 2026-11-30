@@ -4,7 +4,7 @@ A `*.make.ts` file is a module's **interface**: it exports a `make` constructor,
 and companion constructors that go with it. Callers import it as a namespace:
 
 ```ts
-import * as Table from "@warp/schema/Table"
+import * as Table from "@warp/schema/table"
 Table.make("todos", Todo, { primaryKey: "id", filterable: ["orgId"] })
 ```
 

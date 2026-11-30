@@ -1,10 +1,10 @@
 import { Command } from "@effect/ui"
-import { TodoPatchSchema } from "@warp/example-todo-shared/DomainSchema"
+import { TodoPatchSchema } from "@warp/example-todo-shared/domain-schema"
 import { Effect, Schema } from "effect"
 import { TodoListMessageSchema } from "./todo-list.schema.ts"
 import { TodosCollection } from "./todo.collection.ts"
 
-export class InsertTodo extends Command.Service<InsertTodo>()("example-todo/InsertTodo", {
+export class InsertTodoCommand extends Command.Service<InsertTodoCommand>()("example-todo/InsertTodo", {
   args: { title: Schema.String },
   success: TodoListMessageSchema
 }) {
@@ -12,9 +12,7 @@ export class InsertTodo extends Command.Service<InsertTodo>()("example-todo/Inse
     Effect.gen(function* () {
       const todos = yield* TodosCollection
       return ({ title }) =>
-        Effect.suspend(() =>
-          todos.insert({ id: crypto.randomUUID(), orgId: todos.params.orgId, assigneeId: null, title, done: false })
-        ).pipe(
+        todos.insert({ id: crypto.randomUUID(), orgId: todos.params.orgId, assigneeId: null, title, done: false }).pipe(
           Effect.match({
             onSuccess: () => TodoListMessageSchema.Settled(),
             onFailure: (e) => TodoListMessageSchema.Failed({ reason: e.reason })
@@ -24,7 +22,7 @@ export class InsertTodo extends Command.Service<InsertTodo>()("example-todo/Inse
   )
 }
 
-export class UpdateTodo extends Command.Service<UpdateTodo>()("example-todo/UpdateTodo", {
+export class UpdateTodoCommand extends Command.Service<UpdateTodoCommand>()("example-todo/UpdateTodo", {
   args: { id: Schema.String, patch: TodoPatchSchema },
   success: TodoListMessageSchema
 }) {
@@ -42,7 +40,7 @@ export class UpdateTodo extends Command.Service<UpdateTodo>()("example-todo/Upda
   )
 }
 
-export class DeleteTodo extends Command.Service<DeleteTodo>()("example-todo/DeleteTodo", {
+export class DeleteTodoCommand extends Command.Service<DeleteTodoCommand>()("example-todo/DeleteTodo", {
   args: { id: Schema.String },
   success: TodoListMessageSchema
 }) {

@@ -1,5 +1,5 @@
-import { AppApi, TodoShape, TodoTable } from "@warp/example-todo-shared/Domain"
-import * as WarpServer from "@warp/server/WarpServer"
+import { AppApi, TodoShape, TodoTable } from "@warp/example-todo-shared/domain"
+import * as WarpServer from "@warp/server/warp-server"
 import { Effect, Layer } from "effect"
 import { FetchHttpClient } from "effect/http"
 import { HttpApiBuilder } from "effect/http-api"

@@ -5,16 +5,16 @@
   "description": "Tables, shapes, the Expr filter language and the sync protocol, shared by the Warp server and client.",
   "type": "module",
   "exports": {
-    "./Expr": "./src/platform/expr/expr.dsl.ts",
-    "./ExprSchema": "./src/platform/expr/expr.schema.ts",
-    "./ExprPure": "./src/platform/expr/expr.pure.ts",
-    "./ExprMap": "./src/platform/expr/expr.pure.map.ts",
-    "./Table": "./src/platform/table/table.make.ts",
-    "./TableSchema": "./src/platform/table/table.schema.ts",
-    "./Shape": "./src/feature/shape/shape.make.ts",
-    "./ShapeSchema": "./src/feature/shape/shape.schema.ts",
-    "./Protocol": "./src/feature/protocol/protocol.constant.ts",
-    "./ProtocolSchema": "./src/feature/protocol/protocol.schema.ts"
+    "./expr": "./src/platform/expr/expr.dsl.ts",
+    "./expr-schema": "./src/platform/expr/expr.schema.ts",
+    "./expr-pure": "./src/platform/expr/expr.pure.ts",
+    "./expr-map": "./src/platform/expr/expr.pure.map.ts",
+    "./table": "./src/platform/table/table.make.ts",
+    "./table-schema": "./src/platform/table/table.schema.ts",
+    "./shape": "./src/feature/shape/shape.make.ts",
+    "./shape-schema": "./src/feature/shape/shape.schema.ts",
+    "./protocol": "./src/feature/protocol/protocol.constant.ts",
+    "./protocol-schema": "./src/feature/protocol/protocol.schema.ts"
   },
   "scripts": {
     "test": "vitest run"

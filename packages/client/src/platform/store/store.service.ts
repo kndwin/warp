@@ -1,5 +1,5 @@
 import { Context, Effect, Layer, Option, Schema } from "effect"
-import { type Snapshot, SnapshotJsonSchema } from "./store.schema.ts"
+import { type SnapshotSchema, SnapshotJsonSchema } from "./store.schema.ts"
 
 const decodeSnapshot = Schema.decodeUnknownEffect(SnapshotJsonSchema)
 const encodeSnapshot = Schema.encodeEffect(SnapshotJsonSchema)
@@ -12,12 +12,12 @@ const withLock = <A>(key: string, run: () => Promise<A>) =>
 export class CollectionStore extends Context.Service<
   CollectionStore,
   {
-    readonly load: (key: string) => Effect.Effect<Option.Option<Snapshot>>
-    readonly save: (key: string, snapshot: Snapshot) => Effect.Effect<void>
+    readonly load: (key: string) => Effect.Effect<Option.Option<typeof SnapshotSchema.Type>>
+    readonly save: (key: string, snapshot: typeof SnapshotSchema.Type) => Effect.Effect<void>
   }
->()("@warp/client/CollectionStore") {
+>()("@warp/client/collection-store") {
   static readonly layerMemory = Layer.sync(CollectionStore, () => {
-    const files = new Map<string, Snapshot>()
+    const files = new Map<string, typeof SnapshotSchema.Type>()
     return CollectionStore.of({
       load: (key) => Effect.sync(() => Option.fromNullishOr(files.get(key))),
       save: (key, snapshot) => Effect.sync(() => void files.set(key, snapshot))

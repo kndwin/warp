@@ -1,16 +1,16 @@
-import type * as Table from "@warp/schema/Table"
+import type * as Table from "@warp/schema/table"
 import { Context, Effect, Layer } from "effect"
 import { SqlClient, type SqlError } from "effect/sql"
 import { captureFunctionSql } from "./outbox.constant.ts"
-import type { Change } from "./outbox.schema.ts"
+import type { ChangeSchema } from "./outbox.schema.ts"
 
 export class Outbox extends Context.Service<
   Outbox,
   {
     readonly install: (tables: ReadonlyArray<Table.Any>) => Effect.Effect<void, SqlError.SqlError>
-    readonly readAfter: (position: number) => Effect.Effect<ReadonlyArray<Change>, SqlError.SqlError>
+    readonly readAfter: (position: number) => Effect.Effect<ReadonlyArray<typeof ChangeSchema.Type>, SqlError.SqlError>
   }
->()("@warp/server/Outbox") {
+>()("@warp/server/outbox") {
   static readonly layer = Layer.effect(
     Outbox,
     Effect.gen(function* () {
@@ -36,7 +36,7 @@ export class Outbox extends Context.Service<
       })
 
       const readAfter = Effect.fn("Outbox.readAfter")(function* (position: number) {
-        const rows = yield* sql<Change>`
+        const rows = yield* sql<typeof ChangeSchema.Type>`
           SELECT id, txid, tbl, op, old, new FROM warp_changes
           WHERE id > ${position} ORDER BY id LIMIT 1000`
         return rows.map((r) => ({ ...r, id: Number(r.id) }))

@@ -32,6 +32,8 @@ Also:
   `package.json` `exports`.
 - **kebab-case.** Every folder and file name is lowercase words joined by `-`:
   `feature/query-collection/query-collection.make.ts`, `platform/durable-stream/durable-stream.schema.ts`.
+  So is every package export: `@warp/client/durable-stream-collection`, `@warp/schema/expr-schema`
+  (checked by `tools/lint/test/package-exports.test.ts`).
 
 ## Rule folders
 

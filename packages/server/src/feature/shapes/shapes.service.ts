@@ -1,29 +1,37 @@
-import { mapExprToFragment, mapExprToPredicate } from "@warp/schema/ExprMap"
-import type { Params } from "@warp/schema/ExprSchema"
-import * as Shape from "@warp/schema/Shape"
-import { MutationRejected, type ResolvedShape, type ShapeMessage, ShapeNotFound } from "@warp/schema/ProtocolSchema"
+import { mapExprToFragment, mapExprToPredicate } from "@warp/schema/expr-map"
+import type { ParamsSchema } from "@warp/schema/expr-schema"
+import * as Shape from "@warp/schema/shape"
+import {
+  MutationRejected,
+  type ResolvedShapeSchema,
+  type ShapeMessageSchema,
+  ShapeNotFound
+} from "@warp/schema/protocol-schema"
 import { Context, Effect, Layer, Match, Schedule, Schema, Semaphore } from "effect"
 import { HttpClient, HttpClientRequest } from "effect/http"
 import { SqlClient } from "effect/sql"
 import { outboxLockId } from "../../platform/outbox/outbox.constant.ts"
-import type { Change, Row } from "../../platform/outbox/outbox.schema.ts"
+import type { ChangeSchema, RowSchema } from "../../platform/outbox/outbox.schema.ts"
 import { Outbox } from "../../platform/outbox/outbox.service.ts"
 import { getMove } from "./shapes.pure.ts"
 
 interface ActiveShape {
   readonly shape: Shape.Any
   readonly path: string
-  readonly matches: (row: Row) => boolean
-  readonly toWire: (row: Row) => Effect.Effect<unknown, Schema.SchemaError>
+  readonly matches: (row: typeof RowSchema.Type) => boolean
+  readonly toWire: (row: typeof RowSchema.Type) => Effect.Effect<unknown, Schema.SchemaError>
   position: number
 }
 
 export class Shapes extends Context.Service<
   Shapes,
   {
-    readonly resolve: (name: string, params: unknown) => Effect.Effect<ResolvedShape, ShapeNotFound | MutationRejected>
+    readonly resolve: (
+      name: string,
+      params: unknown
+    ) => Effect.Effect<typeof ResolvedShapeSchema.Type, ShapeNotFound | MutationRejected>
   }
->()("@warp/server/Shapes") {
+>()("@warp/server/shapes") {
   static readonly layer = (config: {
     readonly shapes: ReadonlyArray<Shape.Any>
     readonly streamsUrl: string
@@ -41,16 +49,18 @@ export class Shapes extends Context.Service<
         const publicUrl = config.publicStreamsUrl ?? config.streamsUrl
         const epoch = crypto.randomUUID().slice(0, 8)
 
-        const send = (request: HttpClientRequest.HttpClientRequest, messages: ReadonlyArray<ShapeMessage>) =>
-          http.execute(HttpClientRequest.bodyJsonUnsafe(request, messages)).pipe(Effect.scoped)
+        const send = (
+          request: HttpClientRequest.HttpClientRequest,
+          messages: ReadonlyArray<typeof ShapeMessageSchema.Type>
+        ) => http.execute(HttpClientRequest.bodyJsonUnsafe(request, messages)).pipe(Effect.scoped)
 
-        const append = (path: string, messages: ReadonlyArray<ShapeMessage>) =>
+        const append = (path: string, messages: ReadonlyArray<typeof ShapeMessageSchema.Type>) =>
           Match.value(messages.length).pipe(
             Match.when(0, () => Effect.void),
             Match.orElse(() => send(HttpClientRequest.post(`${config.streamsUrl}${path}`), messages))
           )
 
-        const create = Effect.fnUntraced(function* (shape: Shape.Any, params: Params) {
+        const create = Effect.fnUntraced(function* (shape: Shape.Any, params: typeof ParamsSchema.Type) {
           const { hash, where } = Shape.makeInstance(shape, params)
           const existing = active.get(hash)
           if (existing) {
@@ -61,19 +71,19 @@ export class Shapes extends Context.Service<
           const keep = mapExprToPredicate({ expr: where })
           const decode = Schema.decodeUnknownEffect(shape.row)
           const encode = Schema.encodeEffect(shape.row)
-          const toWire = (row: Row) =>
+          const toWire = (row: typeof RowSchema.Type) =>
             decode(row).pipe(Effect.flatMap(encode)) as Effect.Effect<unknown, Schema.SchemaError>
 
           const { position, rows } = yield* Effect.gen(function* () {
             yield* sql`SELECT pg_advisory_xact_lock(${outboxLockId})`
             const [latest] = yield* sql<{ readonly p: string }>`SELECT coalesce(max(id), 0) AS p FROM warp_changes`
-            const found = yield* sql<{ readonly row: Row }>`
+            const found = yield* sql<{ readonly row: typeof RowSchema.Type }>`
               SELECT to_jsonb(${sql(table.name)}) AS row FROM ${sql(table.name)}
               WHERE ${mapExprToFragment({ expr: where, sql })}`
             return { position: Number(latest?.p ?? 0), rows: found.map((r) => r.row) }
           }).pipe(sql.withTransaction)
 
-          const snapshot: Array<ShapeMessage> = []
+          const snapshot: Array<typeof ShapeMessageSchema.Type> = []
           for (const row of rows) {
             snapshot.push({ _tag: "insert", key: String(row[table.primaryKey]), value: yield* toWire(row), txid: null })
           }
@@ -93,7 +103,7 @@ export class Shapes extends Context.Service<
           const params = yield* (
             Schema.decodeUnknownEffect(shape.params)(rawParams).pipe(
               Effect.flatMap(Schema.encodeEffect(shape.params))
-            ) as Effect.Effect<Params, Schema.SchemaError>
+            ) as Effect.Effect<typeof ParamsSchema.Type, Schema.SchemaError>
           ).pipe(Effect.mapError((e) => new MutationRejected({ reason: e.message })))
           const entry = yield* lock
             .withPermits(1)(create(shape, params))
@@ -106,8 +116,8 @@ export class Shapes extends Context.Service<
 
         const messageFor = Effect.fnUntraced(function* (
           entry: ActiveShape,
-          change: Change
-        ): Effect.fn.Return<ShapeMessage | undefined, Schema.SchemaError> {
+          change: typeof ChangeSchema.Type
+        ): Effect.fn.Return<typeof ShapeMessageSchema.Type | undefined, Schema.SchemaError> {
           if (change.tbl !== entry.shape.table.name) {
             return undefined
           }
@@ -138,7 +148,7 @@ export class Shapes extends Context.Service<
             return
           }
           for (const entry of active.values()) {
-            const messages: Array<ShapeMessage> = []
+            const messages: Array<typeof ShapeMessageSchema.Type> = []
             for (const change of changes) {
               if (change.id <= entry.position) {
                 continue

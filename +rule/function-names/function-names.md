@@ -3,25 +3,27 @@
 A function's name says what kind of thing it is, and the file kind it lives in decides which
 names are allowed. Read a call site and you know what it does without opening the file.
 
-| file                  | exported functions are named                                        | e.g.                                                    |
-| :-------------------- | :------------------------------------------------------------------ | :------------------------------------------------------ |
-| `*.pure.ts`           | `get…` derives or looks up a value; `compose…` builds new data      | `getColumns`, `composeNormalized`                       |
-| `*.pure.map.ts`       | `mapXToY`: turns one representation into another                    | `mapExprToFragment`, `mapExprToPredicate`               |
-| `*.pure.predicate.ts` | `is…`, `has…`, `should…`: answers yes or no                         | `isConventionalSubject`                                 |
-| `*.make.ts`           | `make`, `make…` for another constructor, or `Service` for a class   | `Table.make`, `Shape.makeInstance`, `Table.makeColumns` |
-| `*.build.ts`          | `make`, `load`, `run`, `compile`, `watch` or `scan`, for Effects    | `scanRuleFiles`, `loadSubjects`                         |
-| `*.service.ts`        | every export is a PascalCase `Context.Service`                      | `Shapes`, `Mutations`, `WarpClient`                     |
-| `*.schema.ts`         | every export is a Schema named `…Schema`; its type drops the suffix | `ShapeMessageSchema` and `type ShapeMessage`            |
-| `*.collection.ts`     | every export is a collection definition named `…Collection`         | `TodosCollection`, `UsersCollection`                    |
-| `*.live-query.ts`     | every export is a live query named `…Query`                         | `TodoItemsQuery`                                        |
-| `*.migration.ts`      | every export is a migration Effect named `…Migration`               | `CreateTodosMigration`                                  |
-| `*.component.ts`      | a PascalCase component and its `…Def`, or `on…` for a handler       | `TodoListDef`, `TodoList`                               |
-| `*.update.ts`, …      | the component parts (`+rule/component-parts/component-parts.md`)    | `update`, `view`, `subscriptions`                       |
-| `*.dsl.ts`            | short builder names that read like the language they build          | `Expr.eq`, `Expr.and`, `Expr.isIn` (`+rule/dsl-files`)  |
+| file                  | exported functions are named                                      | e.g.                                                    |
+| :-------------------- | :---------------------------------------------------------------- | :------------------------------------------------------ |
+| `*.pure.ts`           | `get…` derives or looks up a value; `compose…` builds new data    | `getColumns`, `composeNormalized`                       |
+| `*.pure.map.ts`       | `mapXToY`: turns one representation into another                  | `mapExprToFragment`, `mapExprToPredicate`               |
+| `*.pure.predicate.ts` | `is…`, `has…`, `should…`: answers yes or no                       | `isConventionalSubject`                                 |
+| `*.make.ts`           | `make`, `make…` for another constructor, or `Service` for a class | `Table.make`, `Shape.makeInstance`, `Table.makeColumns` |
+| `*.build.ts`          | `make`, `load`, `run`, `compile`, `watch` or `scan`, for Effects  | `scanRuleFiles`, `loadSubjects`                         |
+| `*.service.ts`        | every export is a PascalCase `Context.Service`                    | `Shapes`, `Mutations`, `WarpClient`                     |
+| `*.schema.ts`         | every export is a Schema named `…Schema`                          | `ShapeMessageSchema`                                    |
+| `*.collection.ts`     | every export is a collection definition named `…Collection`       | `TodosCollection`, `UsersCollection`                    |
+| `*.live-query.ts`     | every export is a live query named `…Query`                       | `TodoItemsQuery`                                        |
+| `*.migration.ts`      | every export is a migration Effect named `…Migration`             | `CreateTodosMigration`                                  |
+| `*.component.ts`      | a PascalCase component and its `…Def`, or `on…` for a handler     | `TodoListDef`, `TodoList`                               |
+| `*.command.ts`        | every export is a `Command.Service` named `…Command`              | `InsertTodoCommand`                                     |
+| `*.update.ts`, …      | the component parts (`+rule/component-parts/component-parts.md`)  | `update`, `view`, `subscriptions`                       |
+| `*.dsl.ts`            | short builder names that read like the language they build        | `Expr.eq`, `Expr.and`, `Expr.isIn` (`+rule/dsl-files`)  |
 
 `get` versus `map`: a mapper only converts its input (an `Expr` → a SQL fragment). A getter
 derives something using other data. When in doubt, if the name reads naturally as `mapXToY`,
-it's a mapper.
+it's a mapper. A `*.make.ts` or `*.service.ts` keeps no mapper of its own (`toUser`, `mapRow`): it
+imports a `mapXToY` from a `*.pure.map.ts`, where it's tested.
 
 Names follow [the naming cheatsheet](https://github.com/kettanaito/naming-cheatsheet): action,
 then high context, then low context, with no contractions. `set`, `reset`, `remove`, `delete`
@@ -33,9 +35,9 @@ and `handle` change things, so they never name a pure function.
 ## ✅ a mapper
 
 ```ts good path=packages/__rules__/src/initials.pure.map.ts
-import type { MapNameToInitialsInput } from "./initials.schema.ts"
+import type { MapNameToInitialsInputSchema } from "./initials.schema.ts"
 
-export const mapNameToInitials = ({ name }: MapNameToInitialsInput) => name.slice(0, 2)
+export const mapNameToInitials = ({ name }: typeof MapNameToInitialsInputSchema.Type) => name.slice(0, 2)
 ```
 
 ## ✅ a Schema
@@ -44,23 +46,22 @@ export const mapNameToInitials = ({ name }: MapNameToInitialsInput) => name.slic
 import { Schema } from "effect"
 
 export const PageSchema = Schema.Struct({ id: Schema.String })
-export type Page = typeof PageSchema.Type
 ```
 
 ## ❌ a getter in a map file → function-names/prefix
 
 ```ts bad path=packages/__rules__/src/name.pure.map.ts
-import type { NameInput } from "./name.schema.ts"
+import type { NameInputSchema } from "./name.schema.ts"
 
-export const getInitials = ({ name }: NameInput) => name.slice(0, 2)
+export const getInitials = ({ name }: typeof NameInputSchema.Type) => name.slice(0, 2)
 ```
 
 ## ❌ a mapper in a predicate file → function-names/prefix
 
 ```ts bad path=packages/__rules__/src/scope.pure.predicate.ts
-import type { ScopeInput } from "./scope.schema.ts"
+import type { ScopeInputSchema } from "./scope.schema.ts"
 
-export const mapPathToScope = ({ path }: ScopeInput) => path.length > 0
+export const mapPathToScope = ({ path }: typeof ScopeInputSchema.Type) => path.length > 0
 ```
 
 ## ❌ a helper in a make file → function-names/prefix
@@ -82,4 +83,20 @@ export const layer = () => 1
 import { Schema } from "effect"
 
 export const Page = Schema.Struct({ id: Schema.String })
+```
+
+## ❌ a command without the suffix → function-names/prefix
+
+```ts bad path=packages/__rules__/src/insert-todo.command.ts
+import { Command } from "@effect/ui"
+
+export class InsertTodo extends Command.Service<InsertTodo>()("InsertTodo", { args: {} }) {}
+```
+
+## ❌ a mapper in a make file → function-names/mappers-in-map-files
+
+```ts bad path=packages/__rules__/src/user.make.ts
+const toUser = ({ name }: { readonly name: string }) => ({ name })
+
+export const make = () => toUser({ name: "Ada" })
 ```

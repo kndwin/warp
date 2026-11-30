@@ -2,7 +2,7 @@ import { DurableStreamTestServer } from "@durable-streams/server"
 import { Context, Effect, Layer } from "effect"
 
 export class DurableStreamsServer extends Context.Service<DurableStreamsServer, { readonly url: string }>()(
-  "@warp/server/DurableStreamsServer"
+  "@warp/server/durable-streams-server"
 ) {
   static readonly layer = (options: {
     readonly port: number

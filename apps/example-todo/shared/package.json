@@ -5,8 +5,8 @@
   "description": "The todo example's domain: models, the synced table and shape, and the HttpApi both sides share.",
   "type": "module",
   "exports": {
-    "./Domain": "./src/platform/domain/domain.constant.ts",
-    "./DomainSchema": "./src/platform/domain/domain.schema.ts"
+    "./domain": "./src/platform/domain/domain.constant.ts",
+    "./domain-schema": "./src/platform/domain/domain.schema.ts"
   },
   "dependencies": {
     "@warp/schema": "workspace:*",

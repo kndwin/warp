@@ -1,8 +1,8 @@
 import { Effect, Match, SubscriptionRef } from "effect"
-import type { MutationFailed, Status } from "./collection.schema.ts"
+import type { MutationFailed, StatusSchema } from "./collection.schema.ts"
 
 export interface Collection<Row, Create = Row, Patch = Partial<Row>> {
-  readonly status: SubscriptionRef.SubscriptionRef<Status>
+  readonly status: SubscriptionRef.SubscriptionRef<typeof StatusSchema.Type>
   readonly rows: SubscriptionRef.SubscriptionRef<ReadonlyMap<string, Row>>
   readonly get: (key: string) => Row | undefined
   readonly insert: (value: Create) => Effect.Effect<void, MutationFailed>
@@ -31,7 +31,7 @@ export const make = <Row>() =>
     const visible = new Map<string, Row>()
     let pending: Array<Pending<Row>> = []
     let nextId = 0
-    const status = yield* SubscriptionRef.make<Status>("loading")
+    const status = yield* SubscriptionRef.make<typeof StatusSchema.Type>("loading")
     const rows = yield* SubscriptionRef.make<ReadonlyMap<string, Row>>(new Map())
 
     const recompute = (keys: Iterable<string>) => {

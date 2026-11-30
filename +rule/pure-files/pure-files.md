@@ -27,12 +27,11 @@ Effects run in a `*.service.ts` (`+rule/service-files/service-files.md`), in the
 ## Inputs: one object, typed by a Schema
 
 Every exported function takes **one object parameter**, and its type is a Schema type declared in a
-`*.schema.ts` (or a package's `…Schema` export):
+`*.schema.ts` (or a package's `…-schema` export):
 
 ```ts
 // expr.schema.ts
 export const GetColumnsInputSchema = Schema.Struct({ expr: ExprSchema })
-export type GetColumnsInput = typeof GetColumnsInputSchema.Type
 
 // expr.pure.ts
 export const getColumns = ({ expr }: GetColumnsInput) => …
@@ -57,20 +56,20 @@ checked by `+rule/function-names/function-names.md`.
 ## ✅
 
 ```ts good
-import type { GetDoubleInput } from "./double.schema.ts"
+import type { GetDoubleInputSchema } from "./double.schema.ts"
 
 const factor = 2
-export const getDouble = ({ value }: GetDoubleInput) => value * factor
+export const getDouble = ({ value }: typeof GetDoubleInputSchema.Type) => value * factor
 export const getFirst = <A>({ values }: { readonly values: ReadonlyArray<A> }) => values[0]
 ```
 
 ## ❌ positional parameters → pure-files/object-input
 
 ```ts bad
-import type { GetSumInput } from "./sum.schema.ts"
+import type { GetSumInputSchema } from "./sum.schema.ts"
 
 export const getSum = (a: number, b: number) => a + b
-export const getTotal = ({ values }: GetSumInput) => values.length
+export const getTotal = ({ values }: typeof GetSumInputSchema.Type) => values.length
 ```
 
 ## ❌ an inline input type → pure-files/schema-input
@@ -89,17 +88,17 @@ export const getFirst = () => sizes[0]
 ## ❌ no test next to it → pure-files/tested
 
 ```ts bad untested
-import type { GetHalfInput } from "./half.schema.ts"
+import type { GetHalfInputSchema } from "./half.schema.ts"
 
-export const getHalf = ({ value }: GetHalfInput) => value / 2
+export const getHalf = ({ value }: typeof GetHalfInputSchema.Type) => value / 2
 ```
 
 ## ❌ ambient effect → pure-files/effects
 
 ```ts bad
-import type { GetLogInput } from "./log.schema.ts"
+import type { GetLogInputSchema } from "./log.schema.ts"
 
-export const getLog = ({ text }: GetLogInput) => console.log(text)
+export const getLog = ({ text }: typeof GetLogInputSchema.Type) => console.log(text)
 ```
 
 ## ❌ non-determinism → pure-files/effects

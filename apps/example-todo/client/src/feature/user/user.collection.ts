@@ -1,10 +1,10 @@
-import * as QueryCollection from "@warp/client/QueryCollection"
-import { type User, UserSchema } from "@warp/example-todo-shared/DomainSchema"
+import * as QueryCollection from "@warp/client/query-collection"
+import { UserSchema } from "@warp/example-todo-shared/domain-schema"
 import { Effect } from "effect"
 import { AppClient } from "../../platform/api/app-client.service.ts"
 
 export class UsersCollection extends QueryCollection.Service<UsersCollection>()("example-todo/Users", {
-  getKey: (u: User) => u.id,
+  getKey: (u: typeof UserSchema.Type) => u.id,
   fetch: ({ orgId }: { readonly orgId: string }) =>
     Effect.gen(function* () {
       const api = yield* AppClient

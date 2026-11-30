@@ -1,5 +1,5 @@
-import { AppApi } from "@warp/example-todo-shared/Domain"
-import { Todo, TodoRejected } from "@warp/example-todo-shared/DomainSchema"
+import { AppApi } from "@warp/example-todo-shared/domain"
+import { Todo, TodoRejected } from "@warp/example-todo-shared/domain-schema"
 import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
 import { SqlClient, SqlModel } from "effect/sql"

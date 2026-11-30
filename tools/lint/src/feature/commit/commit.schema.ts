@@ -13,10 +13,7 @@ export const CommitTypeSchema = Schema.Literals([
   "chore",
   "revert"
 ])
-export type CommitType = typeof CommitTypeSchema.Type
 
 export const SubjectInputSchema = Schema.Struct({ subject: Schema.String })
-export type SubjectInput = typeof SubjectInputSchema.Type
 
 export const PushInputSchema = Schema.Struct({ input: Schema.String })
-export type PushInput = typeof PushInputSchema.Type

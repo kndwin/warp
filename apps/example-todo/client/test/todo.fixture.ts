@@ -1,20 +1,20 @@
 import { NodeHttpServer } from "@effect/platform-node"
 import { PgClient } from "@effect/sql-pg"
-import * as DurableStreamCollection from "@warp/client/DurableStreamCollection"
-import * as LiveQuery from "@warp/client/LiveQuery"
-import * as QueryCollection from "@warp/client/QueryCollection"
-import * as Expr from "@warp/schema/Expr"
-import { WarpClient } from "@warp/client/WarpClient"
-import { DurableStreamsServer } from "@warp/server/DurableStreamsServer"
+import * as DurableStreamCollection from "@warp/client/durable-stream-collection"
+import * as LiveQuery from "@warp/client/live-query"
+import * as QueryCollection from "@warp/client/query-collection"
+import * as Expr from "@warp/schema/expr"
+import { WarpClient } from "@warp/client/warp-client"
+import { DurableStreamsServer } from "@warp/server/durable-streams-server"
 import { Effect, Layer, Option, Redacted, Stream } from "effect"
 import { FetchHttpClient, HttpRouter, HttpServer } from "effect/http"
 import { SqlClient } from "effect/sql"
 import { createServer } from "node:http"
 import { TodosCollection } from "../src/feature/todo/todo.collection.ts"
-import type { TodoItem } from "../src/feature/todo/todo.schema.ts"
+import type { TodoItemSchema } from "../src/feature/todo/todo.schema.ts"
 import { UsersCollection } from "../src/feature/user/user.collection.ts"
 import { AppClient } from "../src/platform/api/app-client.service.ts"
-import * as Server from "@warp/example-todo-server/Server"
+import * as Server from "@warp/example-todo-server/server"
 
 const pgUrl = process.env["WARP_PG_URL"] ?? "postgres://warp@localhost:5433/warp_test"
 
@@ -75,7 +75,7 @@ export const waitFor = <A>(stream: Stream.Stream<A>, predicate: (a: A) => boolea
     Effect.timeoutOrElse({ duration: 5_000, orElse: () => Effect.die(new Error("timed out waiting for the stream")) })
   )
 
-export const labels = (rows: ReadonlyArray<TodoItem>) =>
+export const labels = (rows: ReadonlyArray<typeof TodoItemSchema.Type>) =>
   rows.map((r) => `${r.title}/${r.assignee ?? "-"}/${Number(r.done)}`)
 
 export const openOrg = (org: string) =>
@@ -87,7 +87,7 @@ export const openOrg = (org: string) =>
       from: { todo: todos },
       join: { with: { user: users }, on: (columns) => Expr.eq(columns.todo.assigneeId, columns.user.id), kind: "left" },
       orderBy: (columns) => [columns.todo.done, columns.todo.title],
-      select: ({ todo, user }): TodoItem => ({
+      select: ({ todo, user }): typeof TodoItemSchema.Type => ({
         id: todo.id,
         title: todo.title,
         done: todo.done,

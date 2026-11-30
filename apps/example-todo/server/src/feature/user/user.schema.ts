@@ -7,3 +7,5 @@ export class UserRecord extends Model.Class<UserRecord>("UserRecord")({
   name: Schema.String,
   passwordHash: Model.Sensitive(Schema.String)
 }) {}
+
+export const MapUserRecordToUserInputSchema = Schema.Struct({ userRecord: UserRecord })

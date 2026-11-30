@@ -37,7 +37,35 @@ const isDataShape = (members: ReadonlyArray<any>) =>
 const message =
   "Data shapes are Schemas: declare a Schema in a *.schema.ts and use `typeof X.Type`. See +rule/types-from-schema/types-from-schema.md."
 
+const isSchemaTypeQuery = (type: any) =>
+  type?.type === "TSTypeQuery" &&
+  type.exprName?.type === "TSQualifiedName" &&
+  ["Type", "Encoded"].includes(type.exprName.right?.name ?? "")
+
 export default RuleModule.make(import.meta.url, {
+  "no-type-aliases": Rule.define({
+    name: "no-type-aliases",
+    meta: Rule.meta({
+      type: "problem",
+      description: "Use `typeof XSchema.Type` where it's needed. See +rule/types-from-schema/types-from-schema.md."
+    }),
+    create: function* () {
+      const ctx = yield* RuleContext
+      const governed = isGoverned({ path: ctx.filename })
+      return {
+        TSTypeAliasDeclaration: (node: any) =>
+          Match.value(governed && isSchemaTypeQuery(node.typeAnnotation)).pipe(
+            Match.when(true, () =>
+              RuleModule.makeReport(
+                node,
+                `Don't alias a Schema's type: write \`typeof ${node.typeAnnotation.exprName.left?.name ?? "XSchema"}.${node.typeAnnotation.exprName.right.name}\` where it's used. See +rule/types-from-schema/types-from-schema.md.`
+              )
+            ),
+            Match.orElse(() => Effect.void)
+          )
+      }
+    }
+  }),
   "no-plain-shapes": Rule.define({
     name: "no-plain-shapes",
     meta: Rule.meta({

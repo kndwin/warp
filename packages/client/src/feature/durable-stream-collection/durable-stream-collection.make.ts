@@ -1,6 +1,6 @@
-import { type Mutation as WireMutation, ShapeMessageSchema } from "@warp/schema/ProtocolSchema"
-import type * as Shape from "@warp/schema/Shape"
-import type * as Table from "@warp/schema/Table"
+import { type MutationSchema as WireMutationSchema, ShapeMessageSchema } from "@warp/schema/protocol-schema"
+import type * as Shape from "@warp/schema/shape"
+import type * as Table from "@warp/schema/table"
 import {
   Context,
   Deferred,
@@ -24,8 +24,8 @@ import type { Collection } from "../../platform/collection/collection.make.ts"
 import { MutationFailed } from "../../platform/collection/collection.schema.ts"
 import { SettleStrategy } from "../../platform/settle/settle.constant.ts"
 import * as DurableStream from "../../platform/durable-stream/durable-stream.make.ts"
-import type { Batch } from "../../platform/durable-stream/durable-stream.schema.ts"
-import type { Snapshot } from "../../platform/store/store.schema.ts"
+import type { BatchSchema } from "../../platform/durable-stream/durable-stream.schema.ts"
+import type { SnapshotSchema } from "../../platform/store/store.schema.ts"
 import { CollectionStore } from "../../platform/store/store.service.ts"
 import { WarpClient } from "../../platform/warp-client/warp-client.service.ts"
 
@@ -109,7 +109,7 @@ export const make = <S extends Shape.Any, R = never>(
       Schema.encodeEffect(shape.params)(params) as Effect.Effect<unknown, Schema.SchemaError>
     ).pipe(Effect.flatMap(Schema.decodeUnknownEffect(ParamsPayloadSchema)), Effect.orDie)
     const cached = yield* Option.match(store, {
-      onNone: () => Effect.succeed(Option.none<Snapshot>()),
+      onNone: () => Effect.succeed(Option.none<typeof SnapshotSchema.Type>()),
       onSome: ({ store: s, key }) => s.load(`stream:${key}`)
     })
     if (Option.isSome(cached)) {
@@ -140,7 +140,7 @@ export const make = <S extends Shape.Any, R = never>(
         }).pipe(Effect.catchCause(() => Effect.void))
     })
 
-    const applyBatch = (batch: Batch) =>
+    const applyBatch = (batch: typeof BatchSchema.Type) =>
       Effect.gen(function* () {
         const upserts: Array<readonly [string, Row]> = []
         const deletes: Array<string> = []
@@ -258,7 +258,7 @@ export const make = <S extends Shape.Any, R = never>(
         None: () => Effect.void
       })
 
-    const send = (mutation: WireMutation) =>
+    const send = (mutation: typeof WireMutationSchema.Type) =>
       api.warp
         .mutate({ payload: { mutations: [mutation] } })
         .pipe(Effect.map(({ txid }): Settle<S> => SettleStrategy.TransactionId({ txid })))

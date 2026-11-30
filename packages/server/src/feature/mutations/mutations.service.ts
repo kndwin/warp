@@ -1,26 +1,18 @@
-import { type Mutation, MutationRejected, type MutationResult } from "@warp/schema/ProtocolSchema"
-import type * as Table from "@warp/schema/Table"
-import { Context, Effect, Layer, Match, Predicate, Schema } from "effect"
+import { type MutationResultSchema, MutationRejected, type MutationSchema } from "@warp/schema/protocol-schema"
+import type * as Table from "@warp/schema/table"
+import { Context, Effect, Layer, Schema } from "effect"
 import { SqlClient, SqlModel } from "effect/sql"
 import * as Write from "../../platform/write/write.make.ts"
-
-const toRejection = (e: unknown): MutationRejected =>
-  Match.value(e).pipe(
-    Match.when(
-      (u: unknown): u is MutationRejected => u instanceof MutationRejected,
-      (rejected) => rejected
-    ),
-    Match.when(
-      (u: unknown) => Predicate.isTagged(u, "NoSuchElementError"),
-      () => new MutationRejected({ reason: "row not found" })
-    ),
-    Match.orElse((other) => new MutationRejected({ reason: String((other as { readonly message?: unknown }).message) }))
-  )
+import { mapErrorToRejection } from "./mutations.pure.map.ts"
 
 export class Mutations extends Context.Service<
   Mutations,
-  { readonly apply: (mutations: ReadonlyArray<Mutation>) => Effect.Effect<MutationResult, MutationRejected> }
->()("@warp/server/Mutations") {
+  {
+    readonly apply: (
+      mutations: ReadonlyArray<typeof MutationSchema.Type>
+    ) => Effect.Effect<typeof MutationResultSchema.Type, MutationRejected>
+  }
+>()("@warp/server/mutations") {
   static readonly layer = (tables: ReadonlyArray<Table.Any>) =>
     Layer.effect(
       Mutations,
@@ -36,7 +28,7 @@ export class Mutations extends Context.Service<
           repos.set(table.name, { table, repo })
         }
 
-        const one = (m: Mutation) =>
+        const one = (m: typeof MutationSchema.Type) =>
           Effect.gen(function* () {
             const entry = repos.get(m.table)
             if (!entry) {
@@ -64,11 +56,11 @@ export class Mutations extends Context.Service<
             }
           }) as Effect.Effect<void, unknown>
 
-        const apply = (mutations: ReadonlyArray<Mutation>) =>
+        const apply = (mutations: ReadonlyArray<typeof MutationSchema.Type>) =>
           Write.make(Effect.forEach(mutations, one, { discard: true })).pipe(
             Effect.map(({ txid }) => ({ txid })),
             Effect.provideService(SqlClient.SqlClient, sql),
-            Effect.mapError(toRejection)
+            Effect.mapError((error) => mapErrorToRejection({ error }))
           )
 
         return Mutations.of({ apply })

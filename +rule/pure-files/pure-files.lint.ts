@@ -31,7 +31,8 @@ const atTopLevel = (node: any) => node.parent?.type === "Program" || node.parent
 
 const isFunction = (node: any) => node?.type === "ArrowFunctionExpression" || node?.type === "FunctionExpression"
 
-const isSchemaModule = (source: string) => source.endsWith(".schema.ts") || /^@[\w-]+\/[\w-]+\/\w*Schema$/.test(source)
+const isSchemaModule = (source: string) =>
+  source.endsWith(".schema.ts") || /^@[\w-]+\/[\w-]+\/([\w-]+-)?schema$/.test(source)
 
 const schemaImports = (program: any): ReadonlySet<string> =>
   new Set(
@@ -55,6 +56,7 @@ const typeName = (param: any): string | undefined => {
   const annotation = param?.typeAnnotation?.typeAnnotation
   return Match.value(annotation?.type).pipe(
     Match.when("TSTypeReference", () => annotation.typeName?.name ?? annotation.typeName?.left?.name),
+    Match.when("TSTypeQuery", () => annotation.exprName?.left?.name),
     Match.orElse(() => undefined)
   )
 }
