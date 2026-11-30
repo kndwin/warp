@@ -11,7 +11,7 @@
     "./warp-client": "./src/platform/warp-client/warp-client.service.ts",
     "./durable-stream-collection": "./src/feature/durable-stream-collection/durable-stream-collection.make.ts",
     "./query-collection": "./src/feature/query-collection/query-collection.make.ts",
-    "./live-query": "./src/feature/live-query/live-query.make.ts",
+    "./live-query": "./src/feature/live-query/live-query.dsl.ts",
     "./collection-store": "./src/platform/store/store.service.ts",
     "./collection-store-schema": "./src/platform/store/store.schema.ts",
     "./change": "./src/platform/change/change.constant.ts",

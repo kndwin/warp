@@ -81,7 +81,7 @@ so neither is ever sent: a source's rows are decoded with the contract's row Sch
 The clients are [effect-ui](https://github.com/Effect-TS/ui) apps styled with [weft](https://github.com/kndwin/weft)
 v0.0.14. `weft add` and `weft theme` wrote `client/src/platform/ui/`; that folder is weft's, so lint and format skip
 it. Each screen follows weft's component parts (`*.{schema,update,view,command,subscription,component}.ts`), streams a
-`LiveQuery` that joins two collections on the client, and calls `insert` and `update` on collection services through
+`LiveQuery` (a pipe of `from`, `leftJoin`, `orderBy` and `select`) that joins two collections on the client, and calls `insert` and `update` on collection services through
 `Command.Service`s. Collections persist to OPFS, so a reload with the server down still shows the last synced rows.
 `weft install` doesn't add `@weft/engine-html-css`, which the Vite plugin needs, so each client lists it itself.
 

@@ -71,21 +71,19 @@ export const openWorkspace = (workspace: string) =>
     const issues = yield* DurableStreamCollection.make(IssueCollection.definition, { projectId: `${workspace}-sync` })
     const projects = yield* QueryCollection.make(ProjectCollection.definition, { workspaceId: workspace })
     const members = yield* QueryCollection.make(MemberCollection.definition, { workspaceId: workspace })
-    const items = LiveQuery.make({
-      from: { issue: issues },
-      join: {
-        with: { member: members },
-        on: (columns) => CollectionExpression.eq(columns.issue.assigneeId, columns.member.id),
-        kind: "left"
-      },
-      orderBy: (columns) => [columns.issue.closed, columns.issue.title],
-      select: ({ issue, member }): typeof IssueItemSchema.Type => ({
+    const items = LiveQuery.from({ issue: issues }).pipe(
+      LiveQuery.leftJoin({ member: members }, ({ issue, member }) =>
+        CollectionExpression.eq(issue.assigneeId, member.id)
+      ),
+      LiveQuery.orderBy(({ issue }) => [issue.closed, issue.title]),
+      LiveQuery.select(({ issue, member }): typeof IssueItemSchema.Type => ({
         id: issue.id,
         title: issue.title,
         closed: issue.closed,
         assignee: member?.name ?? null
-      })
-    })
+      })),
+      LiveQuery.stream
+    )
     yield* waitFor(items, (r) => r.status === "ready" && r.rows.length === 3)
     return { workspace, issues, projects, members, items }
   })

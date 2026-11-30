@@ -16,21 +16,17 @@ export const subscriptions = (def: typeof TodoListDef) =>
         Effect.gen(function* () {
           const todos = yield* TodoCollection
           const users = yield* UserCollection
-          return LiveQuery.make({
-            from: { todo: todos },
-            join: {
-              with: { user: users },
-              on: (columns) => CollectionExpression.eq(columns.todo.assigneeId, columns.user.id),
-              kind: "left"
-            },
-            orderBy: (columns) => [columns.todo.done, columns.todo.title],
-            select: ({ todo, user }): typeof TodoItemSchema.Type => ({
+          return LiveQuery.from({ todo: todos }).pipe(
+            LiveQuery.leftJoin({ user: users }, ({ todo, user }) => CollectionExpression.eq(todo.assigneeId, user.id)),
+            LiveQuery.orderBy(({ todo }) => [todo.done, todo.title]),
+            LiveQuery.select(({ todo, user }): typeof TodoItemSchema.Type => ({
               id: todo.id,
               title: todo.title,
               done: todo.done,
               assignee: user?.name ?? null
-            })
-          })
+            })),
+            LiveQuery.stream
+          )
         })
       ).pipe(Stream.map(({ status, rows }) => TodoListMessageSchema.Synced({ status, rows })))
     )

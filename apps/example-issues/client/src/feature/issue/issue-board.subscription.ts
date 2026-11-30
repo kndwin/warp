@@ -17,21 +17,19 @@ export const subscriptions = (def: typeof IssueBoardDef) =>
         Effect.gen(function* () {
           const issues = yield* IssueCollection
           const members = yield* MemberCollection
-          return LiveQuery.make({
-            from: { issue: issues },
-            join: {
-              with: { member: members },
-              on: (columns) => CollectionExpression.eq(columns.issue.assigneeId, columns.member.id),
-              kind: "left"
-            },
-            orderBy: (columns) => [columns.issue.closed, columns.issue.title],
-            select: ({ issue, member }): typeof IssueItemSchema.Type => ({
+          return LiveQuery.from({ issue: issues }).pipe(
+            LiveQuery.leftJoin({ member: members }, ({ issue, member }) =>
+              CollectionExpression.eq(issue.assigneeId, member.id)
+            ),
+            LiveQuery.orderBy(({ issue }) => [issue.closed, issue.title]),
+            LiveQuery.select(({ issue, member }): typeof IssueItemSchema.Type => ({
               id: issue.id,
               title: issue.title,
               closed: issue.closed,
               assignee: member?.name ?? null
-            })
-          })
+            })),
+            LiveQuery.stream
+          )
         })
       ).pipe(Stream.map(({ status, rows }) => IssueBoardMessageSchema.Synced({ status, rows })))
     ),
@@ -41,11 +39,11 @@ export const subscriptions = (def: typeof IssueBoardDef) =>
         Effect.gen(function* () {
           const issues = yield* IssueCollection
           const projects = yield* ProjectCollection
-          return LiveQuery.make({
-            from: { project: projects },
-            where: (columns) => CollectionExpression.eq(columns.project.id, issues.params.projectId),
-            select: ({ project }) => project.name
-          })
+          return LiveQuery.from({ project: projects }).pipe(
+            LiveQuery.where(({ project }) => CollectionExpression.eq(project.id, issues.params.projectId)),
+            LiveQuery.select(({ project }) => project.name),
+            LiveQuery.stream
+          )
         })
       ).pipe(Stream.map(({ rows }) => IssueBoardMessageSchema.NamedProject({ project: rows[0] ?? "" })))
     )
