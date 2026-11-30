@@ -5,10 +5,10 @@ export const JsonSchema = Schema.NullOr(Schema.Union([Schema.String, Schema.Numb
 
 export const CmpOpSchema = Schema.Literals(["eq", "neq", "lt", "lte", "gt", "gte"])
 
-export interface Col<A = unknown> {
+export interface Col<A = unknown, K extends string = string> {
   readonly _tag: "Col"
   readonly table: string
-  readonly name: string
+  readonly name: K
   readonly "~type"?: A
 }
 export interface Param<A = unknown> {

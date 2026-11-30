@@ -28,9 +28,9 @@ export class Outbox extends Context.Service<
           )`
         yield* sql.unsafe(captureFunctionSql)
         for (const t of tables) {
-          yield* sql`DROP TRIGGER IF EXISTS warp_capture ON ${sql(t.name)}`
+          yield* sql`DROP TRIGGER IF EXISTS warp_capture ON ${sql(t["~table"].name)}`
           yield* sql`
-            CREATE TRIGGER warp_capture AFTER INSERT OR UPDATE OR DELETE ON ${sql(t.name)}
+            CREATE TRIGGER warp_capture AFTER INSERT OR UPDATE OR DELETE ON ${sql(t["~table"].name)}
             FOR EACH ROW EXECUTE FUNCTION warp_capture()`
         }
       })

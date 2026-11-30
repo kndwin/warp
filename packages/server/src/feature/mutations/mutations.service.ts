@@ -1,7 +1,8 @@
 import { type MutationResultSchema, MutationRejected, type MutationSchema } from "@warp/schema/protocol-schema"
 import type * as Table from "@warp/schema/table"
 import { Context, Effect, Layer, Schema } from "effect"
-import { SqlClient, SqlModel } from "effect/sql"
+import { SqlClient } from "effect/sql"
+import * as Repository from "../../platform/repository/repository.make.ts"
 import * as Write from "../../platform/write/write.make.ts"
 import { mapErrorToRejection } from "./mutations.pure.map.ts"
 
@@ -18,14 +19,10 @@ export class Mutations extends Context.Service<
       Mutations,
       Effect.gen(function* () {
         const sql = yield* SqlClient.SqlClient
-        const repos = new Map<string, { readonly table: Table.Any; readonly repo: any }>()
+        const repos = new Map<string, any>()
         for (const table of tables) {
-          const repo = yield* SqlModel.makeRepository(table.model, {
-            tableName: table.name,
-            idColumn: table.primaryKey,
-            spanPrefix: `Warp.${table.name}`
-          })
-          repos.set(table.name, { table, repo })
+          const repository: Effect.Effect<any, never, SqlClient.SqlClient> = Repository.make(table)
+          repos.set(table["~table"].name, yield* repository)
         }
 
         const one = (m: typeof MutationSchema.Type) =>
@@ -34,8 +31,8 @@ export class Mutations extends Context.Service<
             if (!entry) {
               return yield* new MutationRejected({ reason: `unknown table ${m.table}` })
             }
-            const { repo, table } = entry
-            const model = table.model
+            const repo = entry
+            const { model, primaryKey } = repo.table
             switch (m._tag) {
               case "insert": {
                 const value = yield* Schema.decodeUnknownEffect(model.jsonCreate)(m.value)
@@ -45,9 +42,9 @@ export class Mutations extends Context.Service<
               case "update": {
                 const current = yield* repo.findById(m.key)
                 const json = yield* Schema.encodeEffect(model.json)(current)
-                const merged = { ...json, ...(m.patch as object), [table.primaryKey]: m.key }
+                const merged = { ...json, ...(m.patch as object), [primaryKey]: m.key }
                 const value = yield* Schema.decodeUnknownEffect(model.jsonUpdate)(merged)
-                yield* repo.updateVoid(yield* model.update.makeEffect({ ...value, [table.primaryKey]: m.key }))
+                yield* repo.updateVoid(yield* model.update.makeEffect({ ...value, [primaryKey]: m.key }))
                 return
               }
               case "delete":

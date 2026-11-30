@@ -10,8 +10,8 @@ export const TodoTable = Table.make("todos", Todo, { primaryKey: "id", filterabl
 
 export const TodoShape = Shape.make("todos", TodoTable, {
   params: { orgId: Schema.String },
-  where: (t, p) => Expr.eq(t.orgId, p.orgId),
-  columns: ["id", "orgId", "assigneeId", "title", "done"]
+  where: (p) => Expr.eq(TodoTable.orgId, p.orgId),
+  columns: [TodoTable.id, TodoTable.orgId, TodoTable.assigneeId, TodoTable.title, TodoTable.done]
 })
 
 export const TodosGroup = HttpApiGroup.make("todos").add(

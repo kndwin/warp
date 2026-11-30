@@ -66,7 +66,7 @@ export class Shapes extends Context.Service<
           if (existing) {
             return existing
           }
-          const table = shape.table
+          const table = shape.table["~table"]
           const path = `/shapes/${table.name}/${hash}-${epoch}`
           const keep = mapExprToPredicate({ expr: where })
           const decode = Schema.decodeUnknownEffect(shape.row)
@@ -118,14 +118,14 @@ export class Shapes extends Context.Service<
           entry: ActiveShape,
           change: typeof ChangeSchema.Type
         ): Effect.fn.Return<typeof ShapeMessageSchema.Type | undefined, Schema.SchemaError> {
-          if (change.tbl !== entry.shape.table.name) {
+          if (change.tbl !== entry.shape.table["~table"].name) {
             return undefined
           }
           const move = getMove({
             before: change.old !== null && entry.matches(change.old),
             after: change.new !== null && entry.matches(change.new)
           })
-          const key = String((change.new ?? change.old ?? {})[entry.shape.table.primaryKey])
+          const key = String((change.new ?? change.old ?? {})[entry.shape.table["~table"].primaryKey])
           switch (move) {
             case "skip":
               return undefined

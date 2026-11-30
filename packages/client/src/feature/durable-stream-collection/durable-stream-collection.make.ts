@@ -1,6 +1,5 @@
 import { type MutationSchema as WireMutationSchema, ShapeMessageSchema } from "@warp/schema/protocol-schema"
 import type * as Shape from "@warp/schema/shape"
-import type * as Table from "@warp/schema/table"
 import {
   Context,
   Deferred,
@@ -29,7 +28,7 @@ import type { SnapshotSchema } from "../../platform/store/store.schema.ts"
 import { CollectionStore } from "../../platform/store/store.service.ts"
 import { WarpClient } from "../../platform/warp-client/warp-client.service.ts"
 
-type Create<S extends Shape.Any> = S["table"]["model"]["jsonCreate"]["Type"]
+type Create<S extends Shape.Any> = S["table"]["~table"]["model"]["jsonCreate"]["Type"]
 
 const reasonOf = (e: unknown) =>
   Match.value(e).pipe(
@@ -88,7 +87,7 @@ export const make = <S extends Shape.Any, R = never>(
     const { api } = yield* WarpClient
     const core = yield* CollectionCore.make<Row>()
     const context = yield* Effect.context<R>()
-    const table: Table.Any = shape.table
+    const table = shape.table["~table"]
     const decodeRow = Schema.decodeUnknownEffect(shape.row) as (u: unknown) => Effect.Effect<Row, Schema.SchemaError>
     const decodeMessage = Schema.decodeUnknownEffect(ShapeMessageSchema)
     const seen = new Set<string>()

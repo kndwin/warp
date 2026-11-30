@@ -1,8 +1,9 @@
-import { AppApi } from "@warp/example-todo-shared/domain"
+import { AppApi, TodoTable } from "@warp/example-todo-shared/domain"
+import * as Repository from "@warp/server/repository"
 import { Todo, TodoRejected } from "@warp/example-todo-shared/domain-schema"
 import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
-import { SqlClient, SqlModel } from "effect/sql"
+import { SqlClient } from "effect/sql"
 
 const reject = (e: unknown) => new TodoRejected({ reason: String(e) })
 
@@ -12,7 +13,7 @@ export const make = () =>
     "todos",
     Effect.fn(function* (handlers) {
       const sql = yield* SqlClient.SqlClient
-      const repo = yield* SqlModel.makeRepository(Todo, { tableName: "todos", idColumn: "id", spanPrefix: "Todos" })
+      const repo = yield* Repository.make(TodoTable)
       return handlers.handleAll({
         create: ({ payload }) =>
           Effect.gen(function* () {

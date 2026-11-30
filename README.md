@@ -48,7 +48,14 @@ that can return one (`Write.make` in `@warp/server`) lets a handler return `Tran
 feature), reads its settings with `Config`, and starts `DurableStreamsServer` from `@warp/server` for development.
 
 `shared` declares only what the client sees. The server keeps its own `UserRecord` model, with the `passwordHash`
-column, and maps it to `UserSchema` in the users handlers. On the client a `Todo` is a row of `TodoShape`, already
+column, and maps it to `UserSchema` in the users handlers.
+
+A `Table` is authored once and used on both sides. Each field is a typed column (`TodoTable.title`), so a shape
+lists `columns: [TodoTable.id, TodoTable.title, …]` and filters with `where: (p) => Expr.eq(TodoTable.orgId, p.orgId)`;
+the table's own facts sit under `TodoTable["~table"]` (name, model, primary key, filterable), so no column name can
+clash with them. On the server, `Repository.make(table)` from `@warp/server` is effect's `SqlModel` repository for
+that table plus `findAll(where)`, which compiles an `Expr` with the same compiler shapes use: the todo handlers use it
+for `TodoTable`, and the users handlers for a server-only `UserTable`. On the client a `Todo` is a row of `TodoShape`, already
 filtered to one org.
 
 `weft install` doesn't add `@weft/engine-html-css`, which the Vite plugin needs, so the client lists it itself.
@@ -58,7 +65,7 @@ filtered to one org.
 | package        | what it is                                                                                 |
 | :------------- | :----------------------------------------------------------------------------------------- |
 | `@warp/schema` | `Table`, `Shape`, the `Expr` filter language and its two compilers, the sync protocol      |
-| `@warp/server` | the outbox trigger, shape logs on durable streams, the mutation endpoint                   |
+| `@warp/server` | the outbox trigger, shape logs on durable streams, the mutation endpoint, `Repository`     |
 | `@warp/client` | `DurableStreamCollection`, `QueryCollection`, optimistic writes, `LiveQuery` (client join) |
 | `apps/todo`    | the example: todos over a durable stream, users from an HttpApi, joined on the client      |
 

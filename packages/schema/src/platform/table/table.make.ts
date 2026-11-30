@@ -5,9 +5,9 @@ import { InvalidTable } from "./table.schema.ts"
 
 export type Row<M extends Model.Any> = M["json"]["Type"]
 
-export type Cols<R> = { readonly [K in keyof R & string]: Col<R[K]> }
+export type Cols<R> = { readonly [K in keyof R & string]: Col<R[K], K> }
 
-export interface Table<
+export interface Meta<
   Name extends string = string,
   M extends Model.Any = Model.Any,
   PK extends keyof Row<M> & string = any
@@ -16,8 +16,13 @@ export interface Table<
   readonly model: M
   readonly primaryKey: PK
   readonly filterable: ReadonlySet<keyof Row<M> & string>
-  readonly cols: Cols<Row<M>>
 }
+
+export type Table<
+  Name extends string = string,
+  M extends Model.Any = Model.Any,
+  PK extends keyof Row<M> & string = any
+> = Cols<Row<M>> & { readonly "~table": Meta<Name, M, PK> }
 
 export type Any = Table<string, any, any>
 
@@ -47,11 +52,12 @@ export const make = <
       throw new InvalidTable({ table: name, reason: `filterable "${f}" is not in json` })
     }
   }
-  return {
+  const columns = Object.fromEntries(fieldsOf(model, "json").map((field) => [field, Expr.col(name, field)]))
+  const meta: Meta<Name, M, PK> = {
     name,
     model,
     primaryKey: options.primaryKey,
-    filterable: new Set(options.filterable),
-    cols: makeColumns(name)
+    filterable: new Set(options.filterable)
   }
+  return { ...columns, "~table": meta } as Table<Name, M, PK>
 }
