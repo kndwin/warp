@@ -1,0 +1,16 @@
+{
+  "name": "@warp/example-issues-shared",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The issues example's contract, shared by its client and all three servers: row Schemas, shape contracts and the HttpApi.",
+  "type": "module",
+  "exports": {
+    "./domain-shape": "./src/platform/domain/domain.shape.ts",
+    "./domain-http-api": "./src/platform/domain/domain.http-api.ts",
+    "./domain-schema": "./src/platform/domain/domain.schema.ts"
+  },
+  "dependencies": {
+    "@warp/schema": "workspace:*",
+    "effect": "4.1.7"
+  }
+}

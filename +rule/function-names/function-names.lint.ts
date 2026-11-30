@@ -22,6 +22,8 @@ const conventions: ReadonlyArray<Convention> = [
   },
   { suffix: ".service.ts", pattern: /^[A-Z]\w*$/, expected: "a PascalCase service", every: true },
   { suffix: ".collection.ts", pattern: /^[A-Z]\w*Collection$/, expected: "…Collection", every: true },
+  { suffix: ".atom.ts", pattern: /^[A-Z]\w*Atom$/, expected: "…Atom", every: true },
+  { suffix: ".component.tsx", pattern: /^[A-Z]\w*$/, expected: "a PascalCase React component", every: true },
   { suffix: ".table.ts", pattern: /^[A-Z]\w*Table$/, expected: "…Table", every: true },
   { suffix: ".shape.ts", pattern: /^[A-Z]\w*Shape$/, expected: "…Shape", every: true },
   { suffix: ".shape-source.ts", pattern: /^[A-Z]\w*ShapeSource$/, expected: "…ShapeSource", every: true },

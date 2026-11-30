@@ -84,7 +84,7 @@ export const make = <S extends Shape.Any, R = never>(
   Effect.gen(function* () {
     type Row = Shape.Row<S>
     const shape = definition.shape
-    const { api } = yield* WarpClient
+    const { api, resolveUrl } = yield* WarpClient
     const core = yield* CollectionCore.make<Row>()
     const context = yield* Effect.context<R>()
     const columns = Object.keys(shape.row.fields)
@@ -194,7 +194,8 @@ export const make = <S extends Shape.Any, R = never>(
       })
 
     const syncLoop = Effect.gen(function* () {
-      const { streamUrl } = yield* api.warp.resolveShape({ params: { name: shape.name }, payload })
+      const resolved = yield* api.warp.resolveShape({ params: { name: shape.name }, payload })
+      const streamUrl = resolveUrl(resolved.streamUrl)
       if (streamUrl !== source) {
         source = streamUrl
         offset = "-1"

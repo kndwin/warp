@@ -50,17 +50,29 @@ export const IssueShape = Shape.make("issues", { params: { projectId: Schema.Str
 - **Writes** go through the app's own HttpApi or, for a write with no handler, through Warp's `/mutations`, which is
   addressed by shape and applied by that source's `writes`.
 
-## The example: one issue tracker, three servers
+## The example: one issue tracker, two clients, three servers
 
-`apps/issues` is one app: a `shared` contract, one effect-ui `client`, and three servers that implement the same
-contract with a different stack each. The client can't tell them apart; its test suite runs unchanged against all
-three (`client/test/issues.test.ts`, over `servers.fixture.ts`).
+```
+apps/example-issues/
+  shared/               the contract: domain.schema.ts, domain.shape.ts, domain.http-api.ts
+  collections/          the client side without a UI: collection services, the HttpApi client, the board's
+                        CollectionQuery; its test suite runs against every server
+  client-effect-ui/     the board in effect-ui, styled with weft
+  client-effect-react/  the same board in React, through @effect/atom-react
+  server-sql/           effect/sql
+  server-qb/            effect-qb, with database/ (effect-db, pinned to effect 4.0)
+  server-reylo/         reylo
+```
 
-| server         | shape sources                                                                      | tables and migrations                                                            | handlers (`issues.update`, `members.list`, `members.rename`) |
-| :------------- | :--------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- | :----------------------------------------------------------- |
-| `server-sql`   | `SqlShape`: `CollectionExpression` for issues and projects, `whereSql` for members | hand-written `*.migration.ts`, run by effect's `Migrator`                        | `sql`, `sql.update`, `SqlSchema`                             |
-| `server-qb`    | `QbShape` for issues and projects, `SqlShape` `whereSql` for members               | effect-qb `*.table.ts`; effect-db generates and applies `database-qb/migrations` | effect-qb plans run through `QbSql`                          |
-| `server-reylo` | `ReyloShape` over `.sql` files for all three                                       | `reylo/schema.sql`; reylo writes, locks and deploys `reylo/migrations`           | reylo `.sql` queries run through `ReyloSql`                  |
+Both clients use the same `collections` package and differ only in their view layer; any client works with any
+server. The suite in `collections/test/issues.test.ts` runs unchanged against all three servers (over
+`servers.fixture.ts`).
+
+| server         | shape sources                                                                      | tables and migrations                                                                   | handlers (`issues.update`, `members.list`, `members.rename`) |
+| :------------- | :--------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------- | :----------------------------------------------------------- |
+| `server-sql`   | `SqlShape`: `CollectionExpression` for issues and projects, `whereSql` for members | hand-written `*.migration.ts`, run by effect's `Migrator`                               | `sql`, `sql.update`, `SqlSchema`                             |
+| `server-qb`    | `QbShape` for issues and projects, `SqlShape` `whereSql` for members               | effect-qb `*.table.ts`; effect-db generates and applies `server-qb/database/migrations` | effect-qb plans run through `QbSql`                          |
+| `server-reylo` | `ReyloShape` over `.sql` files for all three                                       | `reylo/schema.sql`; reylo writes, locks and deploys `reylo/migrations`                  | reylo `.sql` queries run through `ReyloSql`                  |
 
 Each server's own `Migrator` also installs Warp's outbox trigger, which neither effect-db nor reylo manages.
 
@@ -76,23 +88,25 @@ The client mixes the collection kinds over the three contracts:
 contract's row Schema before they go on the wire.
 
 ```bash
-pnpm --filter @warp/issues-server-sql dev     # API :3000, streams :4437, DATABASE_URL …/warp_issues_sql
-pnpm --filter @warp/issues-server-qb dev      # effectdb migrate up first; API :3001, streams :4438, …/warp_issues_qb
-pnpm --filter @warp/issues-server-reylo dev   # reylo migrate deploy first; API :3002, streams :4439, …/warp_issues_reylo
-pnpm --filter @warp/issues-client dev         # http://localhost:5173, proxied to :3000 / :4437
+pnpm --filter @warp/example-issues-server-sql dev     # API :3000, streams :4437, DATABASE_URL …/warp_issues_sql
+pnpm --filter @warp/example-issues-server-qb dev      # effectdb migrate up first; API :3001, streams :4438, …/warp_issues_qb
+pnpm --filter @warp/example-issues-server-reylo dev   # reylo migrate deploy first; API :3002, streams :4439, …/warp_issues_reylo
+pnpm --filter @warp/example-issues-client-effect-ui dev      # http://localhost:5173, proxied to :3000 / :4437
+pnpm --filter @warp/example-issues-client-effect-react dev   # http://localhost:5175, proxied to :3000 / :4437
 ```
 
-Point the client at another server with `WARP_API_URL` and `WARP_STREAMS_URL` (for example
+Servers hand out stream URLs relative to their `/streams` proxy path, which the client resolves against its Warp
+base URL, so one server serves both clients. Point a client at another server with `WARP_API_URL` and `WARP_STREAMS_URL` (for example
 `WARP_API_URL=http://127.0.0.1:3002 WARP_STREAMS_URL=http://127.0.0.1:4439`).
 
-**effect-db.** `apps/issues/database-qb` runs `effectdb migrate generate` over `../server-qb/src/**/*.table.ts` and
+**effect-db.** `apps/example-issues/server-qb/database` runs `effectdb migrate generate` over `../src/**/*.table.ts` and
 commits the SQL it writes; `effectdb migrate up` applies it. effect-db 0.24 requires effect 4.0 (it imports
 `effect/Crypto`, which 4.1 moved), so that package pins effect 4.0.0 on its own, and `pnpm-workspace.yaml` pins
 `@effect/platform-node-shared` to 4.0.0 under it; it reads the server's tables, built on 4.1.7, without trouble.
 
 **reylo.** `server-reylo/reylo/schema.sql` is the schema; `reylo migrate new` writes the migration, `reylo migrate
 dev` applies and locks it, and `reylo migrate deploy` applies it elsewhere (the server's `predev`, and the tests).
-Queries are `.sql` files next to their feature; `pnpm --filter @warp/issues-server-reylo generate` runs `reylo
+Queries are `.sql` files next to their feature; `pnpm --filter @warp/example-issues-server-reylo generate` runs `reylo
 generate typescript` into `src/platform/query/query.generated.ts`, typed against a dev database. reylo queries
 implement Standard Query (`text`, `encode`, `output`), so `ReyloSql` runs them through `effect/sql`, inside Warp's
 transactions, rather than through a second driver. For fan-out, `ReyloShape` prepends a CTE named after the table
@@ -100,25 +114,42 @@ that holds the changed rows, so the query's own text decides which match; a CTE 
 the driver reuses prepared statements and Postgres doesn't replan one when a temporary table starts shadowing a name.
 reylo declares Node 24; its CLI and runtime work here on Node 22.
 
-The client is an [effect-ui](https://github.com/Effect-TS/ui) app styled with [weft](https://github.com/kndwin/weft)
-v0.0.14. `weft add` and `weft theme` wrote `client/src/platform/ui/`; that folder is weft's, so lint and format skip
-it, as they skip `*.generated.ts`. The board follows weft's component parts
-(`*.{schema,update,view,command,subscription,component}.ts`), streams a `CollectionQuery` (a pipe of `from`,
-`leftJoin`, `orderBy` and `select`) that joins issues with members on the client, and calls `insert` and `update` on
-collection services through `Command.Service`s. Collections persist to OPFS, so a reload with the server down still
-shows the last synced rows. `weft install` doesn't add `@weft/engine-html-css`, which the Vite plugin needs, so the
-client lists it itself.
+**The effect-ui client** is an [effect-ui](https://github.com/Effect-TS/ui) app styled with
+[weft](https://github.com/kndwin/weft) v0.0.14. `weft add` and `weft theme` wrote `client-effect-ui/src/platform/ui/`;
+that folder is weft's, so lint and format skip it, as they skip `*.generated.ts`. The board follows weft's component
+parts (`*.{schema,update,view,command,subscription,component}.ts`): its subscriptions stream the shared
+`IssueItemsCollectionQuery` and `ProjectNameCollectionQuery`, and its commands call `insert` and `update` on the
+collection services through `Command.Service`s. `weft install` doesn't add `@weft/engine-html-css`, which the Vite
+plugin needs, so the client lists it itself.
+
+**The React client** reads the same queries through effect Atoms (`effect/reactivity`) and
+[`@effect/atom-react`](https://www.npmjs.com/package/@effect/atom-react):
+
+```ts
+export const AppRuntimeAtom = Atom.runtime(Collections)
+export const IssueItemsAtom = AppRuntimeAtom.atom(Stream.unwrap(…IssueItemsCollectionQuery({ issues, members })…))
+export const InsertIssueAtom = AppRuntimeAtom.fn((title: string) => …issues.insert(…))
+```
+
+```tsx
+const items = useAtomValue(IssueItemsAtom)
+const [inserted, insert] = useAtom(InsertIssueAtom)
+```
+
+Atoms live in `*.atom.ts` and components in `*.component.tsx`, each with its rule; the repo-wide rules (no comments,
+no ternaries, braces, types from Schemas) apply to `.tsx` too. Both clients persist their collections to OPFS, so a
+reload with the server down still shows the last synced rows.
 
 ## Packages
 
-| package              | what it is                                                                                                            |
-| :------------------- | :-------------------------------------------------------------------------------------------------------------------- |
-| `@warp/schema`       | `Shape` contracts, the `CollectionExpression` filter language and its two compilers, the sync protocol                |
-| `@warp/server`       | `ShapeSource` and `ShapeSources`, the `SqlShape` adapter, the outbox trigger, shape streams, mutations                |
-| `@warp/server-qb`    | the `QbShape` adapter and `QbSql` (render effect-qb plans for Postgres, run them through `effect/sql`)                |
-| `@warp/server-reylo` | the `ReyloShape` adapter and `ReyloSql` (run any Standard Query, such as a reylo `.sql` import, through `effect/sql`) |
-| `@warp/client`       | `DurableStreamCollection`, `QueryCollection`, optimistic writes, `CollectionQuery` (client join)                      |
-| `apps/example-*`     | the two examples above, each as `shared`, `server` and `client`                                                       |
+| package               | what it is                                                                                                            |
+| :-------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| `@warp/schema`        | `Shape` contracts, the `CollectionExpression` filter language and its two compilers, the sync protocol                |
+| `@warp/server`        | `ShapeSource` and `ShapeSources`, the `SqlShape` adapter, the outbox trigger, shape streams, mutations                |
+| `@warp/server-qb`     | the `QbShape` adapter and `QbSql` (render effect-qb plans for Postgres, run them through `effect/sql`)                |
+| `@warp/server-reylo`  | the `ReyloShape` adapter and `ReyloSql` (run any Standard Query, such as a reylo `.sql` import, through `effect/sql`) |
+| `@warp/client`        | `DurableStreamCollection`, `QueryCollection`, optimistic writes, `CollectionQuery` (client join)                      |
+| `apps/example-issues` | the example above: `shared`, `collections`, two clients and three servers                                             |
 
 effect-qb 0.24 declares `effect >=4.0 <4.1`; `pnpm-workspace.yaml` allows 4.1, and the examples' tests run on 4.1.7.
 It also pins `@effect/platform-node-shared` to 4.0.0 under effect-db's `@effect/platform-node`, which would otherwise

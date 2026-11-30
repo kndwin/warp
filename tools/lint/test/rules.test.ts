@@ -17,7 +17,7 @@ interface Example {
   readonly untested: boolean
 }
 
-const block = /^## (.*)$|^```ts (good|bad)([^\n]*)\n([\s\S]*?)^```$/gm
+const block = /^## (.*)$|^```tsx? (good|bad)([^\n]*)\n([\s\S]*?)^```$/gm
 
 const examplesOf = Effect.fn("lint/rules/examplesOf")(function* (mdFile: string) {
   const fs = yield* FileSystem.FileSystem

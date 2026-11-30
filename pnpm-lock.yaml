@@ -46,7 +46,44 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
 
-  apps/issues/client:
+  apps/example-issues/client-effect-react:
+    dependencies:
+      '@effect/atom-react':
+        specifier: 4.1.7
+        version: 4.1.7(effect@4.1.7)(react@19.3.1)(scheduler@0.27.0)
+      '@warp/client':
+        specifier: workspace:*
+        version: link:../../../packages/client
+      '@warp/example-issues-collections':
+        specifier: workspace:*
+        version: link:../collections
+      '@warp/example-issues-shared':
+        specifier: workspace:*
+        version: link:../shared
+      effect:
+        specifier: 4.1.7
+        version: 4.1.7
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      scheduler:
+        specifier: 0.27.0
+        version: 0.27.0
+    devDependencies:
+      '@types/react':
+        specifier: 19.2.7
+        version: 19.2.7
+      '@types/react-dom':
+        specifier: 19.2.3
+        version: 19.2.3(@types/react@19.2.7)
+      vite:
+        specifier: 8.4.0
+        version: 8.4.0(@types/node@22.20.7)
+
+  apps/example-issues/client-effect-ui:
     dependencies:
       '@effect/ui':
         specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4
@@ -57,7 +94,10 @@ importers:
       '@warp/client':
         specifier: workspace:*
         version: link:../../../packages/client
-      '@warp/issues-shared':
+      '@warp/example-issues-collections':
+        specifier: workspace:*
+        version: link:../collections
+      '@warp/example-issues-shared':
         specifier: workspace:*
         version: link:../shared
       '@warp/schema':
@@ -73,30 +113,9 @@ importers:
         specifier: 4.1.7
         version: 4.1.7
     devDependencies:
-      '@effect/platform-node':
-        specifier: 4.1.7
-        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
-      '@effect/sql-pg':
-        specifier: 4.1.7
-        version: 4.1.7(effect@4.1.7)
       '@effect/ui-devtools':
         specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4
         version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7)
-      '@effect/vitest':
-        specifier: 4.1.7
-        version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)))
-      '@warp/issues-server-qb':
-        specifier: workspace:*
-        version: link:../server-qb
-      '@warp/issues-server-reylo':
-        specifier: workspace:*
-        version: link:../server-reylo
-      '@warp/issues-server-sql':
-        specifier: workspace:*
-        version: link:../server-sql
-      '@warp/server':
-        specifier: workspace:*
-        version: link:../../../packages/server
       '@weft/cli':
         specifier: https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b
         version: https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(redis@6.4.0)(vite@8.4.0(@types/node@22.20.7))
@@ -106,23 +125,48 @@ importers:
       vite:
         specifier: 8.4.0
         version: 8.4.0(@types/node@22.20.7)
+
+  apps/example-issues/collections:
+    dependencies:
+      '@warp/client':
+        specifier: workspace:*
+        version: link:../../../packages/client
+      '@warp/example-issues-shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@warp/schema':
+        specifier: workspace:*
+        version: link:../../../packages/schema
+      effect:
+        specifier: 4.1.7
+        version: 4.1.7
+    devDependencies:
+      '@effect/platform-node':
+        specifier: 4.1.7
+        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
+      '@effect/sql-pg':
+        specifier: 4.1.7
+        version: 4.1.7(effect@4.1.7)
+      '@effect/vitest':
+        specifier: 4.1.7
+        version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)))
+      '@warp/example-issues-server-qb':
+        specifier: workspace:*
+        version: link:../server-qb
+      '@warp/example-issues-server-reylo':
+        specifier: workspace:*
+        version: link:../server-reylo
+      '@warp/example-issues-server-sql':
+        specifier: workspace:*
+        version: link:../server-sql
+      '@warp/server':
+        specifier: workspace:*
+        version: link:../../../packages/server
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
 
-  apps/issues/database-qb:
-    dependencies:
-      effect:
-        specifier: 4.0.0
-        version: 4.0.0
-      effect-db:
-        specifier: 0.24.2
-        version: 0.24.2(effect@4.0.0)(redis@6.4.0)
-      effect-qb:
-        specifier: 0.24.2
-        version: 0.24.2(effect@4.0.0)
-
-  apps/issues/server-qb:
+  apps/example-issues/server-qb:
     dependencies:
       '@effect/platform-node':
         specifier: 4.1.7
@@ -130,7 +174,7 @@ importers:
       '@effect/sql-pg':
         specifier: 4.1.7
         version: 4.1.7(effect@4.1.7)
-      '@warp/issues-shared':
+      '@warp/example-issues-shared':
         specifier: workspace:*
         version: link:../shared
       '@warp/schema':
@@ -156,7 +200,19 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
 
-  apps/issues/server-reylo:
+  apps/example-issues/server-qb/database:
+    dependencies:
+      effect:
+        specifier: 4.0.0
+        version: 4.0.0
+      effect-db:
+        specifier: 0.24.2
+        version: 0.24.2(effect@4.0.0)(redis@6.4.0)
+      effect-qb:
+        specifier: 0.24.2
+        version: 0.24.2(effect@4.0.0)
+
+  apps/example-issues/server-reylo:
     dependencies:
       '@effect/platform-node':
         specifier: 4.1.7
@@ -164,7 +220,7 @@ importers:
       '@effect/sql-pg':
         specifier: 4.1.7
         version: 4.1.7(effect@4.1.7)
-      '@warp/issues-shared':
+      '@warp/example-issues-shared':
         specifier: workspace:*
         version: link:../shared
       '@warp/schema':
@@ -183,7 +239,7 @@ importers:
         specifier: 0.9.0
         version: 0.9.0
 
-  apps/issues/server-sql:
+  apps/example-issues/server-sql:
     dependencies:
       '@effect/platform-node':
         specifier: 4.1.7
@@ -191,7 +247,7 @@ importers:
       '@effect/sql-pg':
         specifier: 4.1.7
         version: 4.1.7(effect@4.1.7)
-      '@warp/issues-shared':
+      '@warp/example-issues-shared':
         specifier: workspace:*
         version: link:../shared
       '@warp/schema':
@@ -204,7 +260,7 @@ importers:
         specifier: 4.1.7
         version: 4.1.7
 
-  apps/issues/shared:
+  apps/example-issues/shared:
     dependencies:
       '@warp/schema':
         specifier: workspace:*
@@ -383,6 +439,13 @@ packages:
     peerDependenciesMeta:
       '@tanstack/db':
         optional: true
+
+  '@effect/atom-react@4.1.7':
+    resolution: {integrity: sha512-DDyKohcd4NsdHygwNW2BPzqoR4axSocMOhwQN2rEHfMYKo6EqpRcAsoFRs+rkyHp7YasFcYI8KyasW2sQhvQDQ==}
+    peerDependencies:
+      effect: ^4.1.7
+      react: '>=19.0.0 <20.0.0'
+      scheduler: '>=0.25.0 <0.29.0'
 
   '@effect/platform-bun@4.1.7':
     resolution: {integrity: sha512-UWWFcWhpjtV/A1EUBaIGqCghCIAZmKaJndjV2pHdv4M7Rz/mP+jGwaX5zApX6QYc1dz0CXLO0bkhovQGJI5Zhg==}
@@ -1050,6 +1113,14 @@ packages:
   '@types/node@22.20.7':
     resolution: {integrity: sha512-F/Mcc4pD3YwXQCG50hb8BjB5RmrOere6hge7n2XHf0V8tpkZOVEjwYv9Ql7n0MpMn8Bv7+q12P9w6UHsBm0Sfw==}
 
+  '@types/react-dom@19.2.3':
+    resolution: {integrity: sha512-jp2L/eY6fn+KgVVQAOqYItbF0VY/YApe5Mz2F0aykSO8gx31bYCZyvSeYxCHKvzHG5eZjc+zyaS5BrBWya2+kQ==}
+    peerDependencies:
+      '@types/react': ^19.2.0
+
+  '@types/react@19.2.7':
+    resolution: {integrity: sha512-MWtvHrGZLFttgeEj28VXHxpmwYbor/ATPYbBfSFZEIRK0ecCFLl2Qo55z52Hss+UV9CRN7trSeq1zbgx7YDWWg==}
+
   '@types/ws@8.18.2':
     resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
 
@@ -1496,6 +1567,15 @@ packages:
     resolution: {integrity: sha512-80WNmd9DA0tmZrw9qQa62GPPWfuXJknrmVmLcxvq4uZBdYqb1wYoKTmnlGUchvVWe0XiLupYkBoXVOxz3C8DYQ==}
     engines: {node: '>=0.12'}
 
+  react-dom@19.3.1:
+    resolution: {integrity: sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==}
+    peerDependencies:
+      react: ^19.3.1
+
+  react@19.3.1:
+    resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
+    engines: {node: '>=0.10.0'}
+
   redis@6.4.0:
     resolution: {integrity: sha512-8Xk9zRovBNDzIO3xRi036QFgijIZKeIPjQJ5VhgxV8nxkxDP5GlE5se71G1I4TnUTojbCtmfKzXpioxlDhHJvg==}
     engines: {node: '>= 20.0.0'}
@@ -1518,6 +1598,12 @@ packages:
     resolution: {integrity: sha512-p2rq4bfBmF0M6yaR8+A89fbkBQynZI2fxUW4G07eq9kpctAkpo7q5BZ4X4Mo4XZ7HHROu33cX9PeopUFN6u+2Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
+
+  scheduler@0.27.0:
+    resolution: {integrity: sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==}
+
+  scheduler@0.28.0:
+    resolution: {integrity: sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==}
 
   source-map-js@1.2.4:
     resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
@@ -1723,6 +1809,12 @@ snapshots:
     dependencies:
       '@durable-streams/client': 0.2.7
       '@standard-schema/spec': 1.1.0
+
+  '@effect/atom-react@4.1.7(effect@4.1.7)(react@19.3.1)(scheduler@0.27.0)':
+    dependencies:
+      effect: 4.1.7
+      react: 19.3.1
+      scheduler: 0.27.0
 
   '@effect/platform-bun@4.1.7(effect@4.1.7)':
     dependencies:
@@ -2143,6 +2235,14 @@ snapshots:
   '@types/node@22.20.7':
     dependencies:
       undici-types: 6.21.0
+
+  '@types/react-dom@19.2.3(@types/react@19.2.7)':
+    dependencies:
+      '@types/react': 19.2.7
+
+  '@types/react@19.2.7':
+    dependencies:
+      csstype: 3.2.4
 
   '@types/ws@8.18.2':
     dependencies:
@@ -2578,6 +2678,13 @@ snapshots:
       discontinuous-range: 1.0.0
       ret: 0.1.15
 
+  react-dom@19.3.1(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+      scheduler: 0.28.0
+
+  react@19.3.1: {}
+
   redis@6.4.0:
     dependencies:
       '@redis/bloom': 6.4.0(@redis/client@6.4.0)
@@ -2623,6 +2730,10 @@ snapshots:
       '@rolldown/binding-wasm32-wasi': 1.3.4
       '@rolldown/binding-win32-arm64-msvc': 1.3.4
       '@rolldown/binding-win32-x64-msvc': 1.3.4
+
+  scheduler@0.27.0: {}
+
+  scheduler@0.28.0: {}
 
   source-map-js@1.2.4: {}
 

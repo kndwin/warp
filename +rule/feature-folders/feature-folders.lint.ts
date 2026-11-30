@@ -10,7 +10,7 @@ const see = "See +rule/feature-folders/feature-folders.md."
 const sourceRoot =
   /^(.*\/(?:packages\/(?!themes\/)[^/]+|apps\/[^/]+(?:\/(?!src\/|test\/)[^/]+)?|tools\/[^/]+)\/src)\/(.*)$/
 
-const layout = /^(main\.ts|(feature|platform)\/[a-z0-9]+(-[a-z0-9]+)*\/.+)$/
+const layout = /^(main\.tsx?|(feature|platform)\/[a-z0-9]+(-[a-z0-9]+)*\/.+)$/
 
 const featureOf = (path: string): string | undefined =>
   mapPathToPosixPath({ path }).match(/\/src\/feature\/([^/]+)\//)?.[1]

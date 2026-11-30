@@ -16,6 +16,7 @@
     "skipLibCheck": true,
     "noErrorTruncation": true,
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": []
+    "types": [],
+    "jsx": "react-jsx"
   }
 }

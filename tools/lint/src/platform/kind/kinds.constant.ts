@@ -1,9 +1,9 @@
 import { Match } from "effect"
 export const kinds: Readonly<Record<string, ReadonlyArray<string>>> = {
-  "allowed-file-kinds": [".ts"],
-  "no-comments": [".ts"],
-  "no-ternary": [".ts"],
-  "types-from-schema": [".ts"],
+  "allowed-file-kinds": [".ts", ".tsx"],
+  "no-comments": [".ts", ".tsx"],
+  "no-ternary": [".ts", ".tsx"],
+  "types-from-schema": [".ts", ".tsx"],
   "function-names": [
     ".pure.ts",
     ".pure.map.ts",
@@ -18,6 +18,8 @@ export const kinds: Readonly<Record<string, ReadonlyArray<string>>> = {
     ".shape-source.ts",
     ".http-api.ts",
     ".collection-query.ts",
+    ".atom.ts",
+    ".component.tsx",
     ".migration.ts",
     ".component.ts",
     ".update.ts",
@@ -28,7 +30,7 @@ export const kinds: Readonly<Record<string, ReadonlyArray<string>>> = {
   ],
   "component-parts": [".update.ts", ".view.ts", ".command.ts", ".subscription.ts", ".route.ts", ".component.ts"],
   "component-files": [".component.ts"],
-  "feature-folders": [".ts"],
+  "feature-folders": [".ts", ".tsx"],
   "pure-files": [
     ".pure.ts",
     ".pure.map.ts",
@@ -51,14 +53,16 @@ export const kinds: Readonly<Record<string, ReadonlyArray<string>>> = {
   "make-files": [".make.ts"],
   "dsl-files": [".dsl.ts"],
   "collection-files": [".collection.ts"],
+  "atom-files": [".atom.ts"],
+  "react-component-files": [".component.tsx"],
   "table-files": [".table.ts"],
   "shape-files": [".shape.ts"],
   "shape-source-files": [".shape-source.ts"],
   "http-api-files": [".http-api.ts"],
   "collection-query-files": [".collection-query.ts"],
   "migration-files": [".migration.ts"],
-  "block-statements": [".ts"],
-  "no-record-casts": [".ts"],
+  "block-statements": [".ts", ".tsx"],
+  "no-record-casts": [".ts", ".tsx"],
   "service-files": [".service.ts"],
   "schema-files": [".schema.ts"],
   "constant-files": [".constant.ts"],
@@ -76,6 +80,8 @@ export const fileKinds = [
   { suffix: ".make.ts", doc: "make-files" },
   { suffix: ".dsl.ts", doc: "dsl-files" },
   { suffix: ".collection.ts", doc: "collection-files" },
+  { suffix: ".atom.ts", doc: "atom-files" },
+  { suffix: ".component.tsx", doc: "react-component-files" },
   { suffix: ".table.ts", doc: "table-files" },
   { suffix: ".shape.ts", doc: "shape-files" },
   { suffix: ".shape-source.ts", doc: "shape-source-files" },
@@ -96,7 +102,8 @@ export const fileKinds = [
   { suffix: ".test.ts", doc: "test-files", test: true },
   { suffix: ".test-d.ts", test: true },
   { suffix: ".fixture.ts", test: true },
-  { name: "main.ts" }
+  { name: "main.ts" },
+  { name: "main.tsx" }
 ] as const
 
 export type FileKind = (typeof fileKinds)[number]
