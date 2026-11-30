@@ -2,7 +2,7 @@ import { Command } from "@effect/ui"
 import { TodoPatchSchema } from "@warp/example-todo-shared/domain-schema"
 import { Effect, Schema } from "effect"
 import { TodoListMessageSchema } from "./todo-list.schema.ts"
-import { TodosCollection } from "./todo.collection.ts"
+import { TodoCollection } from "./todo.collection.ts"
 
 export class InsertTodoCommand extends Command.Service<InsertTodoCommand>()("example-todo/InsertTodo", {
   args: { title: Schema.String },
@@ -10,7 +10,7 @@ export class InsertTodoCommand extends Command.Service<InsertTodoCommand>()("exa
 }) {
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
-      const todos = yield* TodosCollection
+      const todos = yield* TodoCollection
       return ({ title }) =>
         todos.insert({ id: crypto.randomUUID(), orgId: todos.params.orgId, assigneeId: null, title, done: false }).pipe(
           Effect.match({
@@ -28,7 +28,7 @@ export class UpdateTodoCommand extends Command.Service<UpdateTodoCommand>()("exa
 }) {
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
-      const todos = yield* TodosCollection
+      const todos = yield* TodoCollection
       return ({ id, patch }) =>
         todos.update(id, patch).pipe(
           Effect.match({
@@ -46,7 +46,7 @@ export class DeleteTodoCommand extends Command.Service<DeleteTodoCommand>()("exa
 }) {
   static readonly layer = this.toLayer(
     Effect.gen(function* () {
-      const todos = yield* TodosCollection
+      const todos = yield* TodoCollection
       return ({ id }) =>
         todos.delete(id).pipe(
           Effect.match({

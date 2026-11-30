@@ -7,8 +7,8 @@ import { FetchHttpClient } from "effect/http"
 import { DeleteTodoCommand, InsertTodoCommand, UpdateTodoCommand } from "./feature/todo/todo-list.command.ts"
 import { TodoList } from "./feature/todo/todo-list.component.ts"
 import { AppClient } from "./platform/api/app-client.service.ts"
-import { TodosCollection } from "./feature/todo/todo.collection.ts"
-import { UsersCollection } from "./feature/user/user.collection.ts"
+import { TodoCollection } from "./feature/todo/todo.collection.ts"
+import { UserCollection } from "./feature/user/user.collection.ts"
 
 const api = `${location.origin}/api`
 
@@ -19,8 +19,8 @@ const Clients = Layer.mergeAll(WarpClient.layer({ baseUrl: api }), AppClient.lay
 const Store = CollectionStore.layerOpfs({ directory: "warp-example-todo" })
 
 const Collections = Layer.mergeAll(
-  TodosCollection.layer({ orgId: "demo" }),
-  UsersCollection.layer({ orgId: "demo" })
+  TodoCollection.layer({ orgId: "demo" }),
+  UserCollection.layer({ orgId: "demo" })
 ).pipe(Layer.provide(Clients), Layer.provide(Store))
 
 const Commands = Layer.mergeAll(InsertTodoCommand.layer, UpdateTodoCommand.layer, DeleteTodoCommand.layer).pipe(

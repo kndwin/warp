@@ -35,9 +35,9 @@ export const getGreeting = ({ name }: typeof GetGreetingInputSchema.Type) => `He
 ## ✅ a feature using another feature's collection
 
 ```ts good path=packages/__rules__/src/feature/todo/todo.live-query.ts
-import { UsersCollection } from "../user/user.collection.ts"
+import { UserCollection } from "../user/user.collection.ts"
 
-export const AssigneesQuery = () => UsersCollection
+export const AssigneesQuery = () => UserCollection
 ```
 
 ## ❌ a file outside feature/ and platform/ → feature-folders/layout

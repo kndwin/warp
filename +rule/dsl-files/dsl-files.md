@@ -1,8 +1,8 @@
 # rule: dsl files
 
 A `*.dsl.ts` file holds the **builders of a small language**: functions whose call sites should
-read like the thing they build. `Expr` is one: `Expr.and(Expr.eq(t.orgId, p.orgId), Expr.isNull(t.deletedAt))`
-reads like the SQL it compiles to, which `Expr.makeAnd({ args: [...] })` would not.
+read like the thing they build. `CollectionExpression` is one: `CollectionExpression.and(CollectionExpression.eq(t.orgId, p.orgId), CollectionExpression.isNull(t.deletedAt))`
+reads like the SQL it compiles to, which `CollectionExpression.makeAnd({ args: [...] })` would not.
 
 - Exports are functions and types only. Builders take positional arguments and may be variadic.
 - Names are short and follow the language, not `+rule/function-names/function-names.md`: `eq`,

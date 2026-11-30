@@ -1,7 +1,7 @@
-import type { Col, EnvSchema, Expr } from "@warp/schema/expr-schema"
-import { mapExprToPredicate } from "@warp/schema/expr-map"
-import { getComparison } from "@warp/schema/expr-pure"
-import * as Table from "@warp/schema/table"
+import * as CollectionExpression from "@warp/schema/collection-expression"
+import type { Col, EnvSchema, Expression } from "@warp/schema/collection-expression-schema"
+import { mapExpressionToPredicate } from "@warp/schema/collection-expression-map"
+import { getComparison } from "@warp/schema/collection-expression-pure"
 import { Match, Predicate, Stream, SubscriptionRef } from "effect"
 import type { Collection } from "../../platform/collection/collection.make.ts"
 import type { StatusSchema } from "../../platform/collection/collection.schema.ts"
@@ -9,8 +9,10 @@ import type { StatusSchema } from "../../platform/collection/collection.schema.t
 type AnyCollection = Collection<any, any, any>
 type RowOf<C> = C extends Collection<infer R, any, any> ? R : never
 
-type Cols<FA extends string, F, JA extends string, J> = { readonly [K in FA]: Table.Cols<RowOf<F>> } & {
-  readonly [K in JA]: Table.Cols<RowOf<J>>
+type Cols<FA extends string, F, JA extends string, J> = {
+  readonly [K in FA]: CollectionExpression.Columns<RowOf<F>>
+} & {
+  readonly [K in JA]: CollectionExpression.Columns<RowOf<J>>
 }
 
 type Env2<FA extends string, F, JA extends string, J> = { readonly [K in FA]: RowOf<F> } & {
@@ -21,10 +23,10 @@ export interface Query<FA extends string, F extends AnyCollection, JA extends st
   readonly from: { readonly [K in FA]: F }
   readonly join?: {
     readonly with: { readonly [K in JA]: J }
-    readonly on: (c: Cols<FA, F, JA, J>) => Expr
+    readonly on: (c: Cols<FA, F, JA, J>) => Expression
     readonly kind?: "inner" | "left"
   }
-  readonly where?: (c: Cols<FA, F, JA, J>) => Expr
+  readonly where?: (c: Cols<FA, F, JA, J>) => Expression
   readonly orderBy?: (c: Cols<FA, F, JA, J>) => ReadonlyArray<Col>
   readonly select: (row: Env2<FA, F, JA, J>) => Out
 }
@@ -52,7 +54,7 @@ const worst = (statuses: ReadonlyArray<typeof StatusSchema.Type>): typeof Status
     Match.orElse((): typeof StatusSchema.Type => "ready")
   )
 
-const equiJoinKeys = (on: Expr, fromAlias: string, joinAlias: string) => {
+const equiJoinKeys = (on: Expression, fromAlias: string, joinAlias: string) => {
   if (on._tag !== "Cmp" || on.op !== "eq" || on.left._tag !== "Col" || on.right._tag !== "Col") {
     return undefined
   }
@@ -81,11 +83,11 @@ const indexBy = (rows: Iterable<unknown>, column: string) => {
 
 const valueAt = (e: Record<string, unknown>, c: Col) => fieldOf(e[c.table], c.name)
 
-const predicateOf = (expr: Expr | undefined): ((env: typeof EnvSchema.Type) => boolean) => {
+const predicateOf = (expr: Expression | undefined): ((env: typeof EnvSchema.Type) => boolean) => {
   if (expr === undefined) {
     return () => true
   }
-  return mapExprToPredicate({ expr })
+  return mapExpressionToPredicate({ expr })
 }
 
 export const make = <
@@ -100,7 +102,7 @@ export const make = <
   const [fromAlias, from] = Object.entries(query.from)[0] as [string, AnyCollection]
   const joined = Object.entries(query.join?.with ?? {})[0] as [string, AnyCollection] | undefined
   const joinAlias = joined?.[0]
-  const cols = new Proxy({} as Cols<FA, F, JA, J>, { get: (_, alias) => Table.makeColumns(String(alias)) })
+  const cols = new Proxy({} as Cols<FA, F, JA, J>, { get: (_, alias) => CollectionExpression.columns(String(alias)) })
   const where = predicateOf(query.where?.(cols))
   const on = query.join?.on(cols)
   const onPredicate = predicateOf(on)

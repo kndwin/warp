@@ -3,24 +3,25 @@
 A function's name says what kind of thing it is, and the file kind it lives in decides which
 names are allowed. Read a call site and you know what it does without opening the file.
 
-| file                  | exported functions are named                                      | e.g.                                                    |
-| :-------------------- | :---------------------------------------------------------------- | :------------------------------------------------------ |
-| `*.pure.ts`           | `get…` derives or looks up a value; `compose…` builds new data    | `getColumns`, `composeNormalized`                       |
-| `*.pure.map.ts`       | `mapXToY`: turns one representation into another                  | `mapExprToFragment`, `mapExprToPredicate`               |
-| `*.pure.predicate.ts` | `is…`, `has…`, `should…`: answers yes or no                       | `isConventionalSubject`                                 |
-| `*.make.ts`           | `make`, `make…` for another constructor, or `Service` for a class | `Table.make`, `Shape.makeInstance`, `Table.makeColumns` |
-| `*.build.ts`          | `make`, `load`, `run`, `compile`, `watch` or `scan`, for Effects  | `scanRuleFiles`, `loadSubjects`                         |
-| `*.service.ts`        | every export is a PascalCase `Context.Service`                    | `Shapes`, `Mutations`, `WarpClient`                     |
-| `*.schema.ts`         | every export is a Schema named `…Schema`                          | `ShapeMessageSchema`                                    |
-| `*.collection.ts`     | every export is a collection definition named `…Collection`       | `TodosCollection`, `UsersCollection`                    |
-| `*.live-query.ts`     | every export is a live query named `…Query`                       | `TodoItemsQuery`                                        |
-| `*.migration.ts`      | every export is a migration Effect named `…Migration`             | `CreateTodosMigration`                                  |
-| `*.component.ts`      | a PascalCase component and its `…Def`, or `on…` for a handler     | `TodoListDef`, `TodoList`                               |
-| `*.command.ts`        | every export is a `Command.Service` named `…Command`              | `InsertTodoCommand`                                     |
-| `*.update.ts`, …      | the component parts (`+rule/component-parts/component-parts.md`)  | `update`, `view`, `subscriptions`                       |
-| `*.dsl.ts`            | short builder names that read like the language they build        | `Expr.eq`, `Expr.and`, `Expr.isIn` (`+rule/dsl-files`)  |
+| file                  | exported functions are named                                      | e.g.                                                                                                   |
+| :-------------------- | :---------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| `*.pure.ts`           | `get…` derives or looks up a value; `compose…` builds new data    | `getColumns`, `composeNormalized`                                                                      |
+| `*.pure.map.ts`       | `mapXToY`: turns one representation into another                  | `mapExpressionToFragment`, `mapExpressionToPredicate`                                                  |
+| `*.pure.predicate.ts` | `is…`, `has…`, `should…`: answers yes or no                       | `isConventionalSubject`                                                                                |
+| `*.make.ts`           | `make`, `make…` for another constructor, or `Service` for a class | `Shape.make`, `SqlShape.make`, `QbShape.make`                                                          |
+| `*.build.ts`          | `make`, `load`, `run`, `compile`, `watch` or `scan`, for Effects  | `scanRuleFiles`, `loadSubjects`                                                                        |
+| `*.service.ts`        | every export is a PascalCase `Context.Service`                    | `Shapes`, `Mutations`, `WarpClient`                                                                    |
+| `*.schema.ts`         | every export is a Schema named `…Schema`                          | `ShapeMessageSchema`                                                                                   |
+| `*.collection.ts`     | every export is a collection definition named `…Collection`       | `TodoCollection`, `UserCollection`                                                                     |
+| `*.shape.ts`          | every export is a shape source named `…ShapeSource`               | `TodoShapeSource`, `IssueShapeSource`                                                                  |
+| `*.live-query.ts`     | every export is a live query named `…Query`                       | `TodoItemsQuery`                                                                                       |
+| `*.migration.ts`      | every export is a migration Effect named `…Migration`             | `CreateTodosMigration`                                                                                 |
+| `*.component.ts`      | a PascalCase component and its `…Def`, or `on…` for a handler     | `TodoListDef`, `TodoList`                                                                              |
+| `*.command.ts`        | every export is a `Command.Service` named `…Command`              | `InsertTodoCommand`                                                                                    |
+| `*.update.ts`, …      | the component parts (`+rule/component-parts/component-parts.md`)  | `update`, `view`, `subscriptions`                                                                      |
+| `*.dsl.ts`            | short builder names that read like the language they build        | `CollectionExpression.eq`, `CollectionExpression.and`, `CollectionExpression.isIn` (`+rule/dsl-files`) |
 
-`get` versus `map`: a mapper only converts its input (an `Expr` → a SQL fragment). A getter
+`get` versus `map`: a mapper only converts its input (a `CollectionExpression` → a SQL fragment). A getter
 derives something using other data. When in doubt, if the name reads naturally as `mapXToY`,
 it's a mapper. A `*.make.ts` or `*.service.ts` keeps no mapper of its own (`toUser`, `mapRow`): it
 imports a `mapXToY` from a `*.pure.map.ts`, where it's tested.

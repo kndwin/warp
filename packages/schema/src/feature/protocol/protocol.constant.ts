@@ -16,6 +16,12 @@ export const WarpGroup = HttpApiGroup.make("warp")
       success: ResolvedShapeSchema,
       error: [ShapeNotFound.pipe(HttpApiSchema.status(404)), MutationRejected.pipe(HttpApiSchema.status(400))]
     }),
+    HttpApiEndpoint.post("readShape", "/shapes/:name/rows", {
+      params: { name: Schema.String },
+      payload: Schema.Record(Schema.String, Schema.Unknown),
+      success: Schema.Array(Schema.Unknown),
+      error: [ShapeNotFound.pipe(HttpApiSchema.status(404)), MutationRejected.pipe(HttpApiSchema.status(400))]
+    }),
     HttpApiEndpoint.post("mutate", "/mutations", {
       payload: Schema.Struct({ mutations: Schema.Array(MutationSchema) }),
       success: MutationResultSchema,

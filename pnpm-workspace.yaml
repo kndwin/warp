@@ -5,3 +5,7 @@ packages:
 onlyBuiltDependencies:
   - bun
   - "@ast-grep/cli"
+
+peerDependencyRules:
+  allowedVersions:
+    effect-qb>effect: "4"

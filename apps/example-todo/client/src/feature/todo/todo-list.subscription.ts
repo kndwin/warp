@@ -1,11 +1,11 @@
 import { Subscription } from "@effect/ui"
 import * as LiveQuery from "@warp/client/live-query"
-import * as Expr from "@warp/schema/expr"
+import * as CollectionExpression from "@warp/schema/collection-expression"
 import { Effect, Stream } from "effect"
-import { UsersCollection } from "../user/user.collection.ts"
+import { UserCollection } from "../user/user.collection.ts"
 import type { TodoListDef } from "./todo-list.component.ts"
 import { TodoListMessageSchema } from "./todo-list.schema.ts"
-import { TodosCollection } from "./todo.collection.ts"
+import { TodoCollection } from "./todo.collection.ts"
 import type { TodoItemSchema } from "./todo.schema.ts"
 
 export const subscriptions = (def: typeof TodoListDef) =>
@@ -14,13 +14,13 @@ export const subscriptions = (def: typeof TodoListDef) =>
       "todo-items",
       Stream.unwrap(
         Effect.gen(function* () {
-          const todos = yield* TodosCollection
-          const users = yield* UsersCollection
+          const todos = yield* TodoCollection
+          const users = yield* UserCollection
           return LiveQuery.make({
             from: { todo: todos },
             join: {
               with: { user: users },
-              on: (columns) => Expr.eq(columns.todo.assigneeId, columns.user.id),
+              on: (columns) => CollectionExpression.eq(columns.todo.assigneeId, columns.user.id),
               kind: "left"
             },
             orderBy: (columns) => [columns.todo.done, columns.todo.title],

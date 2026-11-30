@@ -5,8 +5,8 @@ import * as QueryCollection from "@warp/client/query-collection"
 import { WarpClient } from "@warp/client/warp-client"
 import { Effect, Layer, SubscriptionRef } from "effect"
 import { FetchHttpClient } from "effect/http"
-import { TodosCollection } from "../src/feature/todo/todo.collection.ts"
-import { UsersCollection } from "../src/feature/user/user.collection.ts"
+import { TodoCollection } from "../src/feature/todo/todo.collection.ts"
+import { UserCollection } from "../src/feature/user/user.collection.ts"
 import { AppClient } from "../src/platform/api/app-client.service.ts"
 import { seedOrg, TodoApp, waitFor } from "./todo.fixture.ts"
 
@@ -22,12 +22,12 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("persistenc
       // Arrange
       const org = yield* seedOrg("offline-todos")
       const store = yield* Layer.build(CollectionStore.layerMemory)
-      const online = yield* DurableStreamCollection.make(TodosCollection.definition, { orgId: org }).pipe(
+      const online = yield* DurableStreamCollection.make(TodoCollection.definition, { orgId: org }).pipe(
         Effect.provide(store)
       )
       yield* waitFor(SubscriptionRef.changes(online.status), (s) => s === "ready")
       // Act
-      const offline = yield* DurableStreamCollection.make(TodosCollection.definition, { orgId: org }).pipe(
+      const offline = yield* DurableStreamCollection.make(TodoCollection.definition, { orgId: org }).pipe(
         Effect.provide(store),
         Effect.provide(Offline)
       )
@@ -42,10 +42,10 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("persistenc
       // Arrange
       const org = yield* seedOrg("offline-users")
       const store = yield* Layer.build(CollectionStore.layerMemory)
-      const online = yield* QueryCollection.make(UsersCollection.definition, { orgId: org }).pipe(Effect.provide(store))
+      const online = yield* QueryCollection.make(UserCollection.definition, { orgId: org }).pipe(Effect.provide(store))
       yield* waitFor(SubscriptionRef.changes(online.status), (s) => s === "ready")
       // Act
-      const offline = yield* QueryCollection.make(UsersCollection.definition, { orgId: org }).pipe(
+      const offline = yield* QueryCollection.make(UserCollection.definition, { orgId: org }).pipe(
         Effect.provide(store),
         Effect.provide(Offline)
       )

@@ -31,7 +31,7 @@ Every exported function takes **one object parameter**, and its type is a Schema
 
 ```ts
 // expr.schema.ts
-export const GetColumnsInputSchema = Schema.Struct({ expr: ExprSchema })
+export const GetColumnsInputSchema = Schema.Struct({ expr: ExpressionSchema })
 
 // expr.pure.ts
 export const getColumns = ({ expr }: GetColumnsInput) => …

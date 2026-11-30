@@ -1,8 +1,8 @@
 import { type MutationResultSchema, MutationRejected, type MutationSchema } from "@warp/schema/protocol-schema"
-import type * as Table from "@warp/schema/table"
+import type * as Shape from "@warp/schema/shape"
 import { Context, Effect, Layer, Schema } from "effect"
 import { SqlClient } from "effect/sql"
-import * as Repository from "../../platform/repository/repository.make.ts"
+import { ShapeSources } from "../../platform/shape-source/shape-source.service.ts"
 import * as Write from "../../platform/write/write.make.ts"
 import { mapErrorToRejection } from "./mutations.pure.map.ts"
 
@@ -14,53 +14,46 @@ export class Mutations extends Context.Service<
     ) => Effect.Effect<typeof MutationResultSchema.Type, MutationRejected>
   }
 >()("@warp/server/mutations") {
-  static readonly layer = (tables: ReadonlyArray<Table.Any>) =>
-    Layer.effect(
-      Mutations,
-      Effect.gen(function* () {
-        const sql = yield* SqlClient.SqlClient
-        const repos = new Map<string, any>()
-        for (const table of tables) {
-          const repository: Effect.Effect<any, never, SqlClient.SqlClient> = Repository.make(table)
-          repos.set(table["~table"].name, yield* repository)
+  static readonly layer = Layer.effect(
+    Mutations,
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient
+      const sources = yield* ShapeSources
+
+      const one = Effect.fnUntraced(function* (m: typeof MutationSchema.Type) {
+        const source = yield* sources.get(m.shape)
+        const writes = source.writes
+        if (writes === undefined) {
+          return yield* new MutationRejected({ reason: `shape ${m.shape} takes no writes` })
         }
-
-        const one = (m: typeof MutationSchema.Type) =>
-          Effect.gen(function* () {
-            const entry = repos.get(m.table)
-            if (!entry) {
-              return yield* new MutationRejected({ reason: `unknown table ${m.table}` })
-            }
-            const repo = entry
-            const { model, primaryKey } = repo.table
-            switch (m._tag) {
-              case "insert": {
-                const value = yield* Schema.decodeUnknownEffect(model.jsonCreate)(m.value)
-                yield* repo.insertVoid(yield* model.insert.makeEffect(value))
-                return
-              }
-              case "update": {
-                const current = yield* repo.findById(m.key)
-                const json = yield* Schema.encodeEffect(model.json)(current)
-                const merged = { ...json, ...(m.patch as object), [primaryKey]: m.key }
-                const value = yield* Schema.decodeUnknownEffect(model.jsonUpdate)(merged)
-                yield* repo.updateVoid(yield* model.update.makeEffect({ ...value, [primaryKey]: m.key }))
-                return
-              }
-              case "delete":
-                yield* repo.delete(m.key)
-                return
-            }
-          }) as Effect.Effect<void, unknown>
-
-        const apply = (mutations: ReadonlyArray<typeof MutationSchema.Type>) =>
-          Write.make(Effect.forEach(mutations, one, { discard: true })).pipe(
-            Effect.map(({ txid }) => ({ txid })),
-            Effect.provideService(SqlClient.SqlClient, sql),
-            Effect.mapError((error) => mapErrorToRejection({ error }))
-          )
-
-        return Mutations.of({ apply })
+        const fields = source.shape.row.fields as Schema.Struct.Fields
+        const patchSchema = Schema.Struct(
+          Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, Schema.optionalKey(field)]))
+        )
+        const decodeRow = Schema.decodeUnknownEffect(source.shape.row) as (
+          u: unknown
+        ) => Effect.Effect<Shape.Row<Shape.Any>, Schema.SchemaError>
+        const decodePatch = Schema.decodeUnknownEffect(patchSchema) as (
+          u: unknown
+        ) => Effect.Effect<object, Schema.SchemaError>
+        switch (m._tag) {
+          case "insert":
+            return yield* writes.insert(yield* decodeRow(m.value))
+          case "update":
+            return yield* writes.update(m.key, yield* decodePatch(m.patch))
+          case "delete":
+            return yield* writes.delete(m.key)
+        }
       })
-    )
+
+      const apply = (mutations: ReadonlyArray<typeof MutationSchema.Type>) =>
+        Write.make(Effect.forEach(mutations, one, { discard: true })).pipe(
+          Effect.map(({ txid }) => ({ txid })),
+          Effect.provideService(SqlClient.SqlClient, sql),
+          Effect.mapError((error) => mapErrorToRejection({ error }))
+        )
+
+      return Mutations.of({ apply })
+    })
+  )
 }

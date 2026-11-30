@@ -28,7 +28,7 @@ import type { SnapshotSchema } from "../../platform/store/store.schema.ts"
 import { CollectionStore } from "../../platform/store/store.service.ts"
 import { WarpClient } from "../../platform/warp-client/warp-client.service.ts"
 
-type Create<S extends Shape.Any> = S["table"]["~table"]["model"]["jsonCreate"]["Type"]
+type Create<S extends Shape.Any> = Shape.Row<S>
 
 const reasonOf = (e: unknown) =>
   Match.value(e).pipe(
@@ -87,7 +87,7 @@ export const make = <S extends Shape.Any, R = never>(
     const { api } = yield* WarpClient
     const core = yield* CollectionCore.make<Row>()
     const context = yield* Effect.context<R>()
-    const table = shape.table["~table"]
+    const columns = Object.keys(shape.row.fields)
     const decodeRow = Schema.decodeUnknownEffect(shape.row) as (u: unknown) => Effect.Effect<Row, Schema.SchemaError>
     const decodeMessage = Schema.decodeUnknownEffect(ShapeMessageSchema)
     const seen = new Set<string>()
@@ -278,8 +278,7 @@ export const make = <S extends Shape.Any, R = never>(
         yield* core.dropPending(p)
       }).pipe(Effect.tapError(() => core.dropPendingFor(mutation.key, apply)))
 
-    const project = (value: unknown) =>
-      Object.fromEntries(shape.columns.map((c: string) => [c, fieldOf(value, c)])) as Row
+    const project = (value: unknown) => Object.fromEntries(columns.map((c) => [c, fieldOf(value, c)])) as Row
 
     return {
       status: core.status,
@@ -287,16 +286,16 @@ export const make = <S extends Shape.Any, R = never>(
       get: core.get,
       insert: (row) => {
         const local = project(row)
-        const mutation = Mutation.Insert<Row, Create<S>>({ key: String(fieldOf(row, table.primaryKey)), row })
+        const mutation = Mutation.Insert<Row, Create<S>>({ key: String(fieldOf(row, shape.key)), row })
         const onInsert = definition.onInsert
-        const handler = onInsert?.({ row, params, mutation }) ?? send({ _tag: "insert", table: table.name, value: row })
+        const handler = onInsert?.({ row, params, mutation }) ?? send({ _tag: "insert", shape: shape.name, value: row })
         return write(mutation, handler, () => local)
       },
       update: (key, patch) => {
         const mutation = Mutation.Update<Row, Create<S>>({ key, patch })
         const onUpdate = definition.onUpdate
         const handler =
-          onUpdate?.({ key, patch, params, mutation }) ?? send({ _tag: "update", table: table.name, key, patch })
+          onUpdate?.({ key, patch, params, mutation }) ?? send({ _tag: "update", shape: shape.name, key, patch })
         return write(mutation, handler, (row) => {
           if (row === undefined) {
             return undefined
@@ -307,7 +306,7 @@ export const make = <S extends Shape.Any, R = never>(
       delete: (key) => {
         const mutation = Mutation.Delete<Row, Create<S>>({ key })
         const onDelete = definition.onDelete
-        const handler = onDelete?.({ key, params, mutation }) ?? send({ _tag: "delete", table: table.name, key })
+        const handler = onDelete?.({ key, params, mutation }) ?? send({ _tag: "delete", shape: shape.name, key })
         return write(mutation, handler, () => undefined)
       }
     }

@@ -15,5 +15,6 @@
     "tools",
     "+rule/**/*.lint.ts",
     "oxlint.config.ts"
-  ]
+  ],
+  "exclude": ["packages/server-qb", "apps/example-issues/server", "apps/example-issues/client/test"]
 }

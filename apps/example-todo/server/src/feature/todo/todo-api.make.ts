@@ -1,9 +1,8 @@
-import { AppApi, TodoTable } from "@warp/example-todo-shared/domain"
-import * as Repository from "@warp/server/repository"
-import { Todo, TodoRejected } from "@warp/example-todo-shared/domain-schema"
-import { Effect } from "effect"
+import { AppApi } from "@warp/example-todo-shared/domain"
+import { TodoRejected, TodoRowSchema } from "@warp/example-todo-shared/domain-schema"
+import { Effect, Schema } from "effect"
 import { HttpApiBuilder } from "effect/http-api"
-import { SqlClient } from "effect/sql"
+import { SqlClient, SqlSchema } from "effect/sql"
 
 const reject = (e: unknown) => new TodoRejected({ reason: String(e) })
 
@@ -13,23 +12,27 @@ export const make = () =>
     "todos",
     Effect.fn(function* (handlers) {
       const sql = yield* SqlClient.SqlClient
-      const repo = yield* Repository.make(TodoTable)
+      const findById = SqlSchema.findOne({
+        Request: Schema.String,
+        Result: TodoRowSchema,
+        execute: (id) => sql`SELECT id, "orgId", "assigneeId", title, done FROM todos WHERE id = ${id}`
+      })
       return handlers.handleAll({
         create: ({ payload }) =>
           Effect.gen(function* () {
-            yield* repo.insertVoid(yield* Todo.insert.makeEffect(payload))
+            yield* sql`INSERT INTO todos ${sql.insert(payload)}`
             yield* Effect.logInfo("todo created", payload.id)
           }).pipe(sql.withTransaction, Effect.mapError(reject)),
         update: ({ params, payload }) =>
           Effect.gen(function* () {
-            const current = yield* repo.findById(params.id)
+            const current = yield* findById(params.id)
             const title = (payload.title ?? current.title).trim()
-            yield* repo.updateVoid(Todo.update.make({ ...current, ...payload, title, id: params.id }))
+            yield* sql`UPDATE todos SET ${sql.update({ ...payload, title })} WHERE id = ${params.id}`
             yield* Effect.logInfo("todo updated", params.id)
           }).pipe(sql.withTransaction, Effect.mapError(reject)),
         remove: ({ params }) =>
           Effect.gen(function* () {
-            yield* repo.delete(params.id)
+            yield* sql`DELETE FROM todos WHERE id = ${params.id}`
             yield* Effect.logInfo("todo deleted", params.id)
           }).pipe(sql.withTransaction, Effect.mapError(reject))
       })

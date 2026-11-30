@@ -1,7 +1,7 @@
 # rule: live query files
 
 A `*.live-query.ts` file **defines a live query**: a join, filter, order and projection over open collections,
-evaluated on the client with the same `Expr` compiler as shapes.
+evaluated on the client with the same `CollectionExpression` compiler that SQL shape sources use.
 
 ```ts
 export const TodoItemsQuery = ({ todos, users }: { readonly todos: Collection<Todo>; readonly users: Collection<User> }) =>

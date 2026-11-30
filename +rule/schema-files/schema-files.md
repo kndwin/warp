@@ -12,12 +12,12 @@ export const ToneSchema = Schema.Literals(["primary", "neutral", "danger"])
 - Exports are Schemas, named `…Schema`.
 - Schema classes count as Schemas and are named for what they are: errors
   (`class ShapeNotFound extends Schema.TaggedError<ShapeNotFound>()(…)`) and models
-  (`class Todo extends Model.Class<Todo>("Todo")(…)`).
-- A recursive shape (`Expr`) is declared as a type next to its Schema.
+  (`class Todo extends Model.Class<Todo>("Todo")(…)`), though Warp's apps use plain `Schema.Struct` rows.
+- A recursive shape (`Expression`) is declared as a type next to its Schema.
 - Exports are Schemas, plus the plain types of recursive shapes. A function goes in a `*.pure.ts`; a plain value in a
   `*.constant.ts`.
 - Imports come from `effect` (and `effect/*`, for `Model` or a type), `@effect/ui`, another `*.schema.ts`, or a
-  package export of one, named `…-schema` (`@warp/schema/expr-schema`). A schema never pulls in
+  package export of one, named `…-schema` (`@warp/schema/collection-expression-schema`). A schema never pulls in
   runtime code.
 - Exported functions in a `*.pure.ts` take their input as one of these Schema types
   (`+rule/pure-files/pure-files.md`).

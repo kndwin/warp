@@ -1,17 +1,12 @@
 import * as QueryCollection from "@warp/client/query-collection"
-import { UserSchema } from "@warp/example-todo-shared/domain-schema"
+import { UserShape } from "@warp/example-todo-shared/domain"
 import { Effect } from "effect"
 import { AppClient } from "../../platform/api/app-client.service.ts"
 
-export class UsersCollection extends QueryCollection.Service<UsersCollection>()("example-todo/Users", {
-  getKey: (u: typeof UserSchema.Type) => u.id,
-  fetch: ({ orgId }: { readonly orgId: string }) =>
-    Effect.gen(function* () {
-      const api = yield* AppClient
-      return yield* api.users.list({ params: { orgId } })
-    }),
+export class UserCollection extends QueryCollection.Service<UserCollection>()("example-todo/User", {
+  shape: UserShape,
   refetchInterval: "10 seconds",
-  persist: { key: ({ orgId }) => `users:${orgId}`, row: UserSchema },
+  persist: { key: ({ orgId }) => `users:${orgId}` },
   onUpdate: ({ key, patch }) =>
     Effect.gen(function* () {
       const api = yield* AppClient

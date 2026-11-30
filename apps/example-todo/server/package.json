@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "bun src/main.ts",
-    "test": "vitest run"
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@effect/platform-node": "4.1.7",

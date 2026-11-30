@@ -5,11 +5,11 @@ and companion constructors that go with it. Callers import it as a namespace:
 
 ```ts
 import * as Table from "@warp/schema/table"
-Table.make("todos", Todo, { primaryKey: "id", filterable: ["orgId"] })
+Shape.make("todos", { params: { orgId: Schema.String }, row: TodoRowSchema, key: "id" })
 ```
 
 - It must export `const make`. It may also export `Service`, which builds a `Context.Service` class from the
-  same inputs (`class TodosCollection extends DurableStreamCollection.Service<TodosCollection>()(…) {}`).
+  same inputs (`class TodoCollection extends DurableStreamCollection.Service<TodoCollection>()(…) {}`).
 - It is a data module, so `+rule/pure-files/pure-files.md` applies: no effects at import or call time.
   `make` may return an Effect, a Stream or a Layer that runs later (`DurableStreamCollection.make`).
 - File names are kebab-case and say what they make: `table/table.make.ts`, `live-query/live-query.make.ts`.

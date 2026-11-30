@@ -3,16 +3,16 @@ import { PgClient } from "@effect/sql-pg"
 import * as DurableStreamCollection from "@warp/client/durable-stream-collection"
 import * as LiveQuery from "@warp/client/live-query"
 import * as QueryCollection from "@warp/client/query-collection"
-import * as Expr from "@warp/schema/expr"
+import * as CollectionExpression from "@warp/schema/collection-expression"
 import { WarpClient } from "@warp/client/warp-client"
 import { DurableStreamsServer } from "@warp/server/durable-streams-server"
 import { Effect, Layer, Option, Redacted, Stream } from "effect"
 import { FetchHttpClient, HttpRouter, HttpServer } from "effect/http"
 import { SqlClient } from "effect/sql"
 import { createServer } from "node:http"
-import { TodosCollection } from "../src/feature/todo/todo.collection.ts"
+import { TodoCollection } from "../src/feature/todo/todo.collection.ts"
 import type { TodoItemSchema } from "../src/feature/todo/todo.schema.ts"
-import { UsersCollection } from "../src/feature/user/user.collection.ts"
+import { UserCollection } from "../src/feature/user/user.collection.ts"
 import { AppClient } from "../src/platform/api/app-client.service.ts"
 import * as Server from "@warp/example-todo-server/server"
 
@@ -81,11 +81,15 @@ export const labels = (rows: ReadonlyArray<typeof TodoItemSchema.Type>) =>
 export const openOrg = (org: string) =>
   Effect.gen(function* () {
     yield* seedOrg(org)
-    const todos = yield* DurableStreamCollection.make(TodosCollection.definition, { orgId: org })
-    const users = yield* QueryCollection.make(UsersCollection.definition, { orgId: org })
+    const todos = yield* DurableStreamCollection.make(TodoCollection.definition, { orgId: org })
+    const users = yield* QueryCollection.make(UserCollection.definition, { orgId: org })
     const items = LiveQuery.make({
       from: { todo: todos },
-      join: { with: { user: users }, on: (columns) => Expr.eq(columns.todo.assigneeId, columns.user.id), kind: "left" },
+      join: {
+        with: { user: users },
+        on: (columns) => CollectionExpression.eq(columns.todo.assigneeId, columns.user.id),
+        kind: "left"
+      },
       orderBy: (columns) => [columns.todo.done, columns.todo.title],
       select: ({ todo, user }): typeof TodoItemSchema.Type => ({
         id: todo.id,

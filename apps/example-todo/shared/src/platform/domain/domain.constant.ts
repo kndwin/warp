@@ -1,22 +1,24 @@
-import * as Expr from "@warp/schema/expr"
 import { WarpGroup } from "@warp/schema/protocol"
 import * as Shape from "@warp/schema/shape"
-import * as Table from "@warp/schema/table"
 import { Schema } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "effect/http-api"
-import { Todo, TodoPatchSchema, TodoRejected, UserNotFound, UserSchema } from "./domain.schema.ts"
+import { TodoPatchSchema, TodoRejected, TodoRowSchema, UserNotFound, UserSchema } from "./domain.schema.ts"
 
-export const TodoTable = Table.make("todos", Todo, { primaryKey: "id", filterable: ["orgId", "done"] })
-
-export const TodoShape = Shape.make("todos", TodoTable, {
+export const TodoShape = Shape.make("todos", {
   params: { orgId: Schema.String },
-  where: (p) => Expr.eq(TodoTable.orgId, p.orgId),
-  columns: [TodoTable.id, TodoTable.orgId, TodoTable.assigneeId, TodoTable.title, TodoTable.done]
+  row: TodoRowSchema,
+  key: "id"
+})
+
+export const UserShape = Shape.make("users", {
+  params: { orgId: Schema.String },
+  row: UserSchema,
+  key: "id"
 })
 
 export const TodosGroup = HttpApiGroup.make("todos").add(
   HttpApiEndpoint.post("create", "/todos", {
-    payload: Todo.jsonCreate,
+    payload: TodoRowSchema,
     error: TodoRejected.pipe(HttpApiSchema.status(400))
   }),
   HttpApiEndpoint.patch("update", "/todos/:id", {
@@ -31,10 +33,6 @@ export const TodosGroup = HttpApiGroup.make("todos").add(
 )
 
 export const UsersGroup = HttpApiGroup.make("users").add(
-  HttpApiEndpoint.get("list", "/orgs/:orgId/users", {
-    params: { orgId: Schema.String },
-    success: Schema.Array(UserSchema)
-  }),
   HttpApiEndpoint.patch("rename", "/users/:id", {
     params: { id: Schema.String },
     payload: Schema.Struct({ name: Schema.String }),

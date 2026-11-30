@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "exactOptionalPropertyTypes": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  },
+  "include": [
+    "packages/server-qb/src",
+    "packages/server-qb/test",
+    "apps/example-issues/server/src",
+    "apps/example-issues/server/test",
+    "apps/example-issues/client/test"
+  ]
+}

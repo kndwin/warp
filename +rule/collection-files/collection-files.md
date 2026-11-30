@@ -5,24 +5,35 @@ server, and the layer that opens it. Code that reads or writes the collection as
 component asks for a `Command.Service`.
 
 ```ts
-export class TodosCollection extends DurableStreamCollection.Service<TodosCollection>()("example-todo/Todos", {
+export class TodoCollection extends DurableStreamCollection.Service<TodoCollection>()("example-todo/Todo", {
   shape: TodoShape
 }) {}
 
-// TodosCollection.layer({ orgId }) opens it; `yield* TodosCollection` is the open collection:
+export class UserCollection extends QueryCollection.Service<UserCollection>()("example-todo/User", {
+  shape: UserShape
+}) {}
+
+// TodoCollection.layer({ orgId }) opens it; `yield* TodoCollection` is the open collection:
 // insert, update, delete, get, rows, status, and the params it was opened with.
 ```
 
+Both kinds take a **shape contract** (`Shape.make(name, { params, row, key })` from the app's `shared` package):
+its params, its row Schema and its key. The contract says nothing about how the server stores the rows; the
+server implements it in a `*.shape.ts` (`+rule/shape-files/shape-files.md`). Changing a collection from live to
+request/response is changing `DurableStreamCollection.Service` to `QueryCollection.Service`.
+
 - Exports are collection services, made with `DurableStreamCollection.Service` or `QueryCollection.Service`, and
-  nothing else: no row types (`no-type-exports`). Code that needs a row writes `Shape.Row<typeof TodoShape>`. A plain definition (`makeDefinition`) is named `…Collection` too.
+  nothing else: no row types (`no-type-exports`). Code that needs a row writes `Shape.Row<typeof TodoShape>`. A plain definition (`makeDefinition`)
+  is named `…Collection` too.
 - Both kinds take the same options, so they read alike:
 
-  | option                             | `QueryCollection`         | `DurableStreamCollection`                        |
-  | :--------------------------------- | :------------------------ | :----------------------------------------------- |
-  | where rows come from               | `fetch(params)`, `getKey` | `shape` (its params and primary key)             |
-  | `persist`                          | `{ key(params), row }`    | `{ key(params) }`; the row Schema is the shape's |
-  | `onInsert`, `onUpdate`, `onDelete` | return the saved row      | return a `SettleStrategy`; default: `/mutations` |
-  | freshness                          | `refetchInterval`         | live; `settleTimeout` bounds a write's wait      |
+  | option                             | `QueryCollection`                                     | `DurableStreamCollection`                        |
+  | :--------------------------------- | :---------------------------------------------------- | :----------------------------------------------- |
+  | `shape`                            | params, row Schema and key                            | the same                                         |
+  | where rows come from               | Warp's snapshot endpoint, or your own `fetch(params)` | the shape's durable stream                       |
+  | `persist`                          | `{ key(params) }`                                     | `{ key(params) }`                                |
+  | `onInsert`, `onUpdate`, `onDelete` | return the saved row                                  | return a `SettleStrategy`; default: `/mutations` |
+  | freshness                          | `refetchInterval`                                     | live; `settleTimeout` bounds a write's wait      |
 
 - A durable-stream write is synced when the change it produced comes back on the stream. Each handler returns a
   `SettleStrategy` (`@warp/client/settle-strategy`) saying how to tell, and the collection waits for it before dropping
@@ -46,10 +57,10 @@ export class TodosCollection extends DurableStreamCollection.Service<TodosCollec
 
 ```ts good
 import * as QueryCollection from "@warp/client/query-collection"
+import { TagShape } from "@warp/rules-shared/domain"
 
 export class TagsCollection extends QueryCollection.Service<TagsCollection>()("rules/Tags", {
-  getKey: (tag: string) => tag,
-  fetch: () => null as never
+  shape: TagShape
 }) {}
 ```
 
@@ -57,18 +68,19 @@ export class TagsCollection extends QueryCollection.Service<TagsCollection>()("r
 
 ```ts bad
 import * as QueryCollection from "@warp/client/query-collection"
+import { TagShape } from "@warp/rules-shared/domain"
 
-export const tags = QueryCollection.makeDefinition({ getKey: (tag: string) => tag, fetch: () => null as never })
+export const tags = QueryCollection.makeDefinition({ shape: TagShape })
 ```
 
 ## ❌ a row type → collection-files/no-type-exports
 
 ```ts bad
 import * as QueryCollection from "@warp/client/query-collection"
+import { TagShape } from "@warp/rules-shared/domain"
 
 export class TagsCollection extends QueryCollection.Service<TagsCollection>()("rules/Tags", {
-  getKey: (tag: string) => tag,
-  fetch: () => null as never
+  shape: TagShape
 }) {}
 export type Tag = string
 ```

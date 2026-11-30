@@ -3,7 +3,7 @@ import * as DurableStreamCollection from "@warp/client/durable-stream-collection
 import { WarpClient } from "@warp/client/warp-client"
 import { SettleStrategy } from "@warp/client/settle-strategy"
 import { Effect, SubscriptionRef } from "effect"
-import { TodosCollection } from "../src/feature/todo/todo.collection.ts"
+import { TodoCollection } from "../src/feature/todo/todo.collection.ts"
 import { AppClient } from "../src/platform/api/app-client.service.ts"
 import { SqlClient } from "effect/sql"
 import { labels, openOrg, TodoApp, waitFor } from "./todo.fixture.ts"
@@ -62,7 +62,7 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
       const sql = yield* SqlClient.SqlClient
       const { org } = yield* openOrg("default-writes")
       const todos = yield* DurableStreamCollection.make(
-        DurableStreamCollection.makeDefinition({ shape: TodosCollection.definition.shape }),
+        DurableStreamCollection.makeDefinition({ shape: TodoCollection.definition.shape }),
         { orgId: org }
       )
       yield* waitFor(SubscriptionRef.changes(todos.status), (status) => status === "ready")
@@ -81,7 +81,7 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
       const { org } = yield* openOrg("no-match")
       const todos = yield* DurableStreamCollection.make(
         DurableStreamCollection.makeDefinition({
-          shape: TodosCollection.definition.shape,
+          shape: TodoCollection.definition.shape,
           settleTimeout: "200 millis",
           onUpdate: () => Effect.succeed(SettleStrategy.Match({ match: () => false }))
         }),
@@ -102,7 +102,7 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
       const { org } = yield* openOrg("settle-none")
       const todos = yield* DurableStreamCollection.make(
         DurableStreamCollection.makeDefinition({
-          shape: TodosCollection.definition.shape,
+          shape: TodoCollection.definition.shape,
           onUpdate: () => Effect.succeed(SettleStrategy.None())
         }),
         { orgId: org }
@@ -122,7 +122,7 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
       const api = yield* AppClient
       const todos = yield* DurableStreamCollection.make(
         DurableStreamCollection.makeDefinition({
-          shape: TodosCollection.definition.shape,
+          shape: TodoCollection.definition.shape,
           onUpdate: ({ key, patch }) =>
             api.todos.update({ params: { id: key }, payload: patch }).pipe(Effect.as(SettleStrategy.Key()))
         }),
@@ -143,7 +143,7 @@ layer(TodoApp, { timeout: "60 seconds", excludeTestServices: true })("todo app",
       const api = yield* AppClient
       const todos = yield* DurableStreamCollection.make(
         DurableStreamCollection.makeDefinition({
-          shape: TodosCollection.definition.shape,
+          shape: TodoCollection.definition.shape,
           settleTimeout: "500 millis",
           onUpdate: ({ key, patch }) =>
             api.todos.update({ params: { id: key }, payload: patch }).pipe(Effect.as(SettleStrategy.Values()))

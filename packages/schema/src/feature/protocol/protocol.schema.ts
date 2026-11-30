@@ -8,9 +8,9 @@ export const ShapeMessageSchema = Schema.Union([
 ])
 
 export const MutationSchema = Schema.Union([
-  Schema.TaggedStruct("insert", { table: Schema.String, value: Schema.Unknown }),
-  Schema.TaggedStruct("update", { table: Schema.String, key: Schema.String, patch: Schema.Unknown }),
-  Schema.TaggedStruct("delete", { table: Schema.String, key: Schema.String })
+  Schema.TaggedStruct("insert", { shape: Schema.String, value: Schema.Unknown }),
+  Schema.TaggedStruct("update", { shape: Schema.String, key: Schema.String, patch: Schema.Unknown }),
+  Schema.TaggedStruct("delete", { shape: Schema.String, key: Schema.String })
 ])
 
 export const ResolvedShapeSchema = Schema.Struct({ streamUrl: Schema.String, generation: Schema.Number })
