@@ -12,8 +12,8 @@ export const IssueTable = Table.make("issues", {
 })
 ```
 
-- Every export is a table named `…Table`, made with effect-qb's `Table.make(name, columns)`
-  (`table-files/effect-qb-table`).
+- Every export is a table named `…Table`, made with effect-qb's `Table.make(name, columns)`, optionally piped
+  through table options such as `Check.make(…)` (`table-files/effect-qb-table`).
 - Column names match the shape contract's row fields (`"projectId"`), so Warp can rebuild rows from `to_jsonb`.
 - Migrations are not hand-written: the app's `database` package runs `effectdb migrate generate` over
   `../server/src/**/*.table.ts` and commits the SQL it writes; `effectdb migrate up` applies it.

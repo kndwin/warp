@@ -9,8 +9,8 @@
   "include": [
     "packages/server-qb/src",
     "packages/server-qb/test",
-    "apps/example-issues/server/src",
-    "apps/example-issues/server/test",
-    "apps/example-issues/client/test"
+    "apps/issues/server-qb/src",
+    "apps/issues/server-qb/test",
+    "apps/issues/client/test"
   ]
 }

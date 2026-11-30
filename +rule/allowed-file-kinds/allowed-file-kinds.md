@@ -28,7 +28,8 @@ fails without one.
 | `main.ts`                                                                     | an app's entry (`apps/*` only)                        |                                                  |
 
 `src/platform/ui/` is owned by weft: `weft add` and `weft theme` write it, with weft's own file names,
-so lint, format and these rules skip it. Change a component there, or run `weft add --overwrite`.
+so lint, format and these rules skip it. Change a component there, or run `weft add --overwrite`. The same goes
+for `*.generated.ts`, written by a tool (reylo's `reylo generate typescript`): regenerate it, never edit it.
 
 Also:
 

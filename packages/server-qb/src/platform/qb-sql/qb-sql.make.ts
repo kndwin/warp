@@ -9,7 +9,7 @@ export const make = () =>
     const renderer = Pg.Renderer.make()
     const render = (plan: unknown) =>
       renderer.render(plan as never) as { readonly sql: string; readonly params: ReadonlyArray<unknown> }
-    const execute = <P extends Parameters<typeof renderer.render>[0]>(plan: P) => {
+    const execute = <P extends Query.QueryPlan<any, any, any, any, any, any, any, any, any, any>>(plan: P) => {
       const rendered = render(plan)
       return sql.unsafe<Query.ResultRow<P>>(rendered.sql, [...rendered.params])
     }

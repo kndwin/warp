@@ -5,23 +5,25 @@ filter is written, and so which rows a client with given params sees. The contra
 `params`, `row` and `key`) is shared and lives in a `*.shape.ts` in the app's `shared` package (`+rule/shape-files/shape-files.md`).
 
 ```ts
-export const TodoShapeSource = SqlShape.make(TodoShape, {
-  table: "todos",
-  where: (row, params) => CollectionExpression.eq(row.orgId, params.orgId)
+export const IssueShapeSource = SqlShape.make(IssueShape, {
+  table: "issues",
+  where: (row, params) => CollectionExpression.eq(row.projectId, params.projectId)
 })
 ```
 
 - Every export is a shape source named `…ShapeSource`, made by an adapter. Adapters:
 
-  | adapter                       | package                    | filter                                                                      |
-  | :---------------------------- | :------------------------- | :-------------------------------------------------------------------------- |
-  | `SqlShape.make(shape, { … })` | `@warp/server/sql-shape`   | `where: (row, params) => CollectionExpression`, typed by the contract's row |
-  |                               |                            | or `whereSql: (sql, params) => sql\`…\``, a raw `Statement` fragment        |
-  | `QbShape.make(shape, { … })`  | `@warp/server-qb/qb-shape` | `where: (params) => Query.eq(Table.column, …)`, over an effect-qb table     |
+  | adapter                         | package                          | filter                                                                      |
+  | :------------------------------ | :------------------------------- | :-------------------------------------------------------------------------- |
+  | `SqlShape.make(shape, { … })`   | `@warp/server/sql-shape`         | `where: (row, params) => CollectionExpression`, typed by the contract's row |
+  |                                 |                                  | or `whereSql: (sql, params) => sql\`…\``, a raw `Statement` fragment        |
+  | `QbShape.make(shape, { … })`    | `@warp/server-qb/qb-shape`       | `where: (params) => Query.eq(Table.column, …)`, over an effect-qb table     |
+  | `ReyloShape.make(shape, { … })` | `@warp/server-reylo/reylo-shape` | `query: issuesByProject`, a `.sql` file typed by reylo (any Standard Query) |
 
-  `QbShape` also checks at compile time that the contract's row fits the table.
+  `QbShape` also checks at compile time that the contract's row fits the table, and `ReyloShape` that the query's
+  params and rows fit the contract.
 
-- The server lists its sources once, `ShapeSources.layer([TodoShapeSource, UserShapeSource])`, and Warp's
+- The server lists its sources once, `ShapeSources.layer([IssueShapeSource, MemberShapeSource])`, and Warp's
   outbox migration installs its trigger on each source's table.
 - Warp only talks to a source through `ShapeSource` (`snapshot`, `matches`, `writes`), so sources from different
   adapters mix in one app. Fan-out asks each source which changed rows match, so filters keep their database's own

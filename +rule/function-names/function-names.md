@@ -14,8 +14,8 @@ names are allowed. Read a call site and you know what it does without opening th
 | `*.schema.ts`           | every export is a Schema named `…Schema`                          | `ShapeMessageSchema`                                                                                   |
 | `*.collection.ts`       | every export is a collection definition named `…Collection`       | `TodoCollection`, `UserCollection`                                                                     |
 | `*.table.ts`            | every export is an effect-qb table named `…Table`                 | `IssueTable`, `MemberTable`                                                                            |
-| `*.shape.ts`            | every export is a shape contract named `…Shape`                   | `TodoShape`, `IssueShape`                                                                              |
-| `*.shape-source.ts`     | every export is a shape source named `…ShapeSource`               | `TodoShapeSource`, `IssueShapeSource`                                                                  |
+| `*.shape.ts`            | every export is a shape contract named `…Shape`                   | `IssueShape`, `MemberShape`                                                                            |
+| `*.shape-source.ts`     | every export is a shape source named `…ShapeSource`               | `IssueShapeSource`, `MemberShapeSource`                                                                |
 | `*.http-api.ts`         | every export is an HttpApi group or API, `…Group` or `…Api`       | `TodosGroup`, `AppApi`                                                                                 |
 | `*.collection-query.ts` | every export is a collection query named `…CollectionQuery`       | `TodoItemsCollectionQuery`                                                                             |
 | `*.migration.ts`        | every export is a migration Effect named `…Migration`             | `CreateTodosMigration`                                                                                 |

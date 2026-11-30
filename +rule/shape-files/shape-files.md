@@ -5,9 +5,9 @@ with no word about storage. Both sides import it: collections on the client, sha
 (`+rule/shape-source-files/shape-source-files.md`).
 
 ```ts
-export const TodoShape = Shape.make("todos", {
-  params: { orgId: Schema.String },
-  row: TodoRowSchema,
+export const IssueShape = Shape.make("issues", {
+  params: { projectId: Schema.String },
+  row: IssueRowSchema,
   key: "id"
 })
 ```

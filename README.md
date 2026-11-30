@@ -22,84 +22,103 @@ pnpm run ci   # format, lint, typecheck, test and rule tests
 ## Shapes are contracts
 
 A shape is a contract, declared once in an app's `shared` package (`domain.shape.ts`, next to `domain.http-api.ts`
-and `domain.schema.ts`) and used by both sides: a name, a params Schema,
-a row Schema and a key. It says nothing about storage.
+and `domain.schema.ts`) and used by both sides: a name, a params Schema, a row Schema and a key. It says nothing
+about storage.
 
 ```ts
-export const TodoShape = Shape.make("todos", { params: { orgId: Schema.String }, row: TodoRowSchema, key: "id" })
+export const IssueShape = Shape.make("issues", { params: { projectId: Schema.String }, row: IssueRowSchema, key: "id" })
 ```
 
 - **Client.** Both collection kinds take a contract. `DurableStreamCollection` follows its durable stream;
   `QueryCollection` reads Warp's snapshot endpoint (`POST /warp/shapes/:name/rows`), or your own `fetch`, and
   refetches. Switching a collection between live and request/response is switching the class.
-- **Server.** A `*.shape-source.ts` implements the contract with an adapter, and `ShapeSources.layer([...])` lists them.
-  Warp only talks to a `ShapeSource`: its table, `snapshot(params)`, `matches(params, rows)` and optional `writes`.
+- **Server.** A `*.shape-source.ts` implements the contract with an adapter, and `ShapeSources.layer([...])` lists
+  them. Warp only talks to a `ShapeSource`: its table, `snapshot(params)`, `matches(params, rows)` and optional
+  `writes`.
 
-  | adapter         | package                    | filter                                                                 |
-  | :-------------- | :------------------------- | :--------------------------------------------------------------------- |
-  | `SqlShape.make` | `@warp/server/sql-shape`   | `where: (row, params) => CollectionExpression…`, typed by the contract |
-  |                 |                            | or `whereSql: (sql, params) => sql\`…\``, a raw `Statement` fragment   |
-  | `QbShape.make`  | `@warp/server-qb/qb-shape` | `where: (params) => Query.eq(IssueTable.projectId, …)`, over effect-qb |
+  | adapter           | package                          | filter                                                                 |
+  | :---------------- | :------------------------------- | :--------------------------------------------------------------------- |
+  | `SqlShape.make`   | `@warp/server/sql-shape`         | `where: (row, params) => CollectionExpression…`, typed by the contract |
+  |                   |                                  | or `whereSql: (sql, params) => sql\`…\``, a raw `Statement` fragment   |
+  | `QbShape.make`    | `@warp/server-qb/qb-shape`       | `where: (params) => Query.eq(IssueTable.projectId, …)`, over effect-qb |
+  | `ReyloShape.make` | `@warp/server-reylo/reylo-shape` | a `.sql` file typed by [reylo](https://reylo.dev): `issuesByProject`   |
 
-  `QbShape` also checks at compile time that the contract's row fits the table. Sources from different adapters mix
-  in one app; a later adapter (Kysely, a non-SQL source) only has to provide the same four things.
+  `QbShape` checks at compile time that the contract's row fits the table; `ReyloShape` checks that the query's
+  params and rows fit the contract, from the types reylo infers against a live database. Sources from different
+  adapters mix in one app; another adapter only has to provide the same four things.
 
-- **Writes** go through the app's own HttpApi or, for a collection with no handlers, through Warp's `/mutations`,
-  which is addressed by shape and applied by that source's `writes`.
+- **Writes** go through the app's own HttpApi or, for a write with no handler, through Warp's `/mutations`, which is
+  addressed by shape and applied by that source's `writes`.
 
-## Run the examples
+## The example: one issue tracker, three servers
 
-Each server needs Postgres (`DATABASE_URL`). It migrates, seeds a `demo` org or workspace, and starts a
-durable-streams server next to its API. Each client's Vite dev server proxies `/api` and `/streams`, so the browser
-talks to one origin.
+`apps/issues` is one app: a `shared` contract, one effect-ui `client`, and three servers that implement the same
+contract with a different stack each. The client can't tell them apart; its test suite runs unchanged against all
+three (`client/test/issues.test.ts`, over `servers.fixture.ts`).
+
+| server         | shape sources                                                                      | tables and migrations                                                            | handlers (`issues.update`, `members.list`, `members.rename`) |
+| :------------- | :--------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- | :----------------------------------------------------------- |
+| `server-sql`   | `SqlShape`: `CollectionExpression` for issues and projects, `whereSql` for members | hand-written `*.migration.ts`, run by effect's `Migrator`                        | `sql`, `sql.update`, `SqlSchema`                             |
+| `server-qb`    | `QbShape` for issues and projects, `SqlShape` `whereSql` for members               | effect-qb `*.table.ts`; effect-db generates and applies `database-qb/migrations` | effect-qb plans run through `QbSql`                          |
+| `server-reylo` | `ReyloShape` over `.sql` files for all three                                       | `reylo/schema.sql`; reylo writes, locks and deploys `reylo/migrations`           | reylo `.sql` queries run through `ReyloSql`                  |
+
+Each server's own `Migrator` also installs Warp's outbox trigger, which neither effect-db nor reylo manages.
+
+The client mixes the collection kinds over the three contracts:
+
+| shape    | client collection                                    | writes                                                                                                                                           |
+| :------- | :--------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------- |
+| issues   | `DurableStreamCollection`                            | update through the app's HttpApi (the server trims titles), settled with `Key()`; insert and delete through Warp's `/mutations`, settled by txid |
+| projects | `QueryCollection`, Warp's snapshot endpoint          | none                                                                                                                                             |
+| members  | `QueryCollection`, `fetch` through the app's HttpApi | rename through the app's HttpApi                                                                                                                 |
+
+`members` has an `email` column the contract leaves out, so it is never sent: a source's rows are decoded with the
+contract's row Schema before they go on the wire.
 
 ```bash
-pnpm --filter @warp/example-todo-server dev     # API :3000, streams :4437, DATABASE_URL …/warp
-pnpm --filter @warp/example-todo-client dev     # http://localhost:5173
+pnpm --filter @warp/issues-server-sql dev     # API :3000, streams :4437, DATABASE_URL …/warp_issues_sql
+pnpm --filter @warp/issues-server-qb dev      # effectdb migrate up first; API :3001, streams :4438, …/warp_issues_qb
+pnpm --filter @warp/issues-server-reylo dev   # reylo migrate deploy first; API :3002, streams :4439, …/warp_issues_reylo
+pnpm --filter @warp/issues-client dev         # http://localhost:5173, proxied to :3000 / :4437
 ```
 
-```bash
-pnpm --filter @warp/example-issues-server dev   # runs effectdb migrate up first; API :3001, streams :4438, DATABASE_URL …/warp_issues
-pnpm --filter @warp/example-issues-client dev   # http://localhost:5174
-```
+Point the client at another server with `WARP_API_URL` and `WARP_STREAMS_URL` (for example
+`WARP_API_URL=http://127.0.0.1:3002 WARP_STREAMS_URL=http://127.0.0.1:4439`).
 
-The two apps use a different mix of the layers:
+**effect-db.** `apps/issues/database-qb` runs `effectdb migrate generate` over `../server-qb/src/**/*.table.ts` and
+commits the SQL it writes; `effectdb migrate up` applies it. effect-db 0.24 requires effect 4.0 (it imports
+`effect/Crypto`, which 4.1 moved), so that package pins effect 4.0.0 on its own, and `pnpm-workspace.yaml` pins
+`@effect/platform-node-shared` to 4.0.0 under it; it reads the server's tables, built on 4.1.7, without trouble.
 
-| app    | shape    | server source                             | client collection                      | writes                                   |
-| :----- | :------- | :---------------------------------------- | :------------------------------------- | :--------------------------------------- |
-| todo   | todos    | `SqlShape`, `CollectionExpression` filter | `DurableStreamCollection`              | app HttpApi; settle `Values()` / `Key()` |
-| todo   | users    | `SqlShape`, raw `whereSql`                | `QueryCollection`, Warp snapshot       | app HttpApi (`rename`)                   |
-| issues | issues   | `QbShape` over an effect-qb table         | `DurableStreamCollection`, no handlers | Warp `/mutations`, settled by txid       |
-| issues | projects | `QbShape`                                 | `QueryCollection`, Warp snapshot       | none                                     |
-| issues | members  | `SqlShape`, raw `whereSql`                | `QueryCollection`, app HttpApi fetch   | none                                     |
+**reylo.** `server-reylo/reylo/schema.sql` is the schema; `reylo migrate new` writes the migration, `reylo migrate
+dev` applies and locks it, and `reylo migrate deploy` applies it elsewhere (the server's `predev`, and the tests).
+Queries are `.sql` files next to their feature; `pnpm --filter @warp/issues-server-reylo generate` runs `reylo
+generate typescript` into `src/platform/query/query.generated.ts`, typed against a dev database. reylo queries
+implement Standard Query (`text`, `encode`, `output`), so `ReyloSql` runs them through `effect/sql`, inside Warp's
+transactions, rather than through a second driver. For fan-out, `ReyloShape` prepends a CTE named after the table
+that holds the changed rows, so the query's own text decides which match; a CTE rather than a temporary table, since
+the driver reuses prepared statements and Postgres doesn't replan one when a temporary table starts shadowing a name.
+reylo declares Node 24; its CLI and runtime work here on Node 22.
 
-The todo server runs hand-written SQL migrations with effect's `Migrator` (`*.migration.ts` per feature). The issues
-app declares its tables in effect-qb (`*.table.ts`) and lets [effect-db](https://github.com/relsunkaev/effect-qb)
-manage them: `apps/example-issues/database` runs `effectdb migrate generate` over `../server/src/**/*.table.ts` and
-commits the SQL it writes (`migrations/0001_create_tables.sql`), and `effectdb migrate up` applies it. effect-db
-doesn't own triggers, so the issues server's own `Migrator` only installs Warp's outbox. effect-db requires effect
-4.0 (it imports `effect/Crypto`, which 4.1 moved), so the `database` package pins effect 4.0.0 on its own; it reads
-the server's tables, built on 4.1.7, without trouble. Handlers are plain `effect/sql`
-(`sql`, `sql.insert`, `sql.update`, `SqlSchema`). The todo server trims titles on update, which is why its `onUpdate`
-settles with `Key()`. `users` has a `passwordHash` column and `members` an `email` column that the contracts leave out,
-so neither is ever sent: a source's rows are decoded with the contract's row Schema before they go on the wire.
-
-The clients are [effect-ui](https://github.com/Effect-TS/ui) apps styled with [weft](https://github.com/kndwin/weft)
+The client is an [effect-ui](https://github.com/Effect-TS/ui) app styled with [weft](https://github.com/kndwin/weft)
 v0.0.14. `weft add` and `weft theme` wrote `client/src/platform/ui/`; that folder is weft's, so lint and format skip
-it. Each screen follows weft's component parts (`*.{schema,update,view,command,subscription,component}.ts`), streams a
-`CollectionQuery` (a pipe of `from`, `leftJoin`, `orderBy` and `select`) that joins two collections on the client, and calls `insert` and `update` on collection services through
-`Command.Service`s. Collections persist to OPFS, so a reload with the server down still shows the last synced rows.
-`weft install` doesn't add `@weft/engine-html-css`, which the Vite plugin needs, so each client lists it itself.
+it, as they skip `*.generated.ts`. The board follows weft's component parts
+(`*.{schema,update,view,command,subscription,component}.ts`), streams a `CollectionQuery` (a pipe of `from`,
+`leftJoin`, `orderBy` and `select`) that joins issues with members on the client, and calls `insert` and `update` on
+collection services through `Command.Service`s. Collections persist to OPFS, so a reload with the server down still
+shows the last synced rows. `weft install` doesn't add `@weft/engine-html-css`, which the Vite plugin needs, so the
+client lists it itself.
 
 ## Packages
 
-| package           | what it is                                                                                             |
-| :---------------- | :----------------------------------------------------------------------------------------------------- |
-| `@warp/schema`    | `Shape` contracts, the `CollectionExpression` filter language and its two compilers, the sync protocol |
-| `@warp/server`    | `ShapeSource` and `ShapeSources`, the `SqlShape` adapter, the outbox trigger, shape streams, mutations |
-| `@warp/server-qb` | the `QbShape` adapter and `QbSql` (render effect-qb plans for Postgres, run them through `effect/sql`) |
-| `@warp/client`    | `DurableStreamCollection`, `QueryCollection`, optimistic writes, `CollectionQuery` (client join)       |
-| `apps/example-*`  | the two examples above, each as `shared`, `server` and `client`                                        |
+| package              | what it is                                                                                                            |
+| :------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| `@warp/schema`       | `Shape` contracts, the `CollectionExpression` filter language and its two compilers, the sync protocol                |
+| `@warp/server`       | `ShapeSource` and `ShapeSources`, the `SqlShape` adapter, the outbox trigger, shape streams, mutations                |
+| `@warp/server-qb`    | the `QbShape` adapter and `QbSql` (render effect-qb plans for Postgres, run them through `effect/sql`)                |
+| `@warp/server-reylo` | the `ReyloShape` adapter and `ReyloSql` (run any Standard Query, such as a reylo `.sql` import, through `effect/sql`) |
+| `@warp/client`       | `DurableStreamCollection`, `QueryCollection`, optimistic writes, `CollectionQuery` (client join)                      |
+| `apps/example-*`     | the two examples above, each as `shared`, `server` and `client`                                                       |
 
 effect-qb 0.24 declares `effect >=4.0 <4.1`; `pnpm-workspace.yaml` allows 4.1, and the examples' tests run on 4.1.7.
 It also pins `@effect/platform-node-shared` to 4.0.0 under effect-db's `@effect/platform-node`, which would otherwise

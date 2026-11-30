@@ -110,4 +110,4 @@ export const allowed = fileKinds
   )
   .join(", ")
 
-export const skipped = /(^|\/)(node_modules|vendor|dist|\.git|platform\/ui)\//
+export const skipped = /((^|\/)(node_modules|vendor|dist|\.git|platform\/ui)\/|\.generated\.ts$)/

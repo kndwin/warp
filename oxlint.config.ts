@@ -4,7 +4,7 @@ import { ruleIds } from "./tools/lint/src/feature/oxlint/plugin.build.ts"
 export default defineConfig({
   plugins: ["typescript", "unicorn", "oxc", "import"],
   categories: { correctness: "error", suspicious: "warn" },
-  ignorePatterns: ["vendor/**", "**/dist/**", "**/node_modules/**", "**/src/platform/ui/**"],
+  ignorePatterns: ["vendor/**", "**/dist/**", "**/node_modules/**", "**/src/platform/ui/**", "**/*.generated.ts"],
   jsPlugins: ["./tools/lint/src/feature/oxlint/plugin.build.ts"],
   rules: {
     "typescript/no-explicit-any": "off",

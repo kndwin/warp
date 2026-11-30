@@ -46,7 +46,7 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
 
-  apps/example-issues/client:
+  apps/issues/client:
     dependencies:
       '@effect/ui':
         specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4
@@ -57,7 +57,7 @@ importers:
       '@warp/client':
         specifier: workspace:*
         version: link:../../../packages/client
-      '@warp/example-issues-shared':
+      '@warp/issues-shared':
         specifier: workspace:*
         version: link:../shared
       '@warp/schema':
@@ -85,9 +85,15 @@ importers:
       '@effect/vitest':
         specifier: 4.1.7
         version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)))
-      '@warp/example-issues-server':
+      '@warp/issues-server-qb':
         specifier: workspace:*
-        version: link:../server
+        version: link:../server-qb
+      '@warp/issues-server-reylo':
+        specifier: workspace:*
+        version: link:../server-reylo
+      '@warp/issues-server-sql':
+        specifier: workspace:*
+        version: link:../server-sql
       '@warp/server':
         specifier: workspace:*
         version: link:../../../packages/server
@@ -104,7 +110,7 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
 
-  apps/example-issues/database:
+  apps/issues/database-qb:
     dependencies:
       effect:
         specifier: 4.0.0
@@ -116,7 +122,7 @@ importers:
         specifier: 0.24.2
         version: 0.24.2(effect@4.0.0)
 
-  apps/example-issues/server:
+  apps/issues/server-qb:
     dependencies:
       '@effect/platform-node':
         specifier: 4.1.7
@@ -124,7 +130,7 @@ importers:
       '@effect/sql-pg':
         specifier: 4.1.7
         version: 4.1.7(effect@4.1.7)
-      '@warp/example-issues-shared':
+      '@warp/issues-shared':
         specifier: workspace:*
         version: link:../shared
       '@warp/schema':
@@ -150,74 +156,34 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
 
-  apps/example-issues/shared:
+  apps/issues/server-reylo:
     dependencies:
-      '@warp/schema':
-        specifier: workspace:*
-        version: link:../../../packages/schema
-      effect:
+      '@effect/platform-node':
         specifier: 4.1.7
-        version: 4.1.7
-
-  apps/example-todo/client:
-    dependencies:
-      '@effect/ui':
-        specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7)
-      '@effect/ui-kit':
-        specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7)
-      '@warp/client':
-        specifier: workspace:*
-        version: link:../../../packages/client
-      '@warp/example-todo-shared':
+        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
+      '@effect/sql-pg':
+        specifier: 4.1.7
+        version: 4.1.7(effect@4.1.7)
+      '@warp/issues-shared':
         specifier: workspace:*
         version: link:../shared
       '@warp/schema':
         specifier: workspace:*
         version: link:../../../packages/schema
-      '@weft/design-system':
-        specifier: https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b
-        version: https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)
-      '@weft/engine-html-css':
-        specifier: https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b
-        version: https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7))
-      effect:
-        specifier: 4.1.7
-        version: 4.1.7
-    devDependencies:
-      '@effect/platform-node':
-        specifier: 4.1.7
-        version: 4.1.7(effect@4.1.7)(redis@6.4.0)
-      '@effect/sql-pg':
-        specifier: 4.1.7
-        version: 4.1.7(effect@4.1.7)
-      '@effect/ui-devtools':
-        specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4
-        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7)
-      '@effect/vitest':
-        specifier: 4.1.7
-        version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)))
-      '@warp/example-todo-server':
-        specifier: workspace:*
-        version: link:../server
       '@warp/server':
         specifier: workspace:*
         version: link:../../../packages/server
-      '@weft/cli':
-        specifier: https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b
-        version: https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(redis@6.4.0)(vite@8.4.0(@types/node@22.20.7))
-      '@weft/vite':
-        specifier: https://pkg.pr.new/kndwin/weft/@weft/vite@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b
-        version: https://pkg.pr.new/kndwin/weft/@weft/vite@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7))
-      vite:
-        specifier: 8.4.0
-        version: 8.4.0(@types/node@22.20.7)
-      vitest:
-        specifier: 5.1.2
-        version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
+      '@warp/server-reylo':
+        specifier: workspace:*
+        version: link:../../../packages/server-reylo
+      effect:
+        specifier: 4.1.7
+        version: 4.1.7
+      reylo:
+        specifier: 0.9.0
+        version: 0.9.0
 
-  apps/example-todo/server:
+  apps/issues/server-sql:
     dependencies:
       '@effect/platform-node':
         specifier: 4.1.7
@@ -225,7 +191,7 @@ importers:
       '@effect/sql-pg':
         specifier: 4.1.7
         version: 4.1.7(effect@4.1.7)
-      '@warp/example-todo-shared':
+      '@warp/issues-shared':
         specifier: workspace:*
         version: link:../shared
       '@warp/schema':
@@ -237,15 +203,8 @@ importers:
       effect:
         specifier: 4.1.7
         version: 4.1.7
-    devDependencies:
-      '@effect/vitest':
-        specifier: 4.1.7
-        version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)))
-      vitest:
-        specifier: 5.1.2
-        version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
 
-  apps/example-todo/shared:
+  apps/issues/shared:
     dependencies:
       '@warp/schema':
         specifier: workspace:*
@@ -332,6 +291,18 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7))
+
+  packages/server-reylo:
+    dependencies:
+      '@warp/schema':
+        specifier: workspace:*
+        version: link:../schema
+      '@warp/server':
+        specifier: workspace:*
+        version: link:../server
+      effect:
+        specifier: 4.1.7
+        version: 4.1.7
 
 packages:
 
@@ -926,6 +897,46 @@ packages:
     peerDependencies:
       '@redis/client': ^6.4.0
 
+  '@reylosql/engine-darwin-arm64@0.9.0':
+    resolution: {integrity: sha512-6Mjxduoj3XaX5A51Jpzh83V2dX22dH7mz3kl8kRZiqyjqYqVaS0VNk6kmGulOyiUvfmcdB0frENBAIUJ1nRbZg==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@reylosql/engine-darwin-x64@0.9.0':
+    resolution: {integrity: sha512-j+mEZhWDXOyJAJhT2ZomFdDQ4ADuVboFEHN9cv72QQIU5WadoeUoPhzu96FAhNp0VxTvCPwZBymzXl/P4TRKzw==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@reylosql/engine-linux-arm64-musl@0.9.0':
+    resolution: {integrity: sha512-lqkjbaoUO4wWMtG73YGx72k3vWo7AJQQi6+1nB8nmXIG5jKmo2Li1XVaR1EbaKtN0+DCzGNSRQvzuCYVjJYwqw==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@reylosql/engine-linux-arm64@0.9.0':
+    resolution: {integrity: sha512-iZ4ex0THluHEjR/I8XHF9fKh2UiD/H8vlmGbof3Ygrh72jDxBl9RzU1JWDnDXqxNYqgn6uQAFIFFuTl4G04cqg==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@reylosql/engine-linux-x64-musl@0.9.0':
+    resolution: {integrity: sha512-EhemkpZSISYEjT/GcQcbgHci5qurXtBAWxnVm4P2FsZbJOCvhH39fY6eDtMYC8X/gNPMwERCfE+eRG/5Rn/gww==}
+    cpu: [x64]
+    os: [linux]
+
+  '@reylosql/engine-linux-x64@0.9.0':
+    resolution: {integrity: sha512-VOmP50lBDcFOt7qi2VAk//mLKRJL8C/mq1fOAW+5MKerBp0jfa1WyQjbFb7bXJyWW2Nu81RSoJ5kZ7Rp6b+NSw==}
+    cpu: [x64]
+    os: [linux]
+
+  '@reylosql/engine-win32-arm64@0.9.0':
+    resolution: {integrity: sha512-ONalR79kZGZ93nNDDpDM3Ub1z4dFKltW0jiETQ7nRgjiJXC/B70idMtIFY7H75JJJ4zSnbp4m0tOMAg0c1S4FQ==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@reylosql/engine-win32-x64@0.9.0':
+    resolution: {integrity: sha512-mcWqJQqNXtEyhKgGnacB2SKiSXziyC9qy0OnTQ2IUH0AVvEWqRQDpqULkxS5++Tayu1q3+/f636cd/WVX+ZhAw==}
+    cpu: [x64]
+    os: [win32]
+
   '@rolldown/binding-android-arm-eabi@1.3.4':
     resolution: {integrity: sha512-xCW8CkL/ualx/SbYqeG9iK87lJCZGDQ0soE+kaORJ0Bd+pHALyE4qK7BStmEAyYWLEzZ3/biSIpA6/7GDFvzIg==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -1493,6 +1504,16 @@ packages:
     resolution: {integrity: sha512-TTlYpa+OL+vMMNG24xSlQGEJ3B/RzEfUlLct7b5G/ytav+wPrplCpVMFuwzXbkecJrb6IYo1iFb0S9v37754mg==}
     engines: {node: '>=0.12'}
 
+  reylo@0.9.0:
+    resolution: {integrity: sha512-0ghvkfAAw5/yEb8oYjfkFN5Hwzo8Qepup0vFPi1MgmDE4bSBBe0b9vtOWV36OUmFoTe8vZD7RdXU4x0CqwP3TA==}
+    engines: {node: '>=24'}
+    hasBin: true
+    peerDependencies:
+      slonik: '>=49.12.0'
+    peerDependenciesMeta:
+      slonik:
+        optional: true
+
   rolldown@1.3.4:
     resolution: {integrity: sha512-p2rq4bfBmF0M6yaR8+A89fbkBQynZI2fxUW4G07eq9kpctAkpo7q5BZ4X4Mo4XZ7HHROu33cX9PeopUFN6u+2Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -2032,6 +2053,30 @@ snapshots:
     dependencies:
       '@redis/client': 6.4.0
 
+  '@reylosql/engine-darwin-arm64@0.9.0':
+    optional: true
+
+  '@reylosql/engine-darwin-x64@0.9.0':
+    optional: true
+
+  '@reylosql/engine-linux-arm64-musl@0.9.0':
+    optional: true
+
+  '@reylosql/engine-linux-arm64@0.9.0':
+    optional: true
+
+  '@reylosql/engine-linux-x64-musl@0.9.0':
+    optional: true
+
+  '@reylosql/engine-linux-x64@0.9.0':
+    optional: true
+
+  '@reylosql/engine-win32-arm64@0.9.0':
+    optional: true
+
+  '@reylosql/engine-win32-x64@0.9.0':
+    optional: true
+
   '@rolldown/binding-android-arm-eabi@1.3.4':
     optional: true
 
@@ -2545,6 +2590,17 @@ snapshots:
       - '@opentelemetry/api'
 
   ret@0.1.15: {}
+
+  reylo@0.9.0:
+    optionalDependencies:
+      '@reylosql/engine-darwin-arm64': 0.9.0
+      '@reylosql/engine-darwin-x64': 0.9.0
+      '@reylosql/engine-linux-arm64': 0.9.0
+      '@reylosql/engine-linux-arm64-musl': 0.9.0
+      '@reylosql/engine-linux-x64': 0.9.0
+      '@reylosql/engine-linux-x64-musl': 0.9.0
+      '@reylosql/engine-win32-arm64': 0.9.0
+      '@reylosql/engine-win32-x64': 0.9.0
 
   rolldown@1.3.4:
     dependencies:

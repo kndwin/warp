@@ -1,0 +1,6 @@
+# On a conflict, keep main's and run reylo migrate dev
+version: 1
+schema: 7dfa7a42
+migrations:
+  - name: 20261130112659_create_tables.sql
+    checksum: fb0992c4

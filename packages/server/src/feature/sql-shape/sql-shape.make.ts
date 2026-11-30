@@ -17,6 +17,33 @@ type Where<S extends Shape.Any> =
     }
   | { readonly whereSql: (sql: Statement.Constructor, params: Shape.Params<S>) => Statement.Fragment }
 
+export const makeWrites = <S extends Shape.Any>(shape: S, table: string) =>
+  Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient
+    const encodeRow = Schema.encodeEffect(shape.row) as (
+      row: unknown
+    ) => Effect.Effect<{ readonly [field: string]: unknown }, Schema.SchemaError>
+    const key = sql(shape.key)
+    const writes: ShapeSource.Writes<S> = {
+      insert: (row) =>
+        encodeRow(row).pipe(
+          Effect.orDie,
+          Effect.flatMap((encoded) => sql`INSERT INTO ${sql(table)} ${sql.insert(encoded)}`),
+          Effect.asVoid
+        ),
+      update: (id, patch) =>
+        Effect.gen(function* () {
+          if (Object.keys(patch).length === 0) {
+            return
+          }
+          yield* sql`UPDATE ${sql(table)} SET ${sql.update(Object.fromEntries(Object.entries(patch)))} WHERE ${key} = ${id}`
+        }),
+      delete: (id) => sql`DELETE FROM ${sql(table)} WHERE ${key} = ${id}`.pipe(Effect.asVoid)
+    }
+
+    return writes
+  })
+
 export const make = <S extends Shape.Any>(shape: S, options: { readonly table: string } & Where<S>) =>
   Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
@@ -24,10 +51,6 @@ export const make = <S extends Shape.Any>(shape: S, options: { readonly table: s
     const encodeParams = Schema.encodeEffect(shape.params) as (
       params: Shape.Params<S>
     ) => Effect.Effect<typeof ParamsSchema.Type, Schema.SchemaError>
-    const encodeRow = Schema.encodeEffect(shape.row) as (
-      row: unknown
-    ) => Effect.Effect<{ readonly [field: string]: unknown }, Schema.SchemaError>
-
     const filter = (params: Shape.Params<S>): Effect.Effect<Statement.Fragment> => {
       if ("whereSql" in options) {
         return Effect.succeed(options.whereSql(sql, params))
@@ -65,23 +88,7 @@ export const make = <S extends Shape.Any>(shape: S, options: { readonly table: s
       return rows.map((_, i) => hit.has(i))
     })
 
-    const key = sql(shape.key)
-    const writes: ShapeSource.Writes<S> = {
-      insert: (row) =>
-        encodeRow(row).pipe(
-          Effect.orDie,
-          Effect.flatMap((encoded) => sql`INSERT INTO ${sql(table)} ${sql.insert(encoded)}`),
-          Effect.asVoid
-        ),
-      update: (id, patch) =>
-        Effect.gen(function* () {
-          if (Object.keys(patch).length === 0) {
-            return
-          }
-          yield* sql`UPDATE ${sql(table)} SET ${sql.update(Object.fromEntries(Object.entries(patch)))} WHERE ${key} = ${id}`
-        }),
-      delete: (id) => sql`DELETE FROM ${sql(table)} WHERE ${key} = ${id}`.pipe(Effect.asVoid)
-    }
+    const writes = yield* makeWrites(shape, table)
 
     return ShapeSource.make({ shape, table, snapshot, matches, writes })
   })

@@ -5,15 +5,15 @@ server, and the layer that opens it. Code that reads or writes the collection as
 component asks for a `Command.Service`.
 
 ```ts
-export class TodoCollection extends DurableStreamCollection.Service<TodoCollection>()("example-todo/Todo", {
-  shape: TodoShape
+export class IssueCollection extends DurableStreamCollection.Service<IssueCollection>()("issues/Issue", {
+  shape: IssueShape
 }) {}
 
-export class UserCollection extends QueryCollection.Service<UserCollection>()("example-todo/User", {
-  shape: UserShape
+export class MemberCollection extends QueryCollection.Service<MemberCollection>()("issues/Member", {
+  shape: MemberShape
 }) {}
 
-// TodoCollection.layer({ orgId }) opens it; `yield* TodoCollection` is the open collection:
+// IssueCollection.layer({ projectId }) opens it; `yield* IssueCollection` is the open collection:
 // insert, update, delete, get, rows, status, and the params it was opened with.
 ```
 
@@ -24,7 +24,7 @@ contract lives in a `*.shape.ts` (`+rule/shape-files/shape-files.md`) and the se
 request/response is changing `DurableStreamCollection.Service` to `QueryCollection.Service`.
 
 - Exports are collection services, made with `DurableStreamCollection.Service` or `QueryCollection.Service`, and
-  nothing else: no row types (`no-type-exports`). Code that needs a row writes `Shape.Row<typeof TodoShape>`. A plain definition (`makeDefinition`)
+  nothing else: no row types (`no-type-exports`). Code that needs a row writes `Shape.Row<typeof IssueShape>`. A plain definition (`makeDefinition`)
   is named `…Collection` too.
 - Both kinds take the same options, so they read alike:
 

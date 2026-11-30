@@ -6,8 +6,8 @@ import * as RuleModule from "../../tools/lint/src/platform/rule-module/rule-modu
 const isTableMake = (init: any): boolean =>
   init?.type === "CallExpression" &&
   init.callee?.type === "MemberExpression" &&
-  init.callee.object?.name === "Table" &&
-  init.callee.property?.name === "make"
+  ((init.callee.object?.name === "Table" && init.callee.property?.name === "make") ||
+    (init.callee.property?.name === "pipe" && isTableMake(init.callee.object)))
 
 export default RuleModule.make(import.meta.url, {
   "effect-qb-table": Rule.define({
