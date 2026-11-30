@@ -5,6 +5,7 @@ import {
   Deferred,
   type Duration,
   Effect,
+  Exit,
   Layer,
   Match,
   Option,
@@ -99,6 +100,18 @@ export const make = <S extends Shape.Any, R = never>(
       readonly done: Deferred.Deferred<void>
     }>()
     let seq = 0
+    let failures = 0
+
+    const remember = (txid: string) => {
+      seen.add(txid)
+      waiting.delete(txid)
+      for (const old of seen) {
+        if (seen.size <= 1000) {
+          return
+        }
+        seen.delete(old)
+      }
+    }
 
     const store = Option.flatMap(yield* Effect.serviceOption(CollectionStore), (s) =>
       Option.map(Option.fromNullishOr(definition.persist), (p) => ({ store: s, key: p.key(params) }))
@@ -164,6 +177,9 @@ export const make = <S extends Shape.Any, R = never>(
               changes.push(Change.Delete({ key: m.key, txid: m.txid }))
               break
             case "control":
+              if (m.control === "must-refetch") {
+                return yield* new MutationFailed({ reason: "the server asked for a refetch" })
+              }
               break
           }
         }
@@ -174,10 +190,10 @@ export const make = <S extends Shape.Any, R = never>(
           seq++
           history.push({ seq, change })
           if (change.txid !== null) {
-            seen.add(change.txid)
             for (const done of waiting.get(change.txid) ?? []) {
               yield* Deferred.succeed(done, undefined)
             }
+            remember(change.txid)
           }
           for (const matcher of matchers) {
             if (seq > matcher.after && matcher.match(change)) {
@@ -187,6 +203,7 @@ export const make = <S extends Shape.Any, R = never>(
         }
         history.splice(0, Math.max(0, history.length - 500))
         offset = batch.offset
+        failures = 0
         yield* persist
         if (batch.upToDate) {
           yield* SubscriptionRef.set(core.status, "ready")
@@ -201,7 +218,17 @@ export const make = <S extends Shape.Any, R = never>(
         offset = "-1"
         replaceNext = true
       }
-      yield* Stream.suspend(() => DurableStream.make(streamUrl, { offset })).pipe(Stream.runForEach(applyBatch))
+      yield* Stream.suspend(() => DurableStream.make(streamUrl, { offset })).pipe(
+        Stream.runForEach((batch) =>
+          applyBatch(batch).pipe(
+            Effect.tapError(() =>
+              Effect.sync(() => {
+                source = ""
+              })
+            )
+          )
+        )
+      )
     })
 
     yield* syncLoop.pipe(
@@ -210,6 +237,13 @@ export const make = <S extends Shape.Any, R = never>(
           Match.value(status).pipe(
             Match.when("loading", () => "error" as const),
             Match.orElse((other) => other)
+          )
+        ).pipe(
+          Effect.andThen(
+            Effect.suspend(() => {
+              failures++
+              return Effect.sleep(Math.min(30_000, 500 * 2 ** failures) - 500)
+            })
           )
         )
       ),
@@ -221,7 +255,7 @@ export const make = <S extends Shape.Any, R = never>(
       Deferred.await(done).pipe(
         Effect.timeoutOrElse({
           duration: definition.settleTimeout ?? "15 seconds",
-          orElse: () => Effect.fail(new MutationFailed({ reason }))
+          orElse: () => Effect.logWarning(`the write was accepted but not seen in time: ${reason}`)
         })
       )
 
@@ -233,7 +267,16 @@ export const make = <S extends Shape.Any, R = never>(
         const done = yield* Deferred.make<void>()
         const set = waiting.get(txid) ?? new Set()
         waiting.set(txid, set.add(done))
-        yield* awaitDone(done, `no change for txid ${txid}`).pipe(Effect.ensuring(Effect.sync(() => set.delete(done))))
+        yield* awaitDone(done, `no change for txid ${txid}`).pipe(
+          Effect.ensuring(
+            Effect.sync(() => {
+              set.delete(done)
+              if (set.size === 0 && waiting.get(txid) === set) {
+                waiting.delete(txid)
+              }
+            })
+          )
+        )
       })
 
     const awaitMatch = (after: number, match: (change: Change<Row>) => boolean) =>
@@ -277,7 +320,14 @@ export const make = <S extends Shape.Any, R = never>(
         )
         yield* settle(after, mutation, strategy)
         yield* core.dropPending(p)
-      }).pipe(Effect.tapError(() => core.dropPendingFor(mutation.key, apply)))
+      }).pipe(
+        Effect.onExit((exit) =>
+          Exit.match(exit, {
+            onSuccess: () => Effect.void,
+            onFailure: () => core.dropPendingFor(mutation.key, apply)
+          })
+        )
+      )
 
     const project = (value: unknown) => Object.fromEntries(columns.map((c) => [c, fieldOf(value, c)])) as Row
 

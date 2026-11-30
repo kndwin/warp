@@ -122,6 +122,20 @@ for (const { name, server, app } of servers) {
       }).pipe(Effect.scoped)
     )
 
+    it.effect("replaces a row whose primary key changes", () =>
+      Effect.gen(function* () {
+        // Arrange
+        const sql = yield* SqlClient.SqlClient
+        const { workspace, issues, items } = yield* openWorkspace(server, "rekey")
+        // Act
+        yield* sql`UPDATE issues SET id = ${`${workspace}-renamed`} WHERE id = ${`${workspace}-2`}`
+        // Assert
+        const after = yield* waitFor(items, (r) => r.rows.some((x) => x.id === `${workspace}-renamed`))
+        assert.strictEqual(after.rows.length, 3)
+        assert.strictEqual(issues.get(`${workspace}-2`), undefined)
+      }).pipe(Effect.scoped)
+    )
+
     it.effect("follows a rename made through the query collection", () =>
       Effect.gen(function* () {
         // Arrange

@@ -1,5 +1,5 @@
 import type * as Shape from "@warp/schema/shape"
-import { Context, type Duration, Effect, Layer, Match, Option, Schedule, Schema, SubscriptionRef } from "effect"
+import { Context, type Duration, Effect, Exit, Layer, Match, Option, Schedule, Schema, SubscriptionRef } from "effect"
 import type { Scope } from "effect"
 import * as CollectionCore from "../../platform/collection/collection.make.ts"
 import type { Collection, SyncedChanges } from "../../platform/collection/collection.make.ts"
@@ -147,15 +147,22 @@ export const make = <S extends Shape.Any, R = never>(
           return yield* new MutationFailed({ reason: "no handler for this write" })
         }
         const p = yield* core.addPending(key, apply)
-        const result = yield* handler.pipe(
-          Effect.provideContext(context),
-          Effect.catchCause((cause) =>
-            core.dropPending(p).pipe(Effect.andThen(Effect.fail(new MutationFailed({ reason: String(cause) }))))
+        return yield* Effect.gen(function* () {
+          const result = yield* handler.pipe(
+            Effect.provideContext(context),
+            Effect.catchCause((cause) => Effect.fail(new MutationFailed({ reason: String(cause) })))
+          )
+          writeEpoch++
+          yield* core.applySynced(settle(result), (x) => x === p)
+          yield* persist
+        }).pipe(
+          Effect.onExit((exit) =>
+            Exit.match(exit, {
+              onSuccess: () => Effect.void,
+              onFailure: () => core.dropPending(p)
+            })
           )
         )
-        writeEpoch++
-        yield* core.applySynced(settle(result), (x) => x === p)
-        yield* persist
       })
 
     return {

@@ -36,8 +36,11 @@ export class Outbox extends Context.Service<
 
       const readAfter = Effect.fn("Outbox.readAfter")(function* (position: number) {
         const rows = yield* sql<typeof ChangeSchema.Type>`
+          WITH page AS (SELECT id, txid FROM warp_changes WHERE id > ${position} ORDER BY id LIMIT 1000)
           SELECT id, txid, tbl, op, old, new FROM warp_changes
-          WHERE id > ${position} ORDER BY id LIMIT 1000`
+          WHERE id > ${position}
+            AND (id <= (SELECT max(id) FROM page) OR txid = (SELECT txid FROM page ORDER BY id DESC LIMIT 1))
+          ORDER BY id`
         return rows.map((r) => ({ ...r, id: Number(r.id) }))
       })
 

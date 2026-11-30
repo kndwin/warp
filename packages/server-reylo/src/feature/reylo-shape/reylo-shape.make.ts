@@ -9,7 +9,14 @@ type Row = Readonly<Record<string, unknown>>
 
 const quote = (name: string) => `"${name.replaceAll(`"`, `""`)}"`
 
-const leadingWith = /^\s*with\s+(recursive\s+)?/i
+const leadingWith = /^with\s+(recursive\s+)?/i
+
+const leadingComments = /^(?:\s+|--[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/)*/
+
+const escaped = (name: string) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+const qualifiedReference = (table: string) =>
+  new RegExp(`(?:\\w+|"[^"]+")\\s*\\.\\s*(?:${escaped(table)}\\b|"${escaped(table)}")`, "i")
 
 const groupsWithUniqueKeys = (rows: ReadonlyArray<Row>, keyOf: (row: Row) => string) => {
   const groups: Array<{
@@ -41,15 +48,21 @@ export const make = <S extends Shape.Any>(
     const sql = reylo.sql
     const table = options.table
     const query = options.query["~standard"].query
+    const text = query.text.slice(leadingComments.exec(query.text)?.[0].length ?? 0)
+    if (qualifiedReference(table).test(text)) {
+      return yield* Effect.die(
+        `ReyloShape ${shape.name}: the query names ${table} with a schema, which matching cannot shadow`
+      )
+    }
     const keyOf = (row: Row) => String(row[shape.key])
 
     const shadowed = (count: number) => {
       const source = `${quote(table)} AS (SELECT * FROM jsonb_populate_recordset(NULL::${quote(table)}, $${count + 1}::jsonb))`
-      const found = leadingWith.exec(query.text)
+      const found = leadingWith.exec(text)
       if (found === null) {
-        return `WITH ${source} ${query.text}`
+        return `WITH ${source} ${text}`
       }
-      return `${found[0]}${source}, ${query.text.slice(found[0].length)}`
+      return `${found[0]}${source}, ${text.slice(found[0].length)}`
     }
 
     const snapshot = (params: Shape.Params<S>) => reylo.rows(options.query, params)
@@ -57,10 +70,10 @@ export const make = <S extends Shape.Any>(
     const matches = Effect.fnUntraced(function* (params: Shape.Params<S>, rows: ReadonlyArray<Row>) {
       const hit = rows.map(() => false)
       const values = query.encode(params)
-      const text = shadowed(values.length)
+      const shadowedText = shadowed(values.length)
       for (const group of groupsWithUniqueKeys(rows, keyOf)) {
         const input = JSON.stringify(group.items.map((item) => item.row))
-        const found = new Set((yield* sql.unsafe<Row>(text, [...values, input])).map(keyOf))
+        const found = new Set((yield* sql.unsafe<Row>(shadowedText, [...values, input])).map(keyOf))
         for (const { at, row } of group.items) {
           hit[at] = found.has(keyOf(row))
         }

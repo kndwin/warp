@@ -231,7 +231,7 @@ on purpose and watching the test fail:
 - **Offline writes.** Writes made offline fail and roll back; there is no persisted pending-write queue yet.
 - **Tabs.** Each tab syncs on its own. There's no leader election, and the OPFS store runs on the main thread
   (`createWritable`) rather than in a worker with sync access handles.
-- **Security and scale:** policies and auth, compaction and generations, `must-refetch`, and shape GC.
+- **Security and scale:** policies and auth, compaction and generations, and shape GC. A shape whose fan-out fails is retired with `must-refetch`, and its clients re-resolve and re-snapshot.
 - **Effect UI and multi-tab.** `CollectionQuery` exposes a `Stream`, so it maps onto `Subscription.make`; no adapter yet, and
   no leader election.
 - **Write batching and incremental live queries.** Mutations go one per request, and live queries recompute in full.

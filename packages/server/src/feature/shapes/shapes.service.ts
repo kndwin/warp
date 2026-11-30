@@ -23,15 +23,6 @@ interface ActiveShape {
   position: number
 }
 
-const fnv1a = (s: string): string => {
-  let h = 0x811c9dc5
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i)
-    h = Math.imul(h, 0x01000193)
-  }
-  return (h >>> 0).toString(16).padStart(8, "0")
-}
-
 export class Shapes extends Context.Service<
   Shapes,
   {
@@ -56,7 +47,6 @@ export class Shapes extends Context.Service<
         const active = new Map<string, ActiveShape>()
         const lock = yield* Semaphore.make(1)
         const publicUrl = config.publicStreamsUrl ?? config.streamsUrl
-        const epoch = crypto.randomUUID().slice(0, 8)
 
         const send = (
           request: HttpClientRequest.HttpClientRequest,
@@ -87,19 +77,19 @@ export class Shapes extends Context.Service<
           ) => Effect.Effect<unknown, Schema.SchemaError>
           const params = yield* decode(raw).pipe(Effect.mapError((e) => new MutationRejected({ reason: e.message })))
           const encoded = yield* encode(params).pipe(Effect.orDie)
-          return { params, hash: fnv1a(JSON.stringify([source.shape.name, encoded])) }
+          return { params, identity: JSON.stringify([source.shape.name, encoded]) }
         })
 
         const create = Effect.fnUntraced(function* (
           source: ShapeSource,
           params: Shape.Params<Shape.Any>,
-          hash: string
+          identity: string
         ) {
-          const existing = active.get(hash)
+          const existing = active.get(identity)
           if (existing) {
             return existing
           }
-          const path = `/shapes/${source.shape.name}/${hash}-${epoch}`
+          const path = `/shapes/${source.shape.name}/${crypto.randomUUID()}`
           const toWire = wireOf(source)
           const { position, rows } = yield* Effect.gen(function* () {
             yield* sql`SELECT pg_advisory_xact_lock(${outboxLockId})`
@@ -115,15 +105,15 @@ export class Shapes extends Context.Service<
           yield* send(HttpClientRequest.put(`${config.streamsUrl}${path}`), snapshot)
 
           const entry: ActiveShape = { source, params, path, toWire, position }
-          active.set(hash, entry)
+          active.set(identity, entry)
           return entry
         })
 
         const resolve = Effect.fn("Shapes.resolve")(function* (name: string, raw: unknown) {
           const source = yield* sources.get(name)
-          const { params, hash } = yield* decodeParams(source, raw)
+          const { params, identity } = yield* decodeParams(source, raw)
           const entry = yield* lock
-            .withPermits(1)(create(source, params, hash))
+            .withPermits(1)(create(source, params, identity))
             .pipe(
               Effect.catchTag("SchemaError", (e) => Effect.fail(new MutationRejected({ reason: e.message }))),
               Effect.orDie
@@ -160,6 +150,16 @@ export class Shapes extends Context.Service<
             const before = next(change.old)
             const after = next(change.new)
             const key = keyOf(entry.source, change.new ?? change.old ?? {})
+            const previousKey = keyOf(entry.source, change.old ?? change.new ?? {})
+            if (previousKey !== key) {
+              if (before) {
+                messages.push({ _tag: "delete", key: previousKey, txid: change.txid })
+              }
+              if (after) {
+                messages.push({ _tag: "insert", key, value: yield* entry.toWire(change.new ?? {}), txid: change.txid })
+              }
+              continue
+            }
             const move = getMove({ before, after })
             if (move === "delete") {
               messages.push({ _tag: "delete", key, txid: change.txid })
@@ -169,6 +169,15 @@ export class Shapes extends Context.Service<
           }
           return messages
         })
+
+        const retire = (identity: string, entry: ActiveShape, cause: unknown) =>
+          Effect.gen(function* () {
+            active.delete(identity)
+            yield* Effect.logWarning(`shape ${entry.path} failed, its clients must refetch`, cause)
+            yield* append(entry.path, [{ _tag: "control", control: "must-refetch" }]).pipe(
+              Effect.catchCause(() => Effect.void)
+            )
+          })
 
         const fanOutOnce = Effect.gen(function* () {
           if (active.size === 0) {
@@ -180,9 +189,11 @@ export class Shapes extends Context.Service<
           if (last === undefined) {
             return
           }
-          for (const entry of active.values()) {
-            yield* append(entry.path, yield* messagesFor(entry, changes))
-            entry.position = last.id
+          for (const [identity, entry] of active) {
+            yield* Effect.gen(function* () {
+              yield* append(entry.path, yield* messagesFor(entry, changes))
+              entry.position = last.id
+            }).pipe(Effect.catchCause((cause) => retire(identity, entry, cause)))
           }
         })
 
