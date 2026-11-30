@@ -1,7 +1,7 @@
 import { NodeHttpServer } from "@effect/platform-node"
 import { PgClient } from "@effect/sql-pg"
 import * as DurableStreamCollection from "@warp/client/durable-stream-collection"
-import * as LiveQuery from "@warp/client/live-query"
+import * as CollectionQuery from "@warp/client/collection-query"
 import * as QueryCollection from "@warp/client/query-collection"
 import * as CollectionExpression from "@warp/schema/collection-expression"
 import { WarpClient } from "@warp/client/warp-client"
@@ -83,16 +83,16 @@ export const openOrg = (org: string) =>
     yield* seedOrg(org)
     const todos = yield* DurableStreamCollection.make(TodoCollection.definition, { orgId: org })
     const users = yield* QueryCollection.make(UserCollection.definition, { orgId: org })
-    const items = LiveQuery.from({ todo: todos }).pipe(
-      LiveQuery.leftJoin({ user: users }, ({ todo, user }) => CollectionExpression.eq(todo.assigneeId, user.id)),
-      LiveQuery.orderBy(({ todo }) => [todo.done, todo.title]),
-      LiveQuery.select(({ todo, user }): typeof TodoItemSchema.Type => ({
+    const items = CollectionQuery.from({ todo: todos }).pipe(
+      CollectionQuery.leftJoin({ user: users }, ({ todo, user }) => CollectionExpression.eq(todo.assigneeId, user.id)),
+      CollectionQuery.orderBy(({ todo }) => [todo.done, todo.title]),
+      CollectionQuery.select(({ todo, user }): typeof TodoItemSchema.Type => ({
         id: todo.id,
         title: todo.title,
         done: todo.done,
         assignee: user?.name ?? null
       })),
-      LiveQuery.stream
+      CollectionQuery.stream
     )
     yield* waitFor(items, (r) => r.status === "ready" && r.rows.length === 4)
     return { org, todos, users, items }

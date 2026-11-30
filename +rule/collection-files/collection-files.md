@@ -48,7 +48,7 @@ request/response is changing `DurableStreamCollection.Service` to `QueryCollecti
   - `None()`: settled once the handler returns. The row shows its synced value until the change arrives.
   - Without a handler, the collection sends Warp's `/mutations` and waits on its `TransactionId`.
 - There is no hand-written service around a collection: commands and subscriptions `yield*` the collection and call
-  `insert`, `update` and `delete` on it, and a `*.live-query.ts` joins open collections.
+  `insert`, `update` and `delete` on it, and a `*.collection-query.ts` joins open collections.
 - Any feature may import another feature's `*.collection.ts` (`+rule/feature-folders/feature-folders.md`).
 - It is a data module, so `+rule/pure-files/pure-files.md` applies: declaring the class opens nothing; providing its
   layer does.

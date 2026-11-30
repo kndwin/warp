@@ -1,5 +1,5 @@
 import { Subscription } from "@effect/ui"
-import * as LiveQuery from "@warp/client/live-query"
+import * as CollectionQuery from "@warp/client/collection-query"
 import * as CollectionExpression from "@warp/schema/collection-expression"
 import { Effect, Stream } from "effect"
 import { UserCollection } from "../user/user.collection.ts"
@@ -16,16 +16,18 @@ export const subscriptions = (def: typeof TodoListDef) =>
         Effect.gen(function* () {
           const todos = yield* TodoCollection
           const users = yield* UserCollection
-          return LiveQuery.from({ todo: todos }).pipe(
-            LiveQuery.leftJoin({ user: users }, ({ todo, user }) => CollectionExpression.eq(todo.assigneeId, user.id)),
-            LiveQuery.orderBy(({ todo }) => [todo.done, todo.title]),
-            LiveQuery.select(({ todo, user }): typeof TodoItemSchema.Type => ({
+          return CollectionQuery.from({ todo: todos }).pipe(
+            CollectionQuery.leftJoin({ user: users }, ({ todo, user }) =>
+              CollectionExpression.eq(todo.assigneeId, user.id)
+            ),
+            CollectionQuery.orderBy(({ todo }) => [todo.done, todo.title]),
+            CollectionQuery.select(({ todo, user }): typeof TodoItemSchema.Type => ({
               id: todo.id,
               title: todo.title,
               done: todo.done,
               assignee: user?.name ?? null
             })),
-            LiveQuery.stream
+            CollectionQuery.stream
           )
         })
       ).pipe(Stream.map(({ status, rows }) => TodoListMessageSchema.Synced({ status, rows })))

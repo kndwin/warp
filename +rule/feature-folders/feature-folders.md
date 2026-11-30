@@ -11,7 +11,7 @@ src/
 ```
 
 - **feature/** holds one self-contained capability. In `@warp/client` that's a collection type
-  (`feature/query-collection`) or the live query (`feature/live-query`). In `@warp/server` it's a
+  (`feature/query-collection`) or the collection query (`feature/collection-query`). In `@warp/server` it's a
   service (`feature/shapes`, `feature/mutations`).
 - **platform/** holds what several features share (`platform/expr`, `platform/collection`,
   `platform/durable-stream`), and composition, which is allowed to import features
@@ -34,10 +34,10 @@ export const getGreeting = ({ name }: typeof GetGreetingInputSchema.Type) => `He
 
 ## ✅ a feature using another feature's collection
 
-```ts good path=packages/__rules__/src/feature/todo/todo.live-query.ts
+```ts good path=packages/__rules__/src/feature/todo/todo.collection-query.ts
 import { UserCollection } from "../user/user.collection.ts"
 
-export const AssigneesQuery = () => UserCollection
+export const AssigneesCollectionQuery = () => UserCollection
 ```
 
 ## ❌ a file outside feature/ and platform/ → feature-folders/layout

@@ -2,7 +2,7 @@ import { mapExpressionToPredicate } from "@warp/schema/collection-expression-map
 import { getComparison } from "@warp/schema/collection-expression-pure"
 import type { Col, EnvSchema, Expression } from "@warp/schema/collection-expression-schema"
 import { Match, Predicate } from "effect"
-import type { Plan } from "./live-query.dsl.ts"
+import type { Plan } from "./collection-query.dsl.ts"
 
 type Env = Readonly<Record<string, unknown>>
 

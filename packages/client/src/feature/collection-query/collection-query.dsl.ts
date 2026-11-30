@@ -3,7 +3,7 @@ import type { Col, Expression } from "@warp/schema/collection-expression-schema"
 import { Match, Pipeable, Predicate, Stream, SubscriptionRef } from "effect"
 import type { Collection } from "../../platform/collection/collection.make.ts"
 import type { StatusSchema } from "../../platform/collection/collection.schema.ts"
-import { getRows } from "./live-query.pure.ts"
+import { getRows } from "./collection-query.pure.ts"
 
 export interface Step {
   readonly alias: string
@@ -48,7 +48,7 @@ const columns = <Env>(): Columns<Env> =>
 const single = <S>(source: { readonly [alias: string]: S }): readonly [string, S] => {
   const entries = Object.entries(source)
   if (entries.length !== 1) {
-    throw new Error(`a LiveQuery source takes one alias, got ${entries.length}`)
+    throw new Error(`a CollectionQuery source takes one alias, got ${entries.length}`)
   }
   return entries[0]!
 }

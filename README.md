@@ -81,7 +81,7 @@ so neither is ever sent: a source's rows are decoded with the contract's row Sch
 The clients are [effect-ui](https://github.com/Effect-TS/ui) apps styled with [weft](https://github.com/kndwin/weft)
 v0.0.14. `weft add` and `weft theme` wrote `client/src/platform/ui/`; that folder is weft's, so lint and format skip
 it. Each screen follows weft's component parts (`*.{schema,update,view,command,subscription,component}.ts`), streams a
-`LiveQuery` (a pipe of `from`, `leftJoin`, `orderBy` and `select`) that joins two collections on the client, and calls `insert` and `update` on collection services through
+`CollectionQuery` (a pipe of `from`, `leftJoin`, `orderBy` and `select`) that joins two collections on the client, and calls `insert` and `update` on collection services through
 `Command.Service`s. Collections persist to OPFS, so a reload with the server down still shows the last synced rows.
 `weft install` doesn't add `@weft/engine-html-css`, which the Vite plugin needs, so each client lists it itself.
 
@@ -92,7 +92,7 @@ it. Each screen follows weft's component parts (`*.{schema,update,view,command,s
 | `@warp/schema`    | `Shape` contracts, the `CollectionExpression` filter language and its two compilers, the sync protocol |
 | `@warp/server`    | `ShapeSource` and `ShapeSources`, the `SqlShape` adapter, the outbox trigger, shape streams, mutations |
 | `@warp/server-qb` | the `QbShape` adapter and `QbSql` (render effect-qb plans for Postgres, run them through `effect/sql`) |
-| `@warp/client`    | `DurableStreamCollection`, `QueryCollection`, optimistic writes, `LiveQuery` (client join)             |
+| `@warp/client`    | `DurableStreamCollection`, `QueryCollection`, optimistic writes, `CollectionQuery` (client join)       |
 | `apps/example-*`  | the two examples above, each as `shared`, `server` and `client`                                        |
 
 effect-qb 0.24 declares `effect >=4.0 <4.1`; `pnpm-workspace.yaml` allows 4.1, and the examples' tests run on 4.1.7.
@@ -111,7 +111,7 @@ strict `tsconfig.json`.
 | Outbox via trigger, so handlers use plain `effect/sql`                                             | `outbox.service.ts`                                             | e2e: writes through handlers, `/mutations` and plain SQL all sync          |
 | Shape logs on durable streams, snapshot at a known outbox position, move-in / move-out             | `shapes.service.ts`, `getMove`                                  | e2e                                                                        |
 | Optimistic writes: settle strategies (stream), response settling (query), rollback on rejection    | `durable-stream-collection.make.ts`, `query-collection.make.ts` | e2e                                                                        |
-| Client-side join across both collection types                                                      | `live-query.make.ts`                                            | e2e in both apps                                                           |
+| Client-side join across both collection types                                                      | `collection-query.dsl.ts`                                       | e2e in both apps                                                           |
 
 ## How it works
 
@@ -174,6 +174,6 @@ on purpose and watching the test fail:
 - **Tabs.** Each tab syncs on its own. There's no leader election, and the OPFS store runs on the main thread
   (`createWritable`) rather than in a worker with sync access handles.
 - **Security and scale:** policies and auth, compaction and generations, `must-refetch`, and shape GC.
-- **Effect UI and multi-tab.** `LiveQuery` exposes a `Stream`, so it maps onto `Subscription.make`; no adapter yet, and
+- **Effect UI and multi-tab.** `CollectionQuery` exposes a `Stream`, so it maps onto `Subscription.make`; no adapter yet, and
   no leader election.
 - **Write batching and incremental live queries.** Mutations go one per request, and live queries recompute in full.

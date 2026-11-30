@@ -1,5 +1,5 @@
 import { Subscription } from "@effect/ui"
-import * as LiveQuery from "@warp/client/live-query"
+import * as CollectionQuery from "@warp/client/collection-query"
 import * as CollectionExpression from "@warp/schema/collection-expression"
 import { Effect, Stream } from "effect"
 import { MemberCollection } from "../member/member.collection.ts"
@@ -17,18 +17,18 @@ export const subscriptions = (def: typeof IssueBoardDef) =>
         Effect.gen(function* () {
           const issues = yield* IssueCollection
           const members = yield* MemberCollection
-          return LiveQuery.from({ issue: issues }).pipe(
-            LiveQuery.leftJoin({ member: members }, ({ issue, member }) =>
+          return CollectionQuery.from({ issue: issues }).pipe(
+            CollectionQuery.leftJoin({ member: members }, ({ issue, member }) =>
               CollectionExpression.eq(issue.assigneeId, member.id)
             ),
-            LiveQuery.orderBy(({ issue }) => [issue.closed, issue.title]),
-            LiveQuery.select(({ issue, member }): typeof IssueItemSchema.Type => ({
+            CollectionQuery.orderBy(({ issue }) => [issue.closed, issue.title]),
+            CollectionQuery.select(({ issue, member }): typeof IssueItemSchema.Type => ({
               id: issue.id,
               title: issue.title,
               closed: issue.closed,
               assignee: member?.name ?? null
             })),
-            LiveQuery.stream
+            CollectionQuery.stream
           )
         })
       ).pipe(Stream.map(({ status, rows }) => IssueBoardMessageSchema.Synced({ status, rows })))
@@ -39,10 +39,10 @@ export const subscriptions = (def: typeof IssueBoardDef) =>
         Effect.gen(function* () {
           const issues = yield* IssueCollection
           const projects = yield* ProjectCollection
-          return LiveQuery.from({ project: projects }).pipe(
-            LiveQuery.where(({ project }) => CollectionExpression.eq(project.id, issues.params.projectId)),
-            LiveQuery.select(({ project }) => project.name),
-            LiveQuery.stream
+          return CollectionQuery.from({ project: projects }).pipe(
+            CollectionQuery.where(({ project }) => CollectionExpression.eq(project.id, issues.params.projectId)),
+            CollectionQuery.select(({ project }) => project.name),
+            CollectionQuery.stream
           )
         })
       ).pipe(Stream.map(({ rows }) => IssueBoardMessageSchema.NamedProject({ project: rows[0] ?? "" })))

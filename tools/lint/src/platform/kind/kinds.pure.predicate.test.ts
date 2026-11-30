@@ -22,8 +22,8 @@ describe("kinds predicates", () => {
     const ruleFile = "/repo/packages/client/+rule/make-files/make-files.yml"
     // Act
     const results = [
-      "/repo/packages/client/src/feature/live-query/live-query.make.ts",
-      "/repo/packages/client/src/feature/live-query/live-query.schema.ts",
+      "/repo/packages/client/src/feature/collection-query/collection-query.make.ts",
+      "/repo/packages/client/src/feature/collection-query/collection-query.schema.ts",
       "/repo/packages/server/src/feature/shapes/shapes.make.ts"
     ].map((f) => isInScope({ ruleFile: ruleFile, file: f }))
     // Assert

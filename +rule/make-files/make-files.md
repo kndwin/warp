@@ -12,7 +12,7 @@ Shape.make("todos", { params: { orgId: Schema.String }, row: TodoRowSchema, key:
   same inputs (`class TodoCollection extends DurableStreamCollection.Service<TodoCollection>()(…) {}`).
 - It is a data module, so `+rule/pure-files/pure-files.md` applies: no effects at import or call time.
   `make` may return an Effect, a Stream or a Layer that runs later (`DurableStreamCollection.make`).
-- File names are kebab-case and say what they make: `table/table.make.ts`, `live-query/live-query.make.ts`.
+- File names are kebab-case and say what they make: `table/table.make.ts`, `collection-query/collection-query.dsl.ts`.
 
 ## ✅
 

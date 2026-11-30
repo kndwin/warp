@@ -1,8 +1,8 @@
 import { assert, describe, it } from "@effect/vitest"
 import * as CollectionExpression from "@warp/schema/collection-expression"
 import type { Collection } from "../../platform/collection/collection.make.ts"
-import * as LiveQuery from "./live-query.dsl.ts"
-import { getRows } from "./live-query.pure.ts"
+import * as CollectionQuery from "./collection-query.dsl.ts"
+import { getRows } from "./collection-query.pure.ts"
 
 type Issue = {
   readonly id: string
@@ -36,16 +36,16 @@ const projectRows: ReadonlyArray<Project> = [
 describe("getRows", () => {
   it("chains an inner join and a left join, then filters, orders and selects", () => {
     // Arrange
-    const query = LiveQuery.from({ issue: issues }).pipe(
-      LiveQuery.innerJoin({ project: projects }, ({ issue, project }) =>
+    const query = CollectionQuery.from({ issue: issues }).pipe(
+      CollectionQuery.innerJoin({ project: projects }, ({ issue, project }) =>
         CollectionExpression.eq(issue.projectId, project.id)
       ),
-      LiveQuery.leftJoin({ member: members }, ({ issue, member }) =>
+      CollectionQuery.leftJoin({ member: members }, ({ issue, member }) =>
         CollectionExpression.eq(issue.assigneeId, member.id)
       ),
-      LiveQuery.where(({ project }) => CollectionExpression.eq(project.name, "Sync")),
-      LiveQuery.orderBy(({ issue }) => [issue.title]),
-      LiveQuery.select(({ issue, member, project }) => `${issue.title}/${member?.name ?? "-"}/${project.name}`)
+      CollectionQuery.where(({ project }) => CollectionExpression.eq(project.name, "Sync")),
+      CollectionQuery.orderBy(({ issue }) => [issue.title]),
+      CollectionQuery.select(({ issue, member, project }) => `${issue.title}/${member?.name ?? "-"}/${project.name}`)
     )
     // Act
     const rows = getRows<string>({ plan: query["~plan"], snapshots: [issueRows, projectRows, memberRows] })
@@ -55,11 +55,11 @@ describe("getRows", () => {
 
   it("keeps an unmatched row of a left join with the joined alias undefined", () => {
     // Arrange
-    const query = LiveQuery.from({ issue: issues }).pipe(
-      LiveQuery.leftJoin({ project: projects }, ({ issue, project }) =>
+    const query = CollectionQuery.from({ issue: issues }).pipe(
+      CollectionQuery.leftJoin({ project: projects }, ({ issue, project }) =>
         CollectionExpression.eq(issue.projectId, project.id)
       ),
-      LiveQuery.where(({ issue }) => CollectionExpression.eq(issue.id, "4"))
+      CollectionQuery.where(({ issue }) => CollectionExpression.eq(issue.id, "4"))
     )
     // Act
     const rows = getRows<{ readonly issue: Issue; readonly project: Project | undefined }>({
@@ -72,10 +72,10 @@ describe("getRows", () => {
 
   it("combines several where steps with and", () => {
     // Arrange
-    const query = LiveQuery.from({ issue: issues }).pipe(
-      LiveQuery.where(({ issue }) => CollectionExpression.eq(issue.projectId, "p1")),
-      LiveQuery.where(({ issue }) => CollectionExpression.isNotNull(issue.assigneeId)),
-      LiveQuery.select(({ issue }) => issue.id)
+    const query = CollectionQuery.from({ issue: issues }).pipe(
+      CollectionQuery.where(({ issue }) => CollectionExpression.eq(issue.projectId, "p1")),
+      CollectionQuery.where(({ issue }) => CollectionExpression.isNotNull(issue.assigneeId)),
+      CollectionQuery.select(({ issue }) => issue.id)
     )
     // Act
     const rows = getRows<string>({ plan: query["~plan"], snapshots: [issueRows] })
@@ -85,14 +85,14 @@ describe("getRows", () => {
 
   it("joins on a predicate that isn't an equality by testing every pair", () => {
     // Arrange
-    const query = LiveQuery.from({ issue: issues }).pipe(
-      LiveQuery.innerJoin({ member: members }, ({ issue, member }) =>
+    const query = CollectionQuery.from({ issue: issues }).pipe(
+      CollectionQuery.innerJoin({ member: members }, ({ issue, member }) =>
         CollectionExpression.and(
           CollectionExpression.neq(issue.assigneeId, member.id),
           CollectionExpression.eq(issue.id, "3")
         )
       ),
-      LiveQuery.select(({ member }) => member.name)
+      CollectionQuery.select(({ member }) => member.name)
     )
     // Act
     const rows = getRows<string>({ plan: query["~plan"], snapshots: [issueRows, memberRows] })
@@ -102,16 +102,16 @@ describe("getRows", () => {
 
   it("reads another query as a source", () => {
     // Arrange
-    const open = LiveQuery.from({ issue: issues }).pipe(
-      LiveQuery.where(({ issue }) => CollectionExpression.isNotNull(issue.assigneeId)),
-      LiveQuery.select(({ issue }) => issue)
+    const open = CollectionQuery.from({ issue: issues }).pipe(
+      CollectionQuery.where(({ issue }) => CollectionExpression.isNotNull(issue.assigneeId)),
+      CollectionQuery.select(({ issue }) => issue)
     )
-    const query = LiveQuery.from({ open }).pipe(
-      LiveQuery.innerJoin({ member: members }, ({ open, member }) =>
+    const query = CollectionQuery.from({ open }).pipe(
+      CollectionQuery.innerJoin({ member: members }, ({ open, member }) =>
         CollectionExpression.eq(open.assigneeId, member.id)
       ),
-      LiveQuery.orderBy(({ open }) => [open.id]),
-      LiveQuery.select(({ open, member }) => `${open.id}:${member.name}`)
+      CollectionQuery.orderBy(({ open }) => [open.id]),
+      CollectionQuery.select(({ open, member }) => `${open.id}:${member.name}`)
     )
     const openRows = getRows<Issue>({ plan: open["~plan"], snapshots: [issueRows] })
     // Act

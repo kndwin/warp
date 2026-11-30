@@ -1,7 +1,7 @@
 import { NodeHttpServer } from "@effect/platform-node"
 import { PgClient } from "@effect/sql-pg"
 import * as DurableStreamCollection from "@warp/client/durable-stream-collection"
-import * as LiveQuery from "@warp/client/live-query"
+import * as CollectionQuery from "@warp/client/collection-query"
 import * as QueryCollection from "@warp/client/query-collection"
 import { WarpClient } from "@warp/client/warp-client"
 import * as Server from "@warp/example-issues-server/server"
@@ -71,18 +71,18 @@ export const openWorkspace = (workspace: string) =>
     const issues = yield* DurableStreamCollection.make(IssueCollection.definition, { projectId: `${workspace}-sync` })
     const projects = yield* QueryCollection.make(ProjectCollection.definition, { workspaceId: workspace })
     const members = yield* QueryCollection.make(MemberCollection.definition, { workspaceId: workspace })
-    const items = LiveQuery.from({ issue: issues }).pipe(
-      LiveQuery.leftJoin({ member: members }, ({ issue, member }) =>
+    const items = CollectionQuery.from({ issue: issues }).pipe(
+      CollectionQuery.leftJoin({ member: members }, ({ issue, member }) =>
         CollectionExpression.eq(issue.assigneeId, member.id)
       ),
-      LiveQuery.orderBy(({ issue }) => [issue.closed, issue.title]),
-      LiveQuery.select(({ issue, member }): typeof IssueItemSchema.Type => ({
+      CollectionQuery.orderBy(({ issue }) => [issue.closed, issue.title]),
+      CollectionQuery.select(({ issue, member }): typeof IssueItemSchema.Type => ({
         id: issue.id,
         title: issue.title,
         closed: issue.closed,
         assignee: member?.name ?? null
       })),
-      LiveQuery.stream
+      CollectionQuery.stream
     )
     yield* waitFor(items, (r) => r.status === "ready" && r.rows.length === 3)
     return { workspace, issues, projects, members, items }

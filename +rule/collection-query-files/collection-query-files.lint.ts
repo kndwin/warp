@@ -21,7 +21,8 @@ export default RuleModule.make(import.meta.url, {
     name: "object-input",
     meta: Rule.meta({
       type: "problem",
-      description: "A live query takes one object parameter. See +rule/live-query-files/live-query-files.md."
+      description:
+        "A collection query takes one object parameter. See +rule/collection-query-files/collection-query-files.md."
     }),
     create: function* () {
       yield* RuleContext
@@ -35,7 +36,7 @@ export default RuleModule.make(import.meta.url, {
                 Match.orElse(() =>
                   RuleModule.makeReport(
                     fn,
-                    `\`${name}\` takes one object parameter: ${name}({ todos, users }). See +rule/live-query-files/live-query-files.md.`
+                    `\`${name}\` takes one object parameter: ${name}({ todos, users }). See +rule/collection-query-files/collection-query-files.md.`
                   )
                 )
               ),
