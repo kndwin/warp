@@ -18,9 +18,9 @@ import { serverReyloApiPage } from "../../feature/server-reylo-api/server-reylo-
 import { shapesPage } from "../../feature/shapes/shapes.constant.ts"
 import { sqlClientPage } from "../../feature/sql-client/sql-client.constant.ts"
 import { mapPageToMarkdown } from "../content/content.pure.map.ts"
-import { siteUrl } from "./app.constant.ts"
+import { siteDescription, siteTitle, siteUrl } from "./app.constant.ts"
 import { AppRoute } from "./app.route.ts"
-import type { GetMarkdownPathInputSchema, GetPagesInputSchema } from "./app.schema.ts"
+import type { GetMarkdownPathInputSchema, GetPagesInputSchema, GetShellFilesInputSchema } from "./app.schema.ts"
 
 export const getPages = ({ search }: typeof GetPagesInputSchema.Type) => {
   return [
@@ -218,3 +218,54 @@ export const getPageMarkdown = ({ route }: typeof GetMarkdownPathInputSchema.Typ
     Match.when(undefined, () => undefined),
     Match.orElse((page) => mapPageToMarkdown({ page: page.content }))
   )
+
+export const getRouteTitle = ({ route }: typeof GetMarkdownPathInputSchema.Type) =>
+  Match.value(getPages({ search: {} }).find((page) => page.tag === route._tag)).pipe(
+    Match.when(undefined, () => "Not found · warp"),
+    Match.when({ tag: "Introduction" }, () => siteTitle),
+    Match.orElse((page) => `${page.title} · warp`)
+  )
+
+const getAttribute = (text: string) =>
+  text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+
+const getShell = (shell: string, route: typeof GetMarkdownPathInputSchema.Type.route, description: string) => {
+  const title = getAttribute(getRouteTitle({ route }))
+  return shell
+    .replace(
+      `<title>${siteTitle}</title>`,
+      `<title>${title}</title>\n    <link rel="canonical" href="${siteUrl}${AppRoute.print({ ...route, search: {} })}" />`
+    )
+    .replaceAll(`content="${getAttribute(siteDescription)}"`, `content="${getAttribute(description)}"`)
+    .replace(`<meta property="og:title" content="${siteTitle}" />`, `<meta property="og:title" content="${title}" />`)
+}
+
+export const getShellFiles = ({ search, shell }: typeof GetShellFilesInputSchema.Type) => {
+  const pages = getPages({ search })
+  return [
+    {
+      path: "/sitemap.xml",
+      content:
+        [
+          '<?xml version="1.0" encoding="UTF-8"?>',
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+          ...pages.map((page) => `  <url><loc>${siteUrl}${AppRoute.print({ ...page.route, search: {} })}</loc></url>`),
+          "</urlset>"
+        ].join("\n") + "\n"
+    },
+    ...pages.map((page) => ({
+      path: Match.value(AppRoute.print({ ...page.route, search: {} })).pipe(
+        Match.when("/", () => "/index.html"),
+        Match.orElse((path) => `${path}.html`)
+      ),
+      content: getShell(
+        shell,
+        page.route,
+        Match.value(page.tag).pipe(
+          Match.when("Introduction", () => siteDescription),
+          Match.orElse(() => page.content.summary)
+        )
+      )
+    }))
+  ]
+}

@@ -26,3 +26,5 @@ export const AppMessageSchema = UiSchema.TaggedEnum({
 export const GetPagesInputSchema = Schema.Struct({ search: LookSearchSchema })
 
 export const GetMarkdownPathInputSchema = Schema.Struct({ route: AppRoute })
+
+export const GetShellFilesInputSchema = Schema.Struct({ search: LookSearchSchema, shell: Schema.String })

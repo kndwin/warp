@@ -1,5 +1,12 @@
 import { assert, describe, it } from "@effect/vitest"
-import { getLlmsIndex, getMarkdownFiles, getMarkdownPath, getPageMarkdown } from "./app.pure.ts"
+import {
+  getLlmsIndex,
+  getMarkdownFiles,
+  getMarkdownPath,
+  getPageMarkdown,
+  getRouteTitle,
+  getShellFiles
+} from "./app.pure.ts"
 import { AppRoute } from "./app.route.ts"
 
 describe("getMarkdownPath", () => {
@@ -47,5 +54,40 @@ describe("getMarkdownFiles", () => {
     // Assert
     assert.deepStrictEqual(paths.slice(0, 4), expected)
     assert.strictEqual(paths.length, 20)
+  })
+})
+
+describe("getRouteTitle", () => {
+  it("names the site on the introduction, the page elsewhere, and the 404", () => {
+    // Arrange
+    const routes = [
+      AppRoute.Introduction({ search: {} }),
+      AppRoute.Reylo({ search: {} }),
+      AppRoute.NotFound({ params: { "*": "x" }, search: {} })
+    ]
+    // Act
+    const titles = routes.map((route) => getRouteTitle({ route }))
+    // Assert
+    assert.deepStrictEqual(titles, ["warp · an Effect-native sync engine", "reylo · warp", "Not found · warp"])
+  })
+})
+
+describe("getShellFiles", () => {
+  it("writes a sitemap, and a shell per page with its own title, description and canonical address", () => {
+    // Arrange
+    const shell =
+      '<title>warp · an Effect-native sync engine</title><meta name="description" content="An Effect-native sync engine: describe the data a screen needs once, as a shape, serve it from Postgres, MySQL or SQLite, and read it from a live collection on the device." /><meta property="og:title" content="warp · an Effect-native sync engine" />'
+    // Act
+    const files = getShellFiles({ search: {}, shell })
+    const reylo = files.find((file) => file.path === "/integrations/reylo.html")
+    // Assert
+    assert.deepStrictEqual(
+      files.slice(0, 2).map((file) => file.path),
+      ["/sitemap.xml", "/index.html"]
+    )
+    assert.include(files[0]?.content, "<loc>https://warp.kndwin.dev/integrations/reylo</loc>")
+    assert.include(reylo?.content, '<link rel="canonical" href="https://warp.kndwin.dev/integrations/reylo" />')
+    assert.include(reylo?.content, '<meta property="og:title" content="reylo · warp" />')
+    assert.notInclude(reylo?.content, "describe the data a screen needs once")
   })
 })
