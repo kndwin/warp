@@ -5,9 +5,10 @@ import {
   LayoutContentParts,
   LayoutFooterParts,
   LayoutHeaderParts,
-  LayoutPanelParts
+  LayoutPanelParts,
+  LayoutSlotParts
 } from "./layout.parts.constant.ts"
-import { SideSchema } from "./scales.ts"
+import { ShowSchema, SideSchema } from "./scales.ts"
 import * as Style from "@weft/design-system/Style"
 import * as Tokens from "./tokens.ts"
 
@@ -60,7 +61,9 @@ export const LayoutPanelBaseRecipe = Recipe.make(LayoutPanelParts)({
       },
       { default: "start" }
     ),
-    flush: Variant.makeFlag({ root: { padding: Style.Length.Zero } })
+    flush: Variant.makeFlag({ root: { padding: Style.Length.Zero } }),
+    drawer: Variant.makeFlag({ root: {} }),
+    collapse: Variant.makeFlag({ root: {} })
   }
 })
 
@@ -85,5 +88,23 @@ export const LayoutFooterBaseRecipe = Recipe.make(LayoutFooterParts)({
       paddingBlock: Tokens.Spacing({ value: 4 }),
       color: Tokens.Gray({ value: 11 })
     }
+  }
+})
+
+export const LayoutSlotBaseRecipe = Recipe.make(LayoutSlotParts)({
+  base: {
+    root: {
+      display: Style.Display.Flex,
+      alignItems: Style.Align.Center,
+      gap: Tokens.Spacing({ value: 2 }),
+      minWidth: Style.Length.Zero
+    }
+  },
+  variants: {
+    show: Variant.make(
+      ShowSchema,
+      { always: { root: {} }, narrow: { root: {} }, wide: { root: {} } },
+      { default: "always" }
+    )
   }
 })

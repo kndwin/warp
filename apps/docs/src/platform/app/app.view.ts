@@ -22,7 +22,7 @@ import { SqlClientPage } from "../../feature/sql-client/sql-client.view.ts"
 import { getMode } from "../look/look.pure.ts"
 import { Logo } from "../logo/logo.view.ts"
 import { Button, ButtonLink } from "../ui/button.ts"
-import { Layout, LayoutContent, LayoutHeader, LayoutPanel } from "../ui/layout.ts"
+import { Layout, LayoutContent, LayoutHeader, LayoutPanel, LayoutSlot } from "../ui/layout.ts"
 import { Section } from "../ui/section.ts"
 import { HStack, VStack } from "../ui/stack.ts"
 import { Text } from "../ui/text.ts"
@@ -72,33 +72,35 @@ const PageLink = <Msg>(h: Html.H<Msg>, page: Page, text: string, current: boolea
     fill
   }).children(text)
 
-const AreaTabs = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, className: string) =>
-  HStack(h.nav, { gap: "1" })
-    .attr("aria-label", "Docs")
-    .attr("class", className)
+const AreaTabs = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) =>
+  HStack(h.nav, { gap: "1", wrap: true })
+    .attr("aria-label", "Areas")
     .children(...areas.map((area) => PageLink(h, getAreaPages(model, area)[0]!, area, area === getArea(model), false)))
 
 const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: Msg, onMenu: Msg) =>
   LayoutHeader(h.header).children(
-    HStack(h.div, { gap: "1", align: "center" }).children(
-      Button(h, {
-        size: "1",
-        tone: "ghost",
-        class: "warp-menu-button",
-        onPress: onMenu,
-        label: "Pages",
-        pressed: model.menu,
-        children: Match.value(model.menu).pipe(
-          Match.when(true, () => "✕"),
-          Match.orElse(() => "☰")
-        )
-      }),
+    HStack(h.div, { gap: "2", align: "center" }).children(
+      LayoutSlot(h.div, { show: "narrow" }).children(
+        Button(h, {
+          size: "1",
+          tone: "ghost",
+          onPress: onMenu,
+          label: Match.value(model.menu).pipe(
+            Match.when(true, () => "Close menu"),
+            Match.orElse(() => "Open menu")
+          ),
+          children: Match.value(model.menu).pipe(
+            Match.when(true, () => "✕"),
+            Match.orElse(() => "☰")
+          )
+        })
+      ),
       ButtonLink(h.a.attr("href", AppRoute.print(AppRoute.Introduction({ search: model.route.search }))), {
         tone: "ghost"
       }).children(Logo(h, 20), Text(h.span, { weight: "semibold" }).children("warp")),
-      AreaTabs(h, model, "warp-area-tabs")
+      LayoutSlot(h.div, { show: "wide" }).children(AreaTabs(h, model))
     ),
-    HStack(h.div, { gap: "2", align: "center" }).children(
+    HStack(h.div, { gap: "2", align: "center", justify: "end" }).children(
       Button(h, {
         size: "1",
         onPress: onMode,
@@ -111,14 +113,16 @@ const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: 
           Match.orElse(() => "☀")
         )
       }),
-      ButtonLink(h.a.attr("href", repository), { tone: "ghost", size: "1" }).children("GitHub")
+      LayoutSlot(h.div, { show: "wide" }).children(
+        Text(h.a, { size: "2", tone: "muted" }).attr("href", repository).attr("target", "_blank").children("GitHub")
+      )
     )
   )
 
 const Sidebar = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
   const pages = getAreaPages(model, getArea(model))
-  return Section(h.div, { gap: "6", pad: "4" }).children(
-    AreaTabs(h, model, "warp-menu-tabs"),
+  return Section(h.div, { gap: "6", pad: "6" }).children(
+    LayoutSlot(h.div, { show: "narrow" }).children(AreaTabs(h, model)),
     ...[...new Set(pages.map((page) => page.group))].map((group) =>
       VStack(h.div, { gap: "1" }).children(
         Text(h.div, { size: "1", weight: "semibold", tone: "muted", caps: true }).children(group),
@@ -221,14 +225,12 @@ export const view = (def: typeof AppDef) =>
       .attr("data-mode", getModelMode(model))
       .children(
         Header(h, model, AppMessageSchema.PressedMode(), AppMessageSchema.PressedMenu()),
-        LayoutPanel(h.nav, { side: "start", flush: true })
+        LayoutPanel(h.nav, { side: "start", flush: true, drawer: true, collapse: !model.menu })
           .attr("aria-label", "Pages")
-          .attr("data-sidebar", "")
-          .attr("data-open", String(model.menu))
           .children(Sidebar(h, model)),
         LayoutContent(h.main).children(
           VStack(h.div, { gap: "8" })
-            .attr("style", "max-width: 60rem; margin: 0 auto; padding: 32px 0 96px; width: 100%;")
+            .attr("style", "max-width: 52rem;")
             .children(PageContent(h, model, AppMessageSchema.PressedCopyPage()), Pager(h, model))
         )
       )
@@ -236,5 +238,12 @@ export const view = (def: typeof AppDef) =>
 
 export const head = (_def: typeof AppDef) => (input: { readonly model: typeof AppModelSchema.Type }) => [
   HtmlHead.meta({ name: "color-scheme", content: getModelMode(input.model) }),
+  HtmlHead.htmlData(
+    "data-menu",
+    Match.value(input.model.menu).pipe(
+      Match.when(true, () => "open"),
+      Match.orElse(() => "closed")
+    )
+  ),
   Head.title(getTitle(input.model))
 ]

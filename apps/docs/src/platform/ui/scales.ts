@@ -18,6 +18,7 @@ export const ColumnsSchema = Schema.Literals(["1", "2", "3", "4", "5", "auto"])
 export const SpanSchema = Schema.Literals(["1", "2", "3", "4", "full"])
 export const SurfaceSchema = Schema.Literals(["none", "base", "muted", "card"])
 export const SideSchema = Schema.Literals(["start", "end"])
+export const ShowSchema = Schema.Literals(["always", "narrow", "wide"])
 
 export const TextSizeSchema = Schema.Literals(["1", "2", "3", "4", "5", "6"])
 export const TextToneSchema = Schema.Literals(["default", "muted", "accent", "danger"])

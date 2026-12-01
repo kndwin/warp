@@ -9,7 +9,8 @@ import {
   LayoutHeaderBaseRecipe,
   LayoutPanelBaseRecipe,
   LayoutContentBaseRecipe,
-  LayoutFooterBaseRecipe
+  LayoutFooterBaseRecipe,
+  LayoutSlotBaseRecipe
 } from "./layout.component.recipe.ts"
 
 export const LayoutWebRecipe = Recipe.makeOverride(
@@ -57,13 +58,8 @@ export const LayoutHeaderWebRecipe = Recipe.makeOverride(
       borderBottomWidth: Tokens.Stroke.Border,
       media: {
         narrow: {
-          flexWrap: Style.FlexWrap.Wrap,
-          rowGap: Tokens.Spacing({ value: 2 }),
-          height: Style.Length.Auto,
-          minHeight: Tokens.Size.Header,
-          paddingInline: Tokens.Spacing({ value: 4 }),
-          paddingBlock: Tokens.Spacing({ value: 2 }),
-          position: Web.Position.Static
+          gap: Tokens.Spacing({ value: 2 }),
+          paddingInline: Tokens.Spacing({ value: 3 })
         }
       }
     }
@@ -105,6 +101,30 @@ export const LayoutPanelWebRecipe = Recipe.makeOverride(
         }
       }
     },
+    drawer: {
+      true: {
+        root: {
+          media: {
+            narrow: {
+              position: Web.Position.Fixed,
+              top: Tokens.Size.Header,
+              right: Style.Length.Zero,
+              bottom: Style.Length.Zero,
+              left: Style.Length.Zero,
+              zIndex: Web.ZIndex({ value: 9 }),
+              alignSelf: Web.Align.Stretch,
+              width: Style.Length.Auto,
+              height: Style.Length.Auto,
+              maxHeight: Style.Length.NoLimit,
+              overflowY: Style.Overflow.Auto,
+              background: Tokens.Gray({ value: 1 }),
+              borderRightWidth: Style.Length.Zero
+            }
+          }
+        }
+      }
+    },
+    collapse: { true: { root: { media: { narrow: { display: Style.Display.None } } } } },
     flush: {
       true: {
         root: {
@@ -135,4 +155,21 @@ export const LayoutFooterWebRecipe = Recipe.makeOverride(
   Web.Target
 )({
   base: { root: { gridArea: Web.GridArea({ value: "footer" }), borderTopWidth: Tokens.Stroke.Border } }
+})
+
+export const LayoutSlotWebRecipe = Recipe.makeOverride(
+  LayoutSlotBaseRecipe,
+  Web.Target
+)({
+  variants: {
+    show: {
+      narrow: {
+        root: {
+          display: Style.Display.None,
+          media: { narrow: { display: Style.Display.Flex } }
+        }
+      },
+      wide: { root: { media: { narrow: { display: Style.Display.None } } } }
+    }
+  }
 })

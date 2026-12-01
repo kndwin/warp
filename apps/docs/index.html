@@ -19,32 +19,14 @@
     <meta property="og:image" content="https://warp-docs.kndwin.workers.dev/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <style>
-      @media (min-width: 769px) {
-        .warp-menu-button {
-          display: none !important;
-        }
-        .warp-menu-tabs {
-          display: none !important;
-        }
-      }
-      @media (max-width: 768px) {
-        .warp-area-tabs {
-          display: none !important;
-        }
-        [data-sidebar][data-open="false"] {
-          display: none !important;
-        }
-        [data-sidebar] {
-          width: auto !important;
-          min-width: 0 !important;
-          max-width: none !important;
-          border-right: 0 !important;
-          border-bottom: 1px solid var(--gray-5);
+      @media (max-width: 860px) {
+        html[data-menu="open"] {
+          overflow: hidden;
         }
       }
     </style>
   </head>
-  <body>
+  <body style="margin: 0">
     <div id="root"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
