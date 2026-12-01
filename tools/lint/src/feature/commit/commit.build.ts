@@ -1,10 +1,12 @@
+import { join } from "node:path"
 import { text } from "node:stream/consumers"
 import { BunRuntime, BunServices } from "@effect/platform-bun"
 import { Array, Console, Effect, Match, String } from "effect"
 import { ChildProcess, ChildProcessSpawner } from "effect/process"
-import { repoRoot } from "../../platform/discover/discover.build.ts"
 import { getPushRanges } from "./commit.pure.ts"
 import { isConventionalSubject } from "./commit.pure.predicate.ts"
+
+const repoRoot = join(import.meta.dirname, "..", "..", "..", "..", "..")
 
 const loadSubjects = Effect.fn("lint/commit/loadSubjects")(function* (range: ReadonlyArray<string>) {
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner
