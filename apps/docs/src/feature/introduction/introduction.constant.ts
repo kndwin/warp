@@ -1,4 +1,4 @@
-import type { BlockSchema } from "../../platform/content/content.schema.ts"
+import type { BlockSchema, PageSchema } from "../../platform/content/content.schema.ts"
 
 const shapeFile = `import * as Shape from "@warp/schema/shape"
 import { Schema } from "effect"
@@ -64,4 +64,10 @@ export const introductionCode: typeof BlockSchema.Type = {
     { name: "issue.collection.ts", code: collectionFile, language: "ts" },
     { name: "issue.collection-query.ts", code: queryFile, language: "ts" }
   ]
+}
+
+export const introductionPage: typeof PageSchema.Type = {
+  title: "Warp",
+  summary: "An Effect-native sync engine.",
+  sections: [{ heading: "How it fits", blocks: [introductionCode] }]
 }

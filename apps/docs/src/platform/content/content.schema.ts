@@ -69,3 +69,7 @@ export const PageSchema = Schema.Struct({
 })
 
 export const MapFilesToCodeInputSchema = Schema.Struct({ files: Schema.Array(CodeFileBlockSchema) })
+
+export const MapBlockToMarkdownInputSchema = Schema.Struct({ block: BlockSchema })
+
+export const MapPageToMarkdownInputSchema = Schema.Struct({ page: PageSchema })
