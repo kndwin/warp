@@ -223,6 +223,23 @@ export class TodoCollection extends DurableStreamCollection.Service<
     })
 }) {}`
 
+const exampleDatabases = { sql: "sqlite", qb: "postgres", reylo: "mysql" } as const
+
+const queryNames = { sql: "effect/sql", qb: "effect-qb", reylo: "reylo" }
+
+const databaseNames = { sqlite: "SQLite", postgres: "Postgres", mysql: "MySQL" }
+
+const exampleNotes = (["sql", "qb", "reylo"] as const).flatMap((query) =>
+  (["sqlite", "postgres", "mysql"] as const)
+    .filter((database) => database !== exampleDatabases[query])
+    .map((database) => ({
+      _tag: "Text" as const,
+      text: `The example's ${queryNames[query]} server runs on ${databaseNames[exampleDatabases[query]]}. Step 3 shows the same source on ${databaseNames[database]}: only the database layer and the change feed change.`,
+      query,
+      database
+    }))
+)
+
 export const getStartedPage: typeof PageSchema.Type = {
   title: "Get started",
   summary: "Run the example, then build the same three pieces for your own data: a shape, a source and a collection.",
@@ -254,24 +271,7 @@ export const getStartedPage: typeof PageSchema.Type = {
             )
           ]
         },
-        {
-          _tag: "Text",
-          text: "The example's effect/sql server runs on SQLite. Step 3 shows the same source on Postgres: only the database layer and the change feed change.",
-          query: "sql",
-          database: "postgres"
-        },
-        {
-          _tag: "Text",
-          text: "The example's effect/sql server runs on SQLite. Step 3 shows the same source on MySQL: only the database layer and the change feed change.",
-          query: "sql",
-          database: "mysql"
-        },
-        {
-          _tag: "Text",
-          text: "The example's reylo server runs on MySQL. Step 3 shows reylo on Postgres: the query stays the same, and the database layer and the change feed change.",
-          query: "reylo",
-          database: "postgres"
-        },
+        ...exampleNotes,
         {
           _tag: "Text",
           text: "Open the board in two windows. Add, close or move an issue in one and watch the other follow. Stop the server, reload, and the board still opens: the collection saved itself in OPFS."

@@ -20,10 +20,9 @@ import { ServerReyloApiPage } from "../../feature/server-reylo-api/server-reylo-
 import { ShapesPage } from "../../feature/shapes/shapes.view.ts"
 import { SqlClientPage } from "../../feature/sql-client/sql-client.view.ts"
 import { EffectMark, MysqlMark, PostgresMark, ReactMark, SqlFileMark, SqliteMark } from "../brand/brand.view.ts"
-import { clientLabels, databaseLabels, databasesByQuery, queryLabels } from "../look/look.constant.ts"
-import { isSupported } from "../look/look.pure.predicate.ts"
+import { clientLabels, databaseLabels, queryLabels } from "../look/look.constant.ts"
 import { getMode, getStack } from "../look/look.pure.ts"
-import { ClientSchema, DatabaseSchema, QuerySchema, type StackSchema } from "../look/look.schema.ts"
+import { ClientSchema, DatabaseSchema, QuerySchema } from "../look/look.schema.ts"
 import { Menu } from "../ui/menu.ts"
 import { Logo } from "../logo/logo.view.ts"
 import { Button, ButtonLink } from "../ui/button.ts"
@@ -101,21 +100,6 @@ const DatabaseMark = <Msg>(h: Html.H<Msg>, database: string) =>
     Match.orElse(() => SqliteMark(h))
   )
 
-const getQueryItemLabel = (query: typeof QuerySchema.Type) =>
-  Match.value(databasesByQuery[query].length === DatabaseSchema.literals.length).pipe(
-    Match.when(true, () => queryLabels[query]),
-    Match.orElse(
-      () =>
-        `${queryLabels[query]} · ${databasesByQuery[query].map((database) => databaseLabels[database]).join(" or ")}`
-    )
-  )
-
-const getDatabaseItemLabel = (stack: typeof StackSchema.Type, database: typeof DatabaseSchema.Type) =>
-  Match.value(isSupported({ query: stack.query, database })).pipe(
-    Match.when(true, () => databaseLabels[database]),
-    Match.orElse(() => `${databaseLabels[database]} · with ${queryLabels.sql}`)
-  )
-
 const StackMenus = (h: Html.H<typeof AppMessageSchema.Type>, model: typeof AppModelSchema.Type, place: string) => {
   const stack = getStack({ search: model.route.search })
   return [
@@ -145,7 +129,7 @@ const StackMenus = (h: Html.H<typeof AppMessageSchema.Type>, model: typeof AppMo
         ),
       trigger: [QueryMark(h, stack.query), queryLabels[stack.query]],
       icon: (value) => QueryMark(h, value),
-      items: QuerySchema.literals.map((value) => ({ value, label: getQueryItemLabel(value) }))
+      items: QuerySchema.literals.map((value) => ({ value, label: queryLabels[value] }))
     }),
     Menu(h, {
       key: `database-menu-${place}`,
@@ -160,7 +144,7 @@ const StackMenus = (h: Html.H<typeof AppMessageSchema.Type>, model: typeof AppMo
         ),
       trigger: [DatabaseMark(h, stack.database), databaseLabels[stack.database]],
       icon: (value) => DatabaseMark(h, value),
-      items: DatabaseSchema.literals.map((value) => ({ value, label: getDatabaseItemLabel(stack, value) }))
+      items: DatabaseSchema.literals.map((value) => ({ value, label: databaseLabels[value] }))
     })
   ]
 }

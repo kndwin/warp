@@ -23,7 +23,7 @@ const [current] = yield* qb.execute(
 
 export const serverQbApiPage: typeof PageSchema.Type = {
   title: "@warp/server-qb",
-  summary: "Shape sources and queries written with effect-qb's typed tables, on Postgres.",
+  summary: "Shape sources and queries written with effect-qb's typed tables, on Postgres, MySQL or SQLite.",
   sections: [
     {
       heading: "@warp/server-qb/qb-shape",
@@ -38,7 +38,7 @@ export const serverQbApiPage: typeof PageSchema.Type = {
   table: T & Fits<S, T>
   where: (params: Shape.Params<S>) => Predicate
 }): Effect<ShapeSource<S>, never, SqlClient>`,
-              text: "A source over an effect-qb table. Fits checks at compile time that the table has a column for every row field, with a type that fits it. where is an effect-qb predicate, so it can use anything effect-qb can express. To match changed rows, QbShape renders the same query over the changed rows instead of the table."
+              text: "A source over an effect-qb table. Fits checks at compile time that the table has a column for every row field, with a type that fits it. where is an effect-qb predicate, so it can use anything effect-qb can express. To match changed rows, QbShape renders the same query over the changed rows instead of the table. QbSql renders with effect-qb's renderer for the database the SqlClient is connected to."
             }
           ]
         }

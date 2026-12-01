@@ -13,7 +13,8 @@
     "./shape-source": "./src/platform/shape-source/shape-source.make.ts",
     "./shape-sources": "./src/platform/shape-source/shape-source.service.ts",
     "./sql-shape": "./src/feature/sql-shape/sql-shape.make.ts",
-    "./table-info": "./src/platform/table-info/table-info.make.ts"
+    "./table-info": "./src/platform/table-info/table-info.make.ts",
+    "./shadow-table": "./src/platform/shadow-table/shadow-table.make.ts"
   },
   "scripts": {
     "test": "vitest run"

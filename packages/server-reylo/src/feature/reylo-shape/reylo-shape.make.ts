@@ -1,16 +1,12 @@
 import type * as Shape from "@warp/schema/shape"
 import * as ShapeSource from "@warp/server/shape-source"
 import { makeWrites } from "@warp/server/sql-shape"
-import * as TableInfo from "@warp/server/table-info"
+import * as ShadowTable from "@warp/server/shadow-table"
 import { Effect } from "effect"
 import * as ReyloSql from "../../platform/reylo-sql/reylo-sql.make.ts"
 import type { StandardQuery } from "../../platform/reylo-sql/reylo-sql.make.ts"
 
 type Row = Readonly<Record<string, unknown>>
-
-const quote = (name: string) => `"${name.replaceAll(`"`, `""`)}"`
-
-const backtick = (name: string) => `\`${name.replaceAll("`", "``")}\``
 
 const leadingWith = /^with\s+(recursive\s+)?/i
 
@@ -62,7 +58,7 @@ export const make = <S extends Shape.Any>(
     }
     const keyOf = (row: Row) => String(row[shape.key])
 
-    const tableInfo = yield* Effect.cached(TableInfo.make(sql, table))
+    const shadowTable = yield* ShadowTable.make(sql, table)
 
     const shadowed = (source: string) => {
       const found = leadingWith.exec(text)
@@ -72,34 +68,16 @@ export const make = <S extends Shape.Any>(
       return `${found[0]}${source}, ${text.slice(found[0].length)}`
     }
 
-    const statementPg = (values: ReadonlyArray<unknown>) =>
-      Effect.succeed({
-        text: shadowed(
-          `${quote(table)} AS (SELECT * FROM jsonb_populate_recordset(NULL::${quote(table)}, $${values.length + 1}::jsonb))`
-        ),
-        params: (input: string) => [...values, input]
-      })
-
-    const statementMysql = (values: ReadonlyArray<unknown>) =>
-      Effect.map(tableInfo, ({ jsonTableColumns }) => ({
-        text: shadowed(
-          `${backtick(table)} AS (SELECT c.* FROM JSON_TABLE(?, '$[*]' COLUMNS (${jsonTableColumns([])})) AS c)`
-        ),
-        params: (input: string) => [input, ...values]
-      }))
-
     const snapshot = (params: Shape.Params<S>) => reylo.run(options.query, params)
 
     const matches = Effect.fnUntraced(function* (params: Shape.Params<S>, rows: ReadonlyArray<Row>) {
       const hit = rows.map(() => false)
       const values = query.encode(params)
-      const statement = yield* sql.onDialectOrElse({
-        mysql: () => statementMysql(values),
-        orElse: () => statementPg(values)
-      })
+      const shadow = yield* Effect.orDie(shadowTable.shadow(values.length))
+      const text = shadowed(shadow.text)
       for (const group of groupsWithUniqueKeys(rows, keyOf)) {
         const input = JSON.stringify(group.items.map((item) => item.row))
-        const found = new Set((yield* sql.unsafe<Row>(statement.text, statement.params(input))).map(keyOf))
+        const found = new Set((yield* sql.unsafe<Row>(text, [...shadow.params(input, values)])).map(keyOf))
         for (const { at, row } of group.items) {
           hit[at] = found.has(keyOf(row))
         }

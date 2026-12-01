@@ -12,7 +12,7 @@ const member = yield* reylo.run(memberById, { id: params.id }) // Member | null`
 
 export const serverReyloApiPage: typeof PageSchema.Type = {
   title: "@warp/server-reylo",
-  summary: "Shape sources and queries from reylo's typed .sql files, on Postgres or MySQL.",
+  summary: "Shape sources and queries from reylo's typed .sql files, on Postgres, MySQL or SQLite.",
   sections: [
     {
       heading: "@warp/server-reylo/reylo-shape",
