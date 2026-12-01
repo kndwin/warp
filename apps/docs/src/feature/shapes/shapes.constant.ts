@@ -15,13 +15,22 @@ import { Schema } from "effect"
 import { IssueRowSchema } from "./domain.schema.ts"
 
 export const IssueShape = Shape.make("issues", {
-  params: { projectId: Schema.String }, // what a client subscribes with
-  row: IssueRowSchema,                  // what each row decodes as
-  key: "id"                             // which field identifies a row
+
+  // what a client subscribes with
+  params: { projectId: Schema.String },
+
+  // what each row decodes as
+  row: IssueRowSchema,
+
+  // which field identifies a row
+  key: "id"
 })
 
-type IssueRow = Shape.Row<typeof IssueShape>       // typeof IssueRowSchema.Type
-type IssueParams = Shape.Params<typeof IssueShape> // { readonly projectId: string }`
+// typeof IssueRowSchema.Type
+type IssueRow = Shape.Row<typeof IssueShape>
+
+// { readonly projectId: string }
+type IssueParams = Shape.Params<typeof IssueShape>`
 
 const layout = `apps/example-issues/
   shared/          domain.schema.ts · domain.shape.ts · domain.http-api.ts
@@ -32,8 +41,11 @@ const wire = `POST /warp/shapes/issues        { "projectId": "sync" }
 → { "streamUrl": "/streams/shapes/issues/…", "generation": 1 }
 
 GET  /streams/shapes/issues/…?offset=-1
-→ [{ "_tag": "insert", "key": "sync-1", "value": { "id": "sync-1", … }, "txid": null }, …,
-   { "_tag": "control", "control": "snapshot-end" }]`
+→ [
+    { "_tag": "insert", "key": "sync-1", "value": { … }, "txid": null },
+    …,
+    { "_tag": "control", "control": "snapshot-end" }
+  ]`
 
 export const shapesPage: typeof PageSchema.Type = {
   title: "Shapes",

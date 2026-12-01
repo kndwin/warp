@@ -5,7 +5,8 @@ import * as SqlShape from "@warp/server/sql-shape"
 
 export const IssueShapeSource = SqlShape.make(IssueShape, {
   table: "issues",
-  where: (row, params) => CollectionExpression.eq(row.projectId, params.projectId)
+  where: (row, params) =>
+    CollectionExpression.eq(row.projectId, params.projectId)
 })`
 
 const raw = `export const MemberShapeSource = SqlShape.make(MemberShape, {
@@ -36,18 +37,28 @@ export const makeMigration = () =>
   })`
 
 const handler = `export const make = () =>
-  HttpApiBuilder.group(AppApi, "issues", Effect.fn(function* (handlers) {
-    const sql = yield* SqlClient.SqlClient
-    return handlers.handleAll({
-      update: ({ params, payload }) =>
-        sql\`UPDATE issues SET \${sql.update(payload)} WHERE id = \${params.id}\`.pipe(Effect.asVoid)
+  HttpApiBuilder.group(
+    AppApi,
+    "issues",
+    Effect.fn(function* (handlers) {
+      const sql = yield* SqlClient.SqlClient
+      return handlers.handleAll({
+        update: ({ params, payload }) =>
+          sql\`
+            UPDATE issues SET \${sql.update(payload)}
+            WHERE id = \${params.id}
+          \`.pipe(Effect.asVoid)
+      })
     })
-  }))`
+  )`
 
-const main = `import { SqliteClient } from "@effect/sql-sqlite-node" // or PgClient, MysqlClient
+const main = `// or PgClient, MysqlClient
+import { SqliteClient } from "@effect/sql-sqlite-node"
 
 const Database = SqliteClient.layer({ filename: "warp-issues.db" })
-export const Feed = ChangeFeed.sqlite                    // match the client`
+
+// match the client
+export const Feed = ChangeFeed.sqlite`
 
 export const sqlClientPage: typeof PageSchema.Type = {
   title: "effect/sql",

@@ -8,7 +8,7 @@ where projectId = :projectId`
 const example1 = `const reylo = yield* ReyloSql.make()
 
 yield* reylo.run(renameMember, { id: params.id, name: payload.name })
-const member = yield* reylo.run(memberById, { id: params.id })   // Member | null`
+const member = yield* reylo.run(memberById, { id: params.id }) // Member | null`
 
 export const serverReyloApiPage: typeof PageSchema.Type = {
   title: "@warp/server-reylo",

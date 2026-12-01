@@ -1,14 +1,24 @@
 import type { PageSchema } from "../../platform/content/content.schema.ts"
 
 const example0 = `const issues = yield* IssueCollection
-const open = [...(yield* SubscriptionRef.get(issues.rows)).values()].filter((issue) => !issue.closed)`
+const open = [...(yield* SubscriptionRef.get(issues.rows)).values()].filter(
+  (issue) => !issue.closed
+)`
 
 const example1 = `const issues = yield* IssueCollection
-yield* issues.insert({ id: crypto.randomUUID(), projectId, assigneeId: null, title, closed: false })
+yield* issues.insert({
+  id: crypto.randomUUID(),
+  projectId,
+  assigneeId: null,
+  title,
+  closed: false
+})
 yield* issues.update(id, { closed: true })
 yield* issues.delete(id)`
 
-const example2 = `export class IssueCollection extends DurableStreamCollection.Service<IssueCollection>()("issues/Issue", {
+const example2 = `export class IssueCollection extends DurableStreamCollection.Service<
+  IssueCollection
+>()("issues/Issue", {
   shape: IssueShape,
   persist: { key: ({ projectId }) => \`issues:\${projectId}\` },
   onUpdate: ({ key, patch }) =>
@@ -28,7 +38,9 @@ const example3 = `const Collections = Layer.mergeAll(
   Layer.provide(FetchHttpClient.layer)
 )`
 
-const example4 = `export class MemberCollection extends QueryCollection.Service<MemberCollection>()("issues/Member", {
+const example4 = `export class MemberCollection extends QueryCollection.Service<
+  MemberCollection
+>()("issues/Member", {
   shape: MemberShape,
   fetch: ({ workspaceId }) =>
     Effect.gen(function* () {
@@ -38,12 +50,17 @@ const example4 = `export class MemberCollection extends QueryCollection.Service<
   onUpdate: ({ key, patch }) =>
     Effect.gen(function* () {
       const api = yield* AppClient
-      return yield* api.members.rename({ params: { id: key }, payload: { name: patch.name ?? "" } })
+      return yield* api.members.rename({
+        params: { id: key },
+        payload: { name: patch.name ?? "" }
+      })
     })
 }) {}
 
 // or with no fetch: POST /warp/shapes/projects/rows every 30 seconds
-export class ProjectCollection extends QueryCollection.Service<ProjectCollection>()("issues/Project", {
+export class ProjectCollection extends QueryCollection.Service<
+  ProjectCollection
+>()("issues/Project", {
   shape: ProjectShape,
   refetchInterval: "30 seconds"
 }) {}`
@@ -51,12 +68,18 @@ export class ProjectCollection extends QueryCollection.Service<ProjectCollection
 const example5 = `onUpdate: ({ key, patch }) =>
   Effect.gen(function* () {
     const api = yield* AppClient
-    const { txid } = yield* api.issues.update({ params: { id: key }, payload: patch })
+    const { txid } = yield* api.issues.update({
+      params: { id: key },
+      payload: patch
+    })
     return SettleStrategy.TransactionId({ txid })
   })`
 
 const example6 = `SettleStrategy.Match({
-  match: (change, mutation) => change._tag === "Update" && change.key === mutation.key && change.value.closed
+  match: (change, mutation) =>
+    change._tag === "Update" &&
+    change.key === mutation.key &&
+    change.value.closed
 })`
 
 const example7 = `export const IssueItemsCollectionQuery = ({ issues, members }) =>
@@ -64,7 +87,9 @@ const example7 = `export const IssueItemsCollectionQuery = ({ issues, members })
     CollectionQuery.leftJoin({ member: members }, ({ issue, member }) =>
       CollectionExpression.eq(issue.assigneeId, member.id)
     ),
-    CollectionQuery.where(({ issue }) => CollectionExpression.eq(issue.closed, false)),
+    CollectionQuery.where(({ issue }) =>
+      CollectionExpression.eq(issue.closed, false)
+    ),
     CollectionQuery.orderBy(({ issue }) => [issue.title]),
     CollectionQuery.select(({ issue, member }) => ({
       id: issue.id,

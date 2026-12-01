@@ -1,8 +1,12 @@
 import type { PageSchema } from "../../platform/content/content.schema.ts"
 
 const run = `pnpm install
-pnpm --filter @warp/example-issues-server-sql dev          # API :3000, SQLite file warp-issues.db
-pnpm --filter @warp/example-issues-client-effect-ui dev    # http://localhost:5173`
+
+# API :3000, SQLite file warp-issues.db
+pnpm --filter @warp/example-issues-server-sql dev
+
+# http://localhost:5173
+pnpm --filter @warp/example-issues-client-effect-ui dev`
 
 const shape = `import * as Shape from "@warp/schema/shape"
 import { Schema } from "effect"
@@ -32,14 +36,19 @@ const TodoShapeSource = SqlShape.make(TodoShape, {
 })
 
 export const Shapes = ShapeSources.layer([TodoShapeSource])
-export const Feed = ChangeFeed.postgres // or ChangeFeed.mysql, ChangeFeed.sqlite
+// or ChangeFeed.mysql, ChangeFeed.sqlite
+export const Feed = ChangeFeed.postgres
 
 // once, after your own migrations: install the feed's triggers
-export const InstallWarp = WarpServer.makeMigration().pipe(Effect.provide([Shapes, Feed]))
+export const InstallWarp = WarpServer.makeMigration().pipe(
+  Effect.provide([Shapes, Feed])
+)
 
 // serve /shapes and /mutations next to your own HttpApi groups
 export const Api = HttpApiBuilder.layer(AppApi).pipe(
-  Layer.provide(WarpServer.make(AppApi, { streamsUrl, publicStreamsUrl: "/streams" })),
+  Layer.provide(
+    WarpServer.make(AppApi, { streamsUrl, publicStreamsUrl: "/streams" })
+  ),
   Layer.provide([Shapes, Feed])
 )`
 
@@ -47,7 +56,9 @@ const client = `import * as DurableStreamCollection from "@warp/client/durable-s
 import { CollectionStore } from "@warp/client/collection-store"
 import { WarpClient } from "@warp/client/warp-client"
 
-export class TodoCollection extends DurableStreamCollection.Service<TodoCollection>()("app/Todo", {
+export class TodoCollection extends DurableStreamCollection.Service<
+  TodoCollection
+>()("app/Todo", {
   shape: TodoShape,
   persist: { key: ({ listId }) => \`todos:\${listId}\` }
 }) {}
@@ -61,7 +72,12 @@ export const Collections = TodoCollection.layer({ listId: "inbox" }).pipe(
 const write = `const todos = yield* TodoCollection
 
 // applied at once; sent to Warp's /mutations; settled on its txid
-yield* todos.insert({ id: crypto.randomUUID(), listId: "inbox", title: "Ship it", done: false })
+yield* todos.insert({
+  id: crypto.randomUUID(),
+  listId: "inbox",
+  title: "Ship it",
+  done: false
+})
 yield* todos.update(id, { done: true })
 
 // or route a write through your own API, and say how to know it's back

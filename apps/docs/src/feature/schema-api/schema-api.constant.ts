@@ -16,8 +16,11 @@ export const IssueShape = Shape.make("issues", {
   key: "id"
 })`
 
-const example1 = `type Issue = Shape.Row<typeof IssueShape>         // { id: string; projectId: string; ... }
-type IssueParams = Shape.Params<typeof IssueShape> // { projectId: string }`
+const example1 = `// { id: string; projectId: string; ... }
+type Issue = Shape.Row<typeof IssueShape>
+
+// { projectId: string }
+type IssueParams = Shape.Params<typeof IssueShape>`
 
 const example2 = `const issue = CollectionExpression.columns<Issue>("issues")
 const params = CollectionExpression.params<IssueParams>()
@@ -26,7 +29,8 @@ CollectionExpression.eq(issue.projectId, params.projectId)`
 
 const example3 = `SqlShape.make(IssueShape, {
   table: "issues",
-  where: (row, params) => CollectionExpression.eq(row.projectId, params.projectId)
+  where: (row, params) =>
+    CollectionExpression.eq(row.projectId, params.projectId)
 })`
 
 const example4 = `CollectionExpression.isIn(row.status, ["open", "triage"])`
@@ -44,13 +48,21 @@ const example6 = `CollectionExpression.and(
 
 const example7 = `import { WarpGroup } from "@warp/schema/protocol"
 
-export const AppApi = HttpApi.make("app").add(IssuesGroup).add(MembersGroup).add(WarpGroup)`
+export const AppApi = HttpApi.make("app")
+  .add(IssuesGroup)
+  .add(MembersGroup)
+  .add(WarpGroup)`
 
 const example8 = `curl -X POST localhost:3000/warp/shapes/issues -d '{"projectId":"demo-sync"}'
 # {"streamUrl":"http://localhost:4437/shapes/issues/6f1c…","generation":1}`
 
 const example9 = `curl -X POST localhost:3000/warp/mutations -d '{
-  "mutations": [{ "_tag": "update", "shape": "issues", "key": "demo-1", "patch": { "closed": true } }]
+  "mutations": [{
+    "_tag": "update",
+    "shape": "issues",
+    "key": "demo-1",
+    "patch": { "closed": true }
+  }]
 }'
 # {"txid":"7421"}`
 

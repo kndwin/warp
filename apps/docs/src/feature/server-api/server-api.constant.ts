@@ -1,6 +1,9 @@
 import type { PageSchema } from "../../platform/content/content.schema.ts"
 
-const example0 = `export const make = (config: { readonly streamsUrl: string; readonly publicStreamsUrl?: string }) =>
+const example0 = `export const make = (config: {
+  readonly streamsUrl: string
+  readonly publicStreamsUrl?: string
+}) =>
   HttpApiBuilder.layer(AppApi).pipe(
     Layer.provide([IssueApi.make(), WarpServer.make(AppApi, config)]),
     Layer.provide([Shapes, Feed]),
@@ -10,11 +13,14 @@ const example0 = `export const make = (config: { readonly streamsUrl: string; re
 const example1 = `Migrator.make({})({
   loader: Migrator.fromRecord({
     "1_create_issues": CreateIssuesMigration,
-    "2_warp_change_feed": WarpServer.makeMigration().pipe(Effect.provide([Shapes, Feed]))
+    "2_warp_change_feed": WarpServer.makeMigration().pipe(
+      Effect.provide([Shapes, Feed])
+    )
   })
 })`
 
-const example2 = `export const Feed = ChangeFeed.postgres   // or ChangeFeed.mysql, ChangeFeed.sqlite`
+const example2 = `// or ChangeFeed.mysql, ChangeFeed.sqlite
+export const Feed = ChangeFeed.postgres`
 
 const example3 = `update: ({ params, payload }) =>
   Effect.gen(function* () {
@@ -22,30 +28,39 @@ const example3 = `update: ({ params, payload }) =>
     const { txid } = yield* feed.write(
       sql\`UPDATE issues SET \${sql.update(payload)} WHERE id = \${params.id}\`
     )
-    return { txid }   // the client settles with SettleStrategy.TransactionId({ txid })
+    // the client settles with SettleStrategy.TransactionId({ txid })
+    return { txid }
   })`
 
-const example4 = `// a read-only issues shape: the same reads as SqlShape, with no writes, so /mutations refuses it
+const example4 = `// a read-only issues shape: SqlShape's reads without its writes,
+// so /mutations refuses it
 export const ReadOnlyIssueShapeSource = Effect.gen(function* () {
   const { writes, ...read } = yield* SqlShape.make(IssueShape, {
     table: "issues",
-    where: (row, params) => CollectionExpression.eq(row.projectId, params.projectId)
+    where: (row, params) =>
+      CollectionExpression.eq(row.projectId, params.projectId)
   })
   return ShapeSource.make(read)
 })`
 
-const example5 = `export const Shapes = ShapeSources.layer([IssueShapeSource, ProjectShapeSource, MemberShapeSource])`
+const example5 = `export const Shapes = ShapeSources.layer([
+  IssueShapeSource,
+  ProjectShapeSource,
+  MemberShapeSource
+])`
 
 const example6 = `export const IssueShapeSource = SqlShape.make(IssueShape, {
   table: "issues",
-  where: (row, params) => CollectionExpression.eq(row.projectId, params.projectId)
+  where: (row, params) =>
+    CollectionExpression.eq(row.projectId, params.projectId)
 })
 
 // or with SQL the expression language doesn't have
 export const RecentIssueShapeSource = SqlShape.make(RecentIssueShape, {
   table: "issues",
   whereSql: (sql, { projectId }) =>
-    sql\`"projectId" = \${projectId} AND "updatedAt" > now() - interval '7 days'\`
+    sql\`"projectId" = \${projectId}
+      AND "updatedAt" > now() - interval '7 days'\`
 })`
 
 const example7 = `const Streams = DurableStreamsServer.layer({ port: 4437, dataDir: ".streams" })`

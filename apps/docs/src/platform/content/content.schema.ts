@@ -67,3 +67,5 @@ export const PageSchema = Schema.Struct({
   summary: Schema.String,
   sections: Schema.Array(ContentSectionSchema)
 })
+
+export const MapFilesToCodeInputSchema = Schema.Struct({ files: Schema.Array(CodeFileBlockSchema) })

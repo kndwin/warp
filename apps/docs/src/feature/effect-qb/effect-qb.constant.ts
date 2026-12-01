@@ -26,15 +26,19 @@ export default defineConfig({
   migrations: { dir: "migrations", table: "effect_qb_migrations" }
 })`
 
-const migrate = `effectdb migrate generate   # diff the *.table.ts files against the last migration
-effectdb migrate up         # apply them (the server's predev runs this)`
+const migrate = `# diff the *.table.ts files against the last migration
+effectdb migrate generate
+
+# apply them (the server's predev runs this)
+effectdb migrate up`
 
 const handler = `import * as QbSql from "@warp/server-qb/qb-sql"
 
 const qb = yield* QbSql.make()
-yield* qb.execute(
-  Query.update(IssueTable, { ...payload, title }).pipe(Query.where(Query.eq(IssueTable.id, params.id)))
-).pipe(qb.sql.withTransaction)`
+const update = Query.update(IssueTable, { ...payload, title }).pipe(
+  Query.where(Query.eq(IssueTable.id, params.id))
+)
+yield* qb.execute(update).pipe(qb.sql.withTransaction)`
 
 export const effectQbPage: typeof PageSchema.Type = {
   title: "effect-qb",

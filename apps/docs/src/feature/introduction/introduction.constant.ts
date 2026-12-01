@@ -28,13 +28,16 @@ import { IssueShape } from "./domain.shape.ts"
 
 export const IssueShapeSource = SqlShape.make(IssueShape, {
   table: "issues",
-  where: (row, params) => CollectionExpression.eq(row.projectId, params.projectId)
+  where: (row, params) =>
+    CollectionExpression.eq(row.projectId, params.projectId)
 })`
 
 const collectionFile = `import * as DurableStreamCollection from "@warp/client/durable-stream-collection"
 import { IssueShape } from "./domain.shape.ts"
 
-export class IssueCollection extends DurableStreamCollection.Service<IssueCollection>()("app/Issue", {
+export class IssueCollection extends DurableStreamCollection.Service<
+  IssueCollection
+>()("app/Issue", {
   shape: IssueShape,
   persist: { key: ({ projectId }) => \`issues:\${projectId}\` }
 }) {}
@@ -49,8 +52,13 @@ export const OpenIssuesCollectionQuery = ({ issues, members }) =>
     CollectionQuery.leftJoin({ member: members }, ({ issue, member }) =>
       CollectionExpression.eq(issue.assigneeId, member.id)
     ),
-    CollectionQuery.where(({ issue }) => CollectionExpression.eq(issue.closed, false)),
-    CollectionQuery.select(({ issue, member }) => ({ title: issue.title, assignee: member?.name ?? null }))
+    CollectionQuery.where(({ issue }) =>
+      CollectionExpression.eq(issue.closed, false)
+    ),
+    CollectionQuery.select(({ issue, member }) => ({
+      title: issue.title,
+      assignee: member?.name ?? null
+    }))
   )`
 
 export const introductionSections: ReadonlyArray<typeof ContentSectionSchema.Type> = [
