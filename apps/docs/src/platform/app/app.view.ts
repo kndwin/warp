@@ -27,112 +27,18 @@ import { Section } from "../ui/section.ts"
 import { HStack, VStack } from "../ui/stack.ts"
 import { Text } from "../ui/text.ts"
 import type { AppDef } from "./app.component.ts"
+import { getMarkdownPath, getPages } from "./app.pure.ts"
 import { AppRoute } from "./app.route.ts"
 import { AppMessageSchema, type AppModelSchema } from "./app.schema.ts"
 
 const repository = "https://github.com/kndwin/warp"
 
-const getPages = (model: typeof AppModelSchema.Type) => {
-  const search = model.route.search
-  return [
-    {
-      area: "Guide",
-      group: "Start",
-      tag: "Introduction",
-      title: "Introduction",
-      route: AppRoute.Introduction({ search })
-    },
-    { area: "Guide", group: "Start", tag: "GetStarted", title: "Get started", route: AppRoute.GetStarted({ search }) },
-    { area: "Guide", group: "Start", tag: "Examples", title: "Example app", route: AppRoute.Examples({ search }) },
-    { area: "Guide", group: "Concepts", tag: "Shapes", title: "Shapes", route: AppRoute.Shapes({ search }) },
-    {
-      area: "Guide",
-      group: "Concepts",
-      tag: "Collections",
-      title: "Collections",
-      route: AppRoute.Collections({ search })
-    },
-    {
-      area: "Guide",
-      group: "Concepts",
-      tag: "ChangeFeeds",
-      title: "Change feeds",
-      route: AppRoute.ChangeFeeds({ search })
-    },
-    {
-      area: "Integrations",
-      group: "Clients",
-      tag: "EffectUi",
-      title: "effect-ui",
-      route: AppRoute.EffectUi({ search })
-    },
-    { area: "Integrations", group: "Clients", tag: "React", title: "React", route: AppRoute.React({ search }) },
-    {
-      area: "Integrations",
-      group: "Servers",
-      tag: "SqlClient",
-      title: "effect/sql",
-      route: AppRoute.SqlClient({ search })
-    },
-    {
-      area: "Integrations",
-      group: "Servers",
-      tag: "EffectQb",
-      title: "effect-qb",
-      route: AppRoute.EffectQb({ search })
-    },
-    { area: "Integrations", group: "Servers", tag: "Reylo", title: "reylo", route: AppRoute.Reylo({ search }) },
-    { area: "Reference", group: "Overview", tag: "Glossary", title: "Glossary", route: AppRoute.Glossary({ search }) },
-    {
-      area: "Reference",
-      group: "Overview",
-      tag: "DesignNotes",
-      title: "Design notes",
-      route: AppRoute.DesignNotes({ search })
-    },
-    {
-      area: "Reference",
-      group: "Packages",
-      tag: "SchemaApi",
-      title: "@warp/schema",
-      route: AppRoute.SchemaApi({ search })
-    },
-    {
-      area: "Reference",
-      group: "Packages",
-      tag: "ServerApi",
-      title: "@warp/server",
-      route: AppRoute.ServerApi({ search })
-    },
-    {
-      area: "Reference",
-      group: "Packages",
-      tag: "ServerQbApi",
-      title: "@warp/server-qb",
-      route: AppRoute.ServerQbApi({ search })
-    },
-    {
-      area: "Reference",
-      group: "Packages",
-      tag: "ServerReyloApi",
-      title: "@warp/server-reylo",
-      route: AppRoute.ServerReyloApi({ search })
-    },
-    {
-      area: "Reference",
-      group: "Packages",
-      tag: "ClientApi",
-      title: "@warp/client",
-      route: AppRoute.ClientApi({ search })
-    }
-  ]
-}
-
 type Page = ReturnType<typeof getPages>[number]
 
 const areas = ["Guide", "Integrations", "Reference"]
 
-const getPage = (model: typeof AppModelSchema.Type) => getPages(model).find((page) => page.tag === model.route._tag)
+const getPage = (model: typeof AppModelSchema.Type) =>
+  getPages({ search: model.route.search }).find((page) => page.tag === model.route._tag)
 
 const getArea = (model: typeof AppModelSchema.Type) =>
   Match.value(getPage(model)).pipe(
@@ -141,7 +47,7 @@ const getArea = (model: typeof AppModelSchema.Type) =>
   )
 
 const getAreaPages = (model: typeof AppModelSchema.Type, area: string) =>
-  getPages(model).filter((page) => page.area === area)
+  getPages({ search: model.route.search }).filter((page) => page.area === area)
 
 const getModelMode = (model: typeof AppModelSchema.Type) =>
   getMode({ chosen: model.route.search.mode, system: model.system })
@@ -245,6 +151,33 @@ const Pager = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
   )
 }
 
+const PageBar = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, page: Page, onCopy: Msg) =>
+  HStack(h.div, { justify: "between", align: "center", gap: "2", wrap: true }).children(
+    Text(h.div, { size: "2", tone: "muted", weight: "medium" }).children(page.group),
+    HStack(h.div, { gap: "2", align: "center" }).children(
+      Button(h, {
+        size: "1",
+        onPress: onCopy,
+        label: "Copy this page as Markdown",
+        children: Match.value(model.copied).pipe(
+          Match.when(true, () => "Copied"),
+          Match.orElse(() => "Copy page")
+        )
+      }),
+      ButtonLink(h.a.attr("href", getMarkdownPath({ route: model.route })).attr("target", "_top"), {
+        tone: "ghost",
+        size: "1"
+      }).children("Markdown")
+    )
+  )
+
+const PageContent = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onCopy: Msg) =>
+  Match.value(getPage(model)).pipe(
+    Match.when({ tag: "Introduction" }, () => Body(h, model)),
+    Match.when(undefined, () => Body(h, model)),
+    Match.orElse((page) => VStack(h.div, { gap: "2" }).children(PageBar(h, model, page, onCopy), Body(h, model)))
+  )
+
 const Body = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
   const search = model.route.search
   return Match.value(model.route).pipe(
@@ -275,7 +208,7 @@ const Body = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
         VStack(h.div, { gap: "4" }).children(
           Text(h.h1, { size: "6", weight: "semibold" }).children("Not found"),
           Text(h.p, { size: "4", tone: "muted" }).children("There's no page at this address."),
-          PageLink(h, getPages(model)[0]!, "Back to the introduction", false, false)
+          PageLink(h, getPages({ search: model.route.search })[0]!, "Back to the introduction", false, false)
         )
     })
   )
@@ -296,7 +229,7 @@ export const view = (def: typeof AppDef) =>
         LayoutContent(h.main).children(
           VStack(h.div, { gap: "8" })
             .attr("style", "max-width: 60rem; margin: 0 auto; padding: 32px 0 96px; width: 100%;")
-            .children(Body(h, model), Pager(h, model))
+            .children(PageContent(h, model, AppMessageSchema.PressedCopyPage()), Pager(h, model))
         )
       )
   )
