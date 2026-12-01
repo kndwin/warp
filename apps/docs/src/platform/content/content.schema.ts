@@ -27,6 +27,14 @@ export const CardsBlockSchema = Schema.TaggedStruct("Cards", {
   cards: Schema.Array(Schema.Struct({ title: Schema.String, label: Schema.String, text: Schema.String }))
 })
 
+export const ApiEntrySchema = Schema.Struct({
+  name: Schema.String,
+  signature: Schema.optionalKey(Schema.String),
+  text: Schema.String
+})
+
+export const ApiBlockSchema = Schema.TaggedStruct("Api", { entries: Schema.Array(ApiEntrySchema) })
+
 export const DiagramBlockSchema = Schema.TaggedStruct("Diagram", {
   title: Schema.String,
   idle: Schema.String,
@@ -43,6 +51,7 @@ export const BlockSchema = Schema.Union([
   FilesBlockSchema,
   TableBlockSchema,
   CardsBlockSchema,
+  ApiBlockSchema,
   DiagramBlockSchema
 ])
 

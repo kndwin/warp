@@ -25,6 +25,27 @@ const shell = new RegExp(
 )
 const shellKinds = ["comment", "string", "keyword", "number"] as const
 
+const sqlKeywords = [
+  "select", "from", "where", "and", "or", "not", "in", "is", "null", "as", "on", "join", "left", "inner", "insert",
+  "into", "values", "update", "set", "delete", "returning", "create", "table", "primary", "key", "references",
+  "default", "unique", "index", "if", "exists", "drop", "alter", "add", "column", "with", "order", "by", "limit",
+  "group", "having", "distinct", "union", "all", "case", "when", "then", "else", "end", "true", "false", "like",
+  "trigger", "after", "before", "for", "each", "row", "begin", "commit", "constraint", "foreign", "cascade", "check",
+  "text", "varchar", "integer", "int", "bigint", "boolean", "tinyint", "json", "jsonb", "timestamp", "nullable"
+]
+const sql = new RegExp(
+  [
+    /(--[^\n]*|\/\*[\s\S]*?\*\/)/.source,
+    /('(?:[^'\n]|'')*'|"[^"\n]*"|`[^`\n]*`)/.source,
+    `\\b(${sqlKeywords.join("|")})\\b`,
+    /\b(\d+(?:\.\d+)?)\b/.source,
+    /((?<!:):[A-Za-z_]\w*|\$\d+|\?)/.source,
+    /\b([a-z_][\w]*)(?=\s*\()/.source
+  ].join("|"),
+  "gi"
+)
+const sqlKinds = ["comment", "string", "keyword", "number", "type", "call"] as const
+
 export const mapCodeToHighlightTokens = ({
   code,
   language = "ts"
@@ -32,13 +53,10 @@ export const mapCodeToHighlightTokens = ({
   if (language === "plain") return [["plain", code]]
   const out: Array<HighlightToken> = []
   let last = 0
-  const re = Match.value(language === "shell").pipe(
-    Match.when(true, () => shell),
-    Match.orElse(() => pattern)
-  )
-  const names: ReadonlyArray<TokenKind> = Match.value(language === "shell").pipe(
-    Match.when(true, () => shellKinds),
-    Match.orElse(() => kinds)
+  const [re, names]: readonly [RegExp, ReadonlyArray<TokenKind>] = Match.value(language).pipe(
+    Match.when("shell", () => [shell, shellKinds] as const),
+    Match.when("sql", () => [sql, sqlKinds] as const),
+    Match.orElse(() => [pattern, kinds] as const)
   )
   for (const m of code.matchAll(re)) {
     if (m[0] === "") continue

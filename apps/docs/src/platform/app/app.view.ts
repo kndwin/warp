@@ -1,16 +1,22 @@
 import { Head } from "@effect/ui"
 import { type Html, HtmlHead } from "@effect/ui/html"
-import { Match } from "effect"
+import { Array, Match, Option } from "effect"
+import { ClientApiPage } from "../../feature/client-api/client-api.view.ts"
 import { ChangeFeedsPage } from "../../feature/change-feeds/change-feeds.view.ts"
 import { CollectionsPage } from "../../feature/collections/collections.view.ts"
 import { DesignNotesPage } from "../../feature/design-notes/design-notes.view.ts"
 import { EffectQbPage } from "../../feature/effect-qb/effect-qb.view.ts"
 import { EffectUiPage } from "../../feature/effect-ui/effect-ui.view.ts"
 import { ExamplesPage } from "../../feature/examples/examples.view.ts"
+import { GlossaryPage } from "../../feature/glossary/glossary.view.ts"
 import { GetStartedPage } from "../../feature/get-started/get-started.view.ts"
 import { IntroductionPage } from "../../feature/introduction/introduction.view.ts"
 import { ReactPage } from "../../feature/react/react.view.ts"
 import { ReyloPage } from "../../feature/reylo/reylo.view.ts"
+import { SchemaApiPage } from "../../feature/schema-api/schema-api.view.ts"
+import { ServerApiPage } from "../../feature/server-api/server-api.view.ts"
+import { ServerQbApiPage } from "../../feature/server-qb-api/server-qb-api.view.ts"
+import { ServerReyloApiPage } from "../../feature/server-reylo-api/server-reylo-api.view.ts"
 import { ShapesPage } from "../../feature/shapes/shapes.view.ts"
 import { SqlClientPage } from "../../feature/sql-client/sql-client.view.ts"
 import { Logo } from "../logo/logo.view.ts"
@@ -28,23 +34,110 @@ const repository = "https://github.com/kndwin/warp"
 const getPages = (model: typeof AppModelSchema.Type) => {
   const search = model.route.search
   return [
-    { group: "Guide", tag: "Introduction", title: "Introduction", route: AppRoute.Introduction({ search }) },
-    { group: "Guide", tag: "GetStarted", title: "Get started", route: AppRoute.GetStarted({ search }) },
-    { group: "Guide", tag: "Examples", title: "Example app", route: AppRoute.Examples({ search }) },
-    { group: "Core", tag: "Shapes", title: "Shapes", route: AppRoute.Shapes({ search }) },
-    { group: "Core", tag: "Collections", title: "Collections", route: AppRoute.Collections({ search }) },
-    { group: "Core", tag: "ChangeFeeds", title: "Change feeds", route: AppRoute.ChangeFeeds({ search }) },
-    { group: "Clients", tag: "EffectUi", title: "effect-ui", route: AppRoute.EffectUi({ search }) },
-    { group: "Clients", tag: "React", title: "React", route: AppRoute.React({ search }) },
-    { group: "Servers", tag: "SqlClient", title: "effect/sql", route: AppRoute.SqlClient({ search }) },
-    { group: "Servers", tag: "EffectQb", title: "effect-qb", route: AppRoute.EffectQb({ search }) },
-    { group: "Servers", tag: "Reylo", title: "reylo", route: AppRoute.Reylo({ search }) },
-    { group: "Reference", tag: "DesignNotes", title: "Design notes", route: AppRoute.DesignNotes({ search }) }
+    {
+      area: "Guide",
+      group: "Start",
+      tag: "Introduction",
+      title: "Introduction",
+      route: AppRoute.Introduction({ search })
+    },
+    { area: "Guide", group: "Start", tag: "GetStarted", title: "Get started", route: AppRoute.GetStarted({ search }) },
+    { area: "Guide", group: "Start", tag: "Examples", title: "Example app", route: AppRoute.Examples({ search }) },
+    { area: "Guide", group: "Core", tag: "Shapes", title: "Shapes", route: AppRoute.Shapes({ search }) },
+    { area: "Guide", group: "Core", tag: "Collections", title: "Collections", route: AppRoute.Collections({ search }) },
+    {
+      area: "Guide",
+      group: "Core",
+      tag: "ChangeFeeds",
+      title: "Change feeds",
+      route: AppRoute.ChangeFeeds({ search })
+    },
+    {
+      area: "Integrations",
+      group: "Clients",
+      tag: "EffectUi",
+      title: "effect-ui",
+      route: AppRoute.EffectUi({ search })
+    },
+    { area: "Integrations", group: "Clients", tag: "React", title: "React", route: AppRoute.React({ search }) },
+    {
+      area: "Integrations",
+      group: "Servers",
+      tag: "SqlClient",
+      title: "effect/sql",
+      route: AppRoute.SqlClient({ search })
+    },
+    {
+      area: "Integrations",
+      group: "Servers",
+      tag: "EffectQb",
+      title: "effect-qb",
+      route: AppRoute.EffectQb({ search })
+    },
+    { area: "Integrations", group: "Servers", tag: "Reylo", title: "reylo", route: AppRoute.Reylo({ search }) },
+    { area: "Reference", group: "Overview", tag: "Glossary", title: "Glossary", route: AppRoute.Glossary({ search }) },
+    {
+      area: "Reference",
+      group: "Overview",
+      tag: "DesignNotes",
+      title: "Design notes",
+      route: AppRoute.DesignNotes({ search })
+    },
+    {
+      area: "Reference",
+      group: "Packages",
+      tag: "SchemaApi",
+      title: "@warp/schema",
+      route: AppRoute.SchemaApi({ search })
+    },
+    {
+      area: "Reference",
+      group: "Packages",
+      tag: "ServerApi",
+      title: "@warp/server",
+      route: AppRoute.ServerApi({ search })
+    },
+    {
+      area: "Reference",
+      group: "Packages",
+      tag: "ServerQbApi",
+      title: "@warp/server-qb",
+      route: AppRoute.ServerQbApi({ search })
+    },
+    {
+      area: "Reference",
+      group: "Packages",
+      tag: "ServerReyloApi",
+      title: "@warp/server-reylo",
+      route: AppRoute.ServerReyloApi({ search })
+    },
+    {
+      area: "Reference",
+      group: "Packages",
+      tag: "ClientApi",
+      title: "@warp/client",
+      route: AppRoute.ClientApi({ search })
+    }
   ]
 }
 
+type Page = ReturnType<typeof getPages>[number]
+
+const areas = ["Guide", "Integrations", "Reference"]
+
+const getPage = (model: typeof AppModelSchema.Type) => getPages(model).find((page) => page.tag === model.route._tag)
+
+const getArea = (model: typeof AppModelSchema.Type) =>
+  Match.value(getPage(model)).pipe(
+    Match.when(undefined, () => "Guide"),
+    Match.orElse((page) => page.area)
+  )
+
+const getAreaPages = (model: typeof AppModelSchema.Type, area: string) =>
+  getPages(model).filter((page) => page.area === area)
+
 const getTitle = (model: typeof AppModelSchema.Type) =>
-  Match.value(getPages(model).find((page) => page.tag === model.route._tag)).pipe(
+  Match.value(getPage(model)).pipe(
     Match.when(undefined, () => "Not found · Warp"),
     Match.when({ tag: "Introduction" }, () => "Warp · an Effect-native sync engine"),
     Match.orElse((page) => `${page.title} · Warp`)
@@ -55,6 +148,19 @@ const getCurrent = (current: boolean) =>
     Match.when(true, () => "page"),
     Match.orElse(() => undefined)
   )
+
+const PageLink = <Msg>(h: Html.H<Msg>, page: Page, text: string, current: boolean, fill: boolean) =>
+  ButtonLink(h.a.attr("href", AppRoute.print(page.route)).attr("aria-current", getCurrent(current)), {
+    tone: "ghost",
+    size: "1",
+    fill
+  }).children(text)
+
+const AreaTabs = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, className: string) =>
+  HStack(h.nav, { gap: "1" })
+    .attr("aria-label", "Docs")
+    .attr("class", className)
+    .children(...areas.map((area) => PageLink(h, getAreaPages(model, area)[0]!, area, area === getArea(model), false)))
 
 const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: Msg, onMenu: Msg) =>
   LayoutHeader(h.header).children(
@@ -73,7 +179,8 @@ const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: 
       }),
       ButtonLink(h.a.attr("href", AppRoute.print(AppRoute.Introduction({ search: model.route.search }))), {
         tone: "ghost"
-      }).children(Logo(h, 20), Text(h.span, { weight: "semibold" }).children("warp"))
+      }).children(Logo(h, 20), Text(h.span, { weight: "semibold" }).children("warp")),
+      AreaTabs(h, model, "warp-area-tabs")
     ),
     HStack(h.div, { gap: "2", align: "center" }).children(
       ButtonLink(h.a.attr("href", repository), { tone: "ghost", size: "1" }).children("GitHub"),
@@ -92,26 +199,41 @@ const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: 
     )
   )
 
-const groups = ["Guide", "Core", "Clients", "Servers", "Reference"]
-
-const Sidebar = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) =>
-  Section(h.div, { gap: "6", pad: "4" }).children(
-    ...groups.map((group) =>
+const Sidebar = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
+  const pages = getAreaPages(model, getArea(model))
+  return Section(h.div, { gap: "6", pad: "4" }).children(
+    AreaTabs(h, model, "warp-menu-tabs"),
+    ...[...new Set(pages.map((page) => page.group))].map((group) =>
       VStack(h.div, { gap: "1" }).children(
         Text(h.div, { size: "1", weight: "semibold", tone: "muted", caps: true }).children(group),
-        ...getPages(model)
+        ...pages
           .filter((page) => page.group === group)
-          .map((page) =>
-            ButtonLink(
-              h.a
-                .attr("href", AppRoute.print(page.route))
-                .attr("aria-current", getCurrent(page.tag === model.route._tag)),
-              { tone: "ghost", size: "1", fill: true }
-            ).children(page.title)
-          )
+          .map((page) => PageLink(h, page, page.title, page.tag === model.route._tag, true))
       )
     )
   )
+}
+
+const Pager = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
+  const pages = getPages(model)
+  const index = pages.findIndex((page) => page.tag === model.route._tag)
+  const link = (at: number, label: (page: Page) => string) =>
+    Option.match(Array.get(pages, at), {
+      onNone: () => h.span,
+      onSome: (page) => PageLink(h, page, label(page), false, false)
+    })
+  return Match.value(index).pipe(
+    Match.when(-1, () => h.span),
+    Match.orElse(() =>
+      HStack(h.nav, { justify: "between", gap: "3" })
+        .attr("aria-label", "Next and previous")
+        .children(
+          link(index - 1, (page) => `← ${page.title}`),
+          link(index + 1, (page) => `${page.title} →`)
+        )
+    )
+  )
+}
 
 const Body = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
   const search = model.route.search
@@ -132,6 +254,12 @@ const Body = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
       SqlClient: () => SqlClientPage(h),
       EffectQb: () => EffectQbPage(h),
       Reylo: () => ReyloPage(h),
+      Glossary: () => GlossaryPage(h),
+      SchemaApi: () => SchemaApiPage(h),
+      ServerApi: () => ServerApiPage(h),
+      ServerQbApi: () => ServerQbApiPage(h),
+      ServerReyloApi: () => ServerReyloApiPage(h),
+      ClientApi: () => ClientApiPage(h),
       DesignNotes: () => DesignNotesPage(h),
       NotFound: () =>
         VStack(h.div, { gap: "2" }).children(
@@ -157,7 +285,7 @@ export const view = (def: typeof AppDef) =>
         LayoutContent(h.main).children(
           VStack(h.div, { gap: "8" })
             .attr("style", "max-width: 60rem; margin: 0 auto; padding: 32px 0 96px; width: 100%;")
-            .children(Body(h, model))
+            .children(Body(h, model), Pager(h, model))
         )
       )
   )

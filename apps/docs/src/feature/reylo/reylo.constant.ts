@@ -52,8 +52,8 @@ export const reyloPage: typeof PageSchema.Type = {
         {
           _tag: "Files",
           files: [
-            { name: "reylo/schema.sql", code: schema, language: "plain" },
-            { name: "issues-by-project.sql", code: query, language: "plain" },
+            { name: "reylo/schema.sql", code: schema, language: "sql" },
+            { name: "issues-by-project.sql", code: query, language: "sql" },
             { name: "issue.shape-source.ts", code: source, language: "ts" }
           ]
         },
