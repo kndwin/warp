@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path"
 import { makePlugin } from "@weft/vite"
 import { createServer, defineConfig, type Plugin, type ViteDevServer } from "vite"
 
-const markdownModule = "/src/platform/app/app.pure.ts"
+const markdownModule = "/src/platform/markdown/markdown.pure.ts"
 
 const getMarkdownFiles = async (
   server: ViteDevServer
@@ -53,7 +53,7 @@ const makeMarkdownPlugin = (): Plugin => {
         })
         try {
           const shell = await readFile(join(paths.outDir, "index.html"), "utf8")
-          const app = await server.ssrLoadModule("/src/platform/app/app.pure.ts")
+          const app = await server.ssrLoadModule("/src/platform/markdown/markdown.pure.ts")
           const files = [...(await getMarkdownFiles(server)), ...app.getShellFiles({ search: {}, shell })]
           for (const file of files) {
             const target = join(paths.outDir, file.path)

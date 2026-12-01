@@ -3,7 +3,7 @@ import { Match } from "effect"
 import { getMode, getOtherMode, getStack, getStackSearch } from "../look/look.pure.ts"
 import { ClearCopiedPageCommand, CopyPageCommand } from "./app.command.ts"
 import type { AppDef } from "./app.component.ts"
-import { getPageMarkdown } from "./app.pure.ts"
+import { getPageMarkdown } from "../markdown/markdown.pure.ts"
 import { AppRoute } from "./app.route.ts"
 
 export const update = (def: typeof AppDef) =>
