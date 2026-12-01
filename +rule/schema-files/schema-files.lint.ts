@@ -26,6 +26,7 @@ const allowedImport = (source: string) =>
   source.startsWith("effect/") ||
   source === "@effect/ui" ||
   (source.startsWith(".") && source.endsWith(".schema.ts")) ||
+  (source.startsWith(".") && source.endsWith(".route.ts")) ||
   /^@[\w-]+\/[\w-]+\/([\w-]+-)?schema$/.test(source)
 
 const isSchemaClass = (d: any) => d.type === "ClassDeclaration" && schemaRoots.has(rootOf(d.superClass) ?? "")
@@ -79,7 +80,7 @@ export default RuleModule.make(import.meta.url, {
             Match.orElse(() =>
               RuleModule.makeReport(
                 node,
-                "Import only from effect (or effect/*) or another *.schema.ts. See +rule/schema-files/schema-files.md."
+                "Import only from effect (or effect/*), another *.schema.ts or a *.route.ts. See +rule/schema-files/schema-files.md."
               )
             )
           )

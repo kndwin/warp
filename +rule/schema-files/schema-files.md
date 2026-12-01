@@ -16,9 +16,9 @@ export const ToneSchema = Schema.Literals(["primary", "neutral", "danger"])
 - A recursive shape (`Expression`) is declared as a type next to its Schema.
 - Exports are Schemas, plus the plain types of recursive shapes. A function goes in a `*.pure.ts`; a plain value in a
   `*.constant.ts`.
-- Imports come from `effect` (and `effect/*`, for `Model` or a type), `@effect/ui`, another `*.schema.ts`, or a
-  package export of one, named `…-schema` (`@warp/schema/collection-expression-schema`). A schema never pulls in
-  runtime code.
+- Imports come from `effect` (and `effect/*`, for `Model` or a type), `@effect/ui`, another `*.schema.ts`, a
+  `*.route.ts` (a `Route` is a Schema, so an app's model can hold its route), or a package export of a schema, named
+  `…-schema` (`@warp/schema/collection-expression-schema`). A schema never pulls in runtime code.
 - Exported functions in a `*.pure.ts` take their input as one of these Schema types
   (`+rule/pure-files/pure-files.md`).
 - It is a data module, so `+rule/pure-files/pure-files.md` applies. It has no logic of its own, so it needs no

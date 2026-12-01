@@ -1,0 +1,5 @@
+import type { Html } from "@effect/ui/html"
+import { ContentPage } from "../../platform/content/content.view.ts"
+import { examplesPage } from "./examples.constant.ts"
+
+export const ExamplesPage = <Msg>(h: Html.H<Msg>) => ContentPage(h, "examples", examplesPage)

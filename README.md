@@ -1,4 +1,18 @@
-# Warp: proof of concept
+<p align="center">
+  <img src="tools/assets/logo.svg" alt="" width="96" height="96" />
+</p>
+
+<h1 align="center">Warp</h1>
+
+<p align="center">
+  An Effect-native sync engine: shape contracts, any SQL database, a local cache in the client.
+  <br />
+  <a href="apps/docs"><strong>Docs</strong></a> ·
+  <a href="apps/example-issues">Example</a> ·
+  <a href="#how-it-works">How it works</a>
+</p>
+
+## Proof of concept
 
 An Effect-native sync engine. Apps share shape contracts, servers implement them over their own tables, clients hold
 collections of shape rows, and the UI reads a local cache. This repo is the smallest build that proves the core ideas from the design doc end to end, on `effect@4.1.7`.
@@ -19,6 +33,18 @@ pnpm run ci   # format, lint, typecheck, test and rule tests
 - Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/), checked by a pre-push hook
   and in CI.
 - Use `pnpm run ci`, not `pnpm ci`: pnpm 10 reserves `ci` as a built-in command.
+
+## Docs
+
+`apps/docs` is the docs site: an [effect-ui](https://github.com/Effect-TS/ui) app styled with weft, with an
+introduction, a getting-started guide, the concepts and the example. Its pages are data (`*.constant.ts`, typed by
+`platform/content/content.schema.ts`) rendered with weft's code block, step diagram, grid and section components;
+`weft add` wrote `src/platform/ui/`. The logo is weft's woven mark transposed: the warp thread runs vertically and
+winds through the weft (`tools/assets/logo.svg`).
+
+```bash
+pnpm --filter @warp/docs dev   # http://localhost:5180
+```
 
 ## Shapes are contracts
 
