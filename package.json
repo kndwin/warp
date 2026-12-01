@@ -4,12 +4,14 @@
   "type": "module",
   "scripts": {
     "check": "bun --bun x tsc -p tsconfig.json && bun --bun x tsc -p tsconfig.qb.json",
-    "lint": "bun --bun x oxlint --disable-nested-config -c oxlint.config.ts && bun tools/lint/src/feature/ast-grep/ast-grep.build.ts",
+    "reed": "bun node_modules/@kndwin/reed/bin/reed.ts",
+    "lint": "bun --bun x oxlint --disable-nested-config -c oxlint.config.ts && pnpm reed check",
     "fmt": "bun --bun x oxfmt",
     "fmt:check": "bun --bun x oxfmt --check",
     "test": "pnpm -r --workspace-concurrency=1 test",
-    "test:rules": "bun --bun x vitest run --config tools/lint/vitest.config.ts",
-    "ci": "pnpm fmt:check && pnpm lint && pnpm check && pnpm test && pnpm test:rules && pnpm build",
+    "test:rules": "pnpm reed test",
+    "test:tools": "bun --bun x vitest run --config tools/lint/vitest.config.ts",
+    "ci": "pnpm fmt:check && pnpm lint && pnpm check && pnpm test && pnpm test:rules && pnpm test:tools && pnpm build",
     "prepare": "git config core.hooksPath .githooks",
     "build": "pnpm -r --if-present build"
   },
@@ -17,12 +19,12 @@
     "effect": "4.1.7"
   },
   "devDependencies": {
-    "@ast-grep/cli": "^0.51.3",
     "@effect/platform-bun": "4.1.7",
     "@effect/vitest": "4.1.7",
+    "@kndwin/reed": "github:kndwin/reed#75b1273f8d8dc4246e104cffd3ec14c0151daea9&path:/packages/reed",
     "@types/node": "^22.20.7",
+    "@types/picomatch": "^4.0.3",
     "bun": "1.4.5",
-    "effect-oxlint": "0.5.1",
     "oxfmt": "^0.80.0",
     "oxlint": "^1.95.0",
     "typescript": "7.0.2",

@@ -6,7 +6,6 @@ packages:
 
 onlyBuiltDependencies:
   - bun
-  - "@ast-grep/cli"
 
 peerDependencyRules:
   allowedVersions:

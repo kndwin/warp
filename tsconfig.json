@@ -16,7 +16,8 @@
     "apps/*/*/vite.config.ts",
     "apps/*/*/weft.config.ts",
     "tools",
-    "+rule/**/*.lint.ts",
+    "+reed/**/*.ts",
+    "reed.config.ts",
     "oxlint.config.ts"
   ],
   "exclude": ["packages/server-qb", "apps/example-issues/server-qb", "apps/example-issues/collections/test"]

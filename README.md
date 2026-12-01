@@ -71,10 +71,15 @@ runs in memory): `WARP_PG_URL` defaults to `postgres://warp@localhost:5433/warp_
 ```bash
 pnpm install
 pnpm --filter @warp/docs dev   # the docs, at :5180
+pnpm reed check                # check every convention in +reed/ over the workspace
+pnpm reed dev                  # browse the rules, where they apply and what they find
 pnpm run ci                    # format, lint, typecheck, test, rule tests and build
 ```
 
-- Conventions are `+rule/<rule>/` folders whose docs run as tests, adapted from weft.
+- Conventions are [Reed](https://github.com/kndwin/reed) rules: one flat `+reed/<rule>/` folder each, holding
+  `<rule>.rule.ts` (its description and examples), a `*.rule-file-kind.ts` per file kind it introduces and a
+  `*.rule-lint.ts` per lint. `reed.config.ts` states the workspace layout. `pnpm lint` runs the lints through oxlint
+  (`ReedOxlint`) and `reed check`, and `pnpm test:rules` runs every rule's examples (`reed test`). Reed checks each package's `src/` only.
 - The docs are laid out like Weft's and Reed's: the introduction is `/`, and every other page is at
   `/<area>/<page>`. Guide comes first, split into Start, Concepts and Tooling, and Reference comes last.
 - Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/), checked by a pre-push
