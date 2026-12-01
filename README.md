@@ -84,3 +84,8 @@ pnpm run ci                    # format, lint, typecheck, test, rule tests and b
   `/<area>/<page>`. Guide comes first, split into Start, Concepts and Tooling, and Reference comes last.
 - Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/), checked by a pre-push
   hook and in CI.
+- [CHANGELOG.md](CHANGELOG.md) lists every release.
+
+## License
+
+[MIT](LICENSE)

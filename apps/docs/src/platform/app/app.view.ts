@@ -32,7 +32,8 @@ import { Section } from "../ui/section.ts"
 import { HStack, VStack } from "../ui/stack.ts"
 import { Text } from "../ui/text.ts"
 import type { AppDef } from "./app.component.ts"
-import { getMarkdownPath, getPages } from "./app.pure.ts"
+import { getMarkdownPath, getPages, getRouteTitle } from "./app.pure.ts"
+import { relatedSites } from "./app.constant.ts"
 import { AppRoute } from "./app.route.ts"
 import { AppMessageSchema, type AppModelSchema } from "./app.schema.ts"
 
@@ -56,13 +57,6 @@ const getAreaPages = (model: typeof AppModelSchema.Type, area: string) =>
 
 const getModelMode = (model: typeof AppModelSchema.Type) =>
   getMode({ chosen: model.route.search.mode, system: model.system })
-
-const getTitle = (model: typeof AppModelSchema.Type) =>
-  Match.value(getPage(model)).pipe(
-    Match.when(undefined, () => "Not found · warp"),
-    Match.when({ tag: "Introduction" }, () => "warp · an Effect-native sync engine"),
-    Match.orElse((page) => `${page.title} · warp`)
-  )
 
 const getCurrent = (current: boolean) =>
   Match.value(current).pipe(
@@ -231,6 +225,12 @@ const Sidebar = (h: Html.H<typeof AppMessageSchema.Type>, model: typeof AppModel
           .filter((page) => page.group === group)
           .map((page) => PageLink(h, page, page.title, page.tag === model.route._tag, true))
       )
+    ),
+    VStack(h.div, { gap: "1" }).children(
+      Text(h.div, { size: "1", weight: "semibold", tone: "muted", caps: true }).children("Related"),
+      ...relatedSites.map((site) =>
+        ButtonLink(h.a.attr("href", site.href), { tone: "ghost", size: "1", fill: true }).children(site.name)
+      )
     )
   )
 }
@@ -351,5 +351,5 @@ export const head = (_def: typeof AppDef) => (input: { readonly model: typeof Ap
       Match.orElse(() => "closed")
     )
   ),
-  Head.title(getTitle(input.model))
+  Head.title(getRouteTitle({ route: input.model.route }))
 ]
