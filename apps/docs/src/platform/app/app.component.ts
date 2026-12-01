@@ -12,7 +12,7 @@ export const AppDef = Html.component({
 })
 
 export const App = AppDef.make({
-  init: ($) => ({ route: $.props.route }),
+  init: ($) => ({ route: $.props.route, menu: false }),
   update: update(AppDef),
   subscriptions: subscriptions(AppDef),
   head: head(AppDef),

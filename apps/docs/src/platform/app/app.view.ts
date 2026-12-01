@@ -54,11 +54,25 @@ const getCurrent = (current: boolean) =>
     Match.orElse(() => undefined)
   )
 
-const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: Msg) =>
+const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: Msg, onMenu: Msg) =>
   LayoutHeader(h.header).children(
-    ButtonLink(h.a.attr("href", AppRoute.print(AppRoute.Introduction({ search: model.route.search }))), {
-      tone: "ghost"
-    }).children(Logo(h, 20), Text(h.span, { weight: "semibold" }).children("warp")),
+    HStack(h.div, { gap: "1", align: "center" }).children(
+      Button(h, {
+        size: "1",
+        tone: "ghost",
+        class: "warp-menu-button",
+        onPress: onMenu,
+        label: "Pages",
+        pressed: model.menu,
+        children: Match.value(model.menu).pipe(
+          Match.when(true, () => "✕"),
+          Match.orElse(() => "☰")
+        )
+      }),
+      ButtonLink(h.a.attr("href", AppRoute.print(AppRoute.Introduction({ search: model.route.search }))), {
+        tone: "ghost"
+      }).children(Logo(h, 20), Text(h.span, { weight: "semibold" }).children("warp"))
+    ),
     HStack(h.div, { gap: "2", align: "center" }).children(
       ButtonLink(h.a.attr("href", repository), { tone: "ghost", size: "1" }).children("GitHub"),
       Button(h, {
@@ -131,8 +145,12 @@ export const view = (def: typeof AppDef) =>
       .attr("data-theme", "brand")
       .attr("data-mode", model.route.search.mode)
       .children(
-        Header(h, model, AppMessageSchema.PressedMode()),
-        LayoutPanel(h.nav, { side: "start", flush: true }).attr("aria-label", "Pages").children(Sidebar(h, model)),
+        Header(h, model, AppMessageSchema.PressedMode(), AppMessageSchema.PressedMenu()),
+        LayoutPanel(h.nav, { side: "start", flush: true })
+          .attr("aria-label", "Pages")
+          .attr("data-sidebar", "")
+          .attr("data-open", String(model.menu))
+          .children(Sidebar(h, model)),
         LayoutContent(h.main).children(
           VStack(h.div, { gap: "8" })
             .attr("style", "max-width: 60rem; margin: 0 auto; padding: 32px 0 96px; width: 100%;")

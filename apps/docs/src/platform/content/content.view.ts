@@ -45,7 +45,7 @@ const Block = <Msg>(h: Html.H<Msg>, key: string, block: typeof BlockSchema.Type)
         }),
       Table: ({ columns, rows }) => Table(h, columns, rows),
       Cards: ({ cards }) =>
-        Grid(h.div, { columns: "3", gap: "3" }).children(
+        Grid(h.div, { columns: "3", gap: "3", stack: true }).children(
           ...cards.map((card) =>
             Section(h.div, { surface: "card", pad: "4", gap: "2" }).children(
               Text(h.span, { size: "1", tone: "accent", mono: true }).children(card.label),

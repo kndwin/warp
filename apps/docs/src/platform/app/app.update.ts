@@ -5,7 +5,8 @@ import { AppRoute } from "./app.route.ts"
 
 export const update = (def: typeof AppDef) =>
   def.update({
-    ChangedRoute: ($, { route }) => $.evolve({ route }),
+    ChangedRoute: ($, { route }) => $.evolve({ route, menu: false }),
+    PressedMenu: ($) => $.evolve({ menu: !$.model.menu }),
     PressedMode: ($) =>
       $.run(
         Router.patchSearch(AppRoute, $.model.route, {

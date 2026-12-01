@@ -5,6 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <title>Warp</title>
+    <style>
+      @media (min-width: 769px) {
+        .warp-menu-button {
+          display: none !important;
+        }
+      }
+      @media (max-width: 768px) {
+        [data-sidebar][data-open="false"] {
+          display: none !important;
+        }
+        [data-sidebar] {
+          width: auto !important;
+          min-width: 0 !important;
+          max-width: none !important;
+          border-right: 0 !important;
+          border-bottom: 1px solid var(--gray-5);
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>
