@@ -67,7 +67,7 @@ export const introductionCode: typeof BlockSchema.Type = {
 }
 
 export const introductionPage: typeof PageSchema.Type = {
-  title: "Warp",
+  title: "warp",
   summary: "An Effect-native sync engine.",
   sections: [{ heading: "How it fits", blocks: [introductionCode] }]
 }
