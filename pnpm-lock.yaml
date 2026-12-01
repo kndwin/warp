@@ -23,7 +23,7 @@ importers:
         version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1)))
       '@kndwin/reed':
         specifier: github:kndwin/reed#4646adb0b53db9a073b8e1363a3cb5f7bbf7e131&path:/packages/reed
-        version: https://codeload.github.com/kndwin/reed/tar.gz/4646adb0b53db9a073b8e1363a3cb5f7bbf7e131#path:/packages/reed(@types/node@22.20.7)(oxlint@1.95.0)(redis@6.4.0)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1)))(yaml@2.9.1)
+        version: https://codeload.github.com/kndwin/reed/tar.gz/4646adb0b53db9a073b8e1363a3cb5f7bbf7e131#path:/packages/reed(@types/node@22.20.7)(oxlint@1.96.0)(redis@6.4.0)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1)))(yaml@2.9.1)
       '@types/node':
         specifier: ^22.20.7
         version: 22.20.7
@@ -37,8 +37,8 @@ importers:
         specifier: ^0.80.0
         version: 0.80.0
       oxlint:
-        specifier: ^1.95.0
-        version: 1.95.0
+        specifier: ^1.96.0
+        version: 1.96.0
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -66,7 +66,7 @@ importers:
     devDependencies:
       '@alchemy.run/cloudflare':
         specifier: 2.0.0-beta.87
-        version: 2.0.0-beta.87(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/sql-mysql2@4.1.7(@types/node@22.20.7)(effect@4.1.7))(@effect/sql-pg@4.1.7(effect@4.1.7))(@types/node@22.20.7)(alchemy@2.0.0-beta.87(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@types/react@19.2.7)(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))(ws@8.23.1))(effect@4.1.7)(mysql2@3.26.0(@types/node@22.20.7))(typescript@6.0.3)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
+        version: 2.0.0-beta.87(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/sql-mysql2@4.1.7(@types/node@22.20.7)(effect@4.1.7))(@effect/sql-pg@4.1.7(effect@4.1.7))(@types/node@22.20.7)(alchemy@2.0.0-beta.87(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@types/react@19.2.7)(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))(ws@8.23.1))(effect@4.1.7)(mysql2@3.26.0(@types/node@22.20.7))(typescript@7.0.2)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
       '@effect/vitest':
         specifier: 4.1.7
         version: 4.1.7(effect@4.1.7)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1)))
@@ -144,11 +144,11 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/schema
       '@weft/design-system':
-        specifier: https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b
-        version: https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)
+        specifier: https://pkg.pr.new/kndwin/weft/@weft/design-system@01280730894a449e8c2a3d72eb826c47c4503f6a
+        version: https://pkg.pr.new/kndwin/weft/@weft/design-system@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.7)
       '@weft/engine-html-css':
-        specifier: https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b
-        version: https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
+        specifier: https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@01280730894a449e8c2a3d72eb826c47c4503f6a
+        version: https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
       effect:
         specifier: 4.1.7
         version: 4.1.7
@@ -157,11 +157,11 @@ importers:
         specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4
         version: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7))(@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.1.7))(effect@4.1.7)
       '@weft/cli':
-        specifier: https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b
-        version: https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(redis@6.4.0)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
+        specifier: https://pkg.pr.new/kndwin/weft/@weft/cli@01280730894a449e8c2a3d72eb826c47c4503f6a
+        version: https://pkg.pr.new/kndwin/weft/@weft/cli@01280730894a449e8c2a3d72eb826c47c4503f6a(redis@6.4.0)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
       '@weft/vite':
-        specifier: https://pkg.pr.new/kndwin/weft/@weft/vite@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b
-        version: https://pkg.pr.new/kndwin/weft/@weft/vite@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
+        specifier: https://pkg.pr.new/kndwin/weft/@weft/vite@01280730894a449e8c2a3d72eb826c47c4503f6a
+        version: https://pkg.pr.new/kndwin/weft/@weft/vite@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
       vite:
         specifier: 8.4.0
         version: 8.4.0(@types/node@22.20.7)(yaml@2.9.1)
@@ -541,24 +541,28 @@ packages:
     engines: {node: '>= 20.0.0'}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@ast-grep/napi-linux-arm64-musl@0.51.3':
     resolution: {integrity: sha512-l6MNH2iDhxz7nqwxfHn3DzWaOES9q+c23vD/wDwyjkoDGfgxwzCzj+cLgU/FQ+Ku7bMZd2UKQ9FacLRTSmSIxg==}
     engines: {node: '>= 20.0.0'}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@ast-grep/napi-linux-x64-gnu@0.51.3':
     resolution: {integrity: sha512-zSsre2fZNzrUEBCrBpLd9lhCYN/UkHzxF4wGfD/chS1om/8cBxSngDsgknRxMQ/xIgPLW/e9qN45txKONTh15w==}
     engines: {node: '>= 20.0.0'}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@ast-grep/napi-linux-x64-musl@0.51.3':
     resolution: {integrity: sha512-F8nqtnR8GrjjyrllvY/mf9yAdeRljenP/KDfSwyoHC5akmad8e/lh5P3OjTrLZS1RZioHBM3q00qkxQ0rga9LA==}
     engines: {node: '>= 20.0.0'}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@ast-grep/napi-win32-arm64-msvc@0.51.3':
     resolution: {integrity: sha512-9cr1yZ/TKYyP9a1/q54Tqfjc5gG4yokLpwWeHxdUGbJTbnenu4hawd813RAMvfLO7SAvJPrFK1pGKdH93DWsjA==}
@@ -755,7 +759,7 @@ packages:
       effect: ^4.1.7
 
   '@effect/ui-devtools@https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4':
-    resolution: {tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4}
+    resolution: {integrity: sha512-fl/2/7KhV64yY8Xkmqaii0Kzf7eUlOZ4LC/7qWZrsMxkZN9gsB1M3wRW94TnplYJ6iN0Evwpy6AbeXMVOGTeVw==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-devtools@1b89db4}
     version: 0.0.0
     hasBin: true
     peerDependencies:
@@ -768,14 +772,14 @@ packages:
         optional: true
 
   '@effect/ui-kit@https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4':
-    resolution: {tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4}
+    resolution: {integrity: sha512-jP/tg12PeqR0m7he8dSXLjkWUkwP79XCsCib7nEqF1W+ptg2QuhyD5xzizCyr3oVkSY8Mms0ab3TZZOyUQUGTQ==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui-kit@1b89db4}
     version: 0.0.0
     peerDependencies:
       '@effect/ui': ^0.0.0
       effect: ^4.1.6
 
   '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4':
-    resolution: {tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4}
+    resolution: {integrity: sha512-HpNxFSE0KR1OJPRHcv/4KF2TcrkxW6c8GThRN5LbcZERwKtzebXWeCw3HP4BxfLT3gygkWdSHQld/z9gtJ0WwA==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4}
     version: 0.0.0
     peerDependencies:
       effect: ^4.1.4
@@ -827,89 +831,105 @@ packages:
     resolution: {integrity: sha512-uobFASVW42cKPBb+Vzk/ISzq9POzJ2BurZFvZqamTctzBxcAHc8mOBg3m+kxywHoDaOFziZeTg6uCcMv3s3vkA==}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@img/sharp-libvips-linux-arm@1.3.5':
     resolution: {integrity: sha512-rxz62CIW3nu8nVQtjNzLsxU3I590vF3KyD5WIlGAxkFRAF8SRgCxuwJDxMUDFoRXDohHFuBO9l3KNOBY4FfPzQ==}
     cpu: [arm]
     os: [linux]
+    libc: [glibc]
 
   '@img/sharp-libvips-linux-ppc64@1.3.5':
     resolution: {integrity: sha512-GGNQrxW1GlzSrAYU1s0e6Uf8w24xefGnqxdeC5nebMq/3vG5zhn1nejvUOEmCP97K2W8OnE3jkz+mJiYZonR9g==}
     cpu: [ppc64]
     os: [linux]
+    libc: [glibc]
 
   '@img/sharp-libvips-linux-riscv64@1.3.5':
     resolution: {integrity: sha512-GPkVkpYZ0SUIntq4rVW5rdw9MDYCMHnRk4rk7jUb9kyBHaK4hZIyzaco5c4scbcOrihrx00ju2moYIVwaQb76g==}
     cpu: [riscv64]
     os: [linux]
+    libc: [glibc]
 
   '@img/sharp-libvips-linux-s390x@1.3.5':
     resolution: {integrity: sha512-euEyiYAiYzQsQaMiD2ozdHIhv6z7zpQAQ/+DF4U+rK+WX5O/HOtoUG4gzE9RDG3SnH14fjmb0doIETOmSXIXnQ==}
     cpu: [s390x]
     os: [linux]
+    libc: [glibc]
 
   '@img/sharp-libvips-linux-x64@1.3.5':
     resolution: {integrity: sha512-3VGDsRGFGVidz6AIeLWYxNlo6yZizVkEr0O3dgex6rsNHtCm6jgIj6bseSfOamn8Nq/Hcw6JZ9TxTT5ASjy+Sg==}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@img/sharp-libvips-linuxmusl-arm64@1.3.5':
     resolution: {integrity: sha512-9HL8D3phclHet2O7tYDc2iCvXWwK53K2Aq8vAhyRP0sGlaaPkNrjPSIHB0Zv70OV/k2XEOfM/R/TOQZf5YqTuA==}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@img/sharp-libvips-linuxmusl-x64@1.3.5':
     resolution: {integrity: sha512-jqKulDPZucLJvnGhItA8h48eIiV8NbN5pPhYfv2KOYAA7JhuKSLIyrkhXcSoOpeTGpp6M9ALEPWR3WSD1lWTFg==}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@img/sharp-linux-arm64@0.35.6':
     resolution: {integrity: sha512-XcdFuf3VFqBnbe6GzK2HJVrm4qxZFjvVt7MUO3+kIY2vVVt92/6RgnFlyYPr2jIMMYh2L0u3y6Cu51W+vlDeXg==}
     engines: {node: '>=20.9.0'}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@img/sharp-linux-arm@0.35.6':
     resolution: {integrity: sha512-Bt+upJ9wz8U77LRFAX+Js8m4YV77rSJzQaproiujWp+iuGixrb5K7fiB45r4z6Ggr2bNKtwOTAAYz/QwfLtGjw==}
     engines: {node: '>=20.9.0'}
     cpu: [arm]
     os: [linux]
+    libc: [glibc]
 
   '@img/sharp-linux-ppc64@0.35.6':
     resolution: {integrity: sha512-kjOL3DyNNtMZp/yMMNjak5F0LrAB0tdkI23mq5vLBqKBbT/z4+Xm3BIt588j/1OIuj2/zT37B6HuuL65KLDUJQ==}
     engines: {node: '>=20.9.0'}
     cpu: [ppc64]
     os: [linux]
+    libc: [glibc]
 
   '@img/sharp-linux-riscv64@0.35.6':
     resolution: {integrity: sha512-Py3xmzx9Kdfon125Y8mhUxty+8HT002EZvXpO/5ChlBUssL7/wTsdioqe90ssgcKUacBIY6XPWDCNy3ga3vO7g==}
     engines: {node: '>=20.9.0'}
     cpu: [riscv64]
     os: [linux]
+    libc: [glibc]
 
   '@img/sharp-linux-s390x@0.35.6':
     resolution: {integrity: sha512-zaUowlVkx7BNhLh4FwTiR3rPK24BzgdS31V2FBdYZPVPqCjevlWj+UyoEvAjUEsaVAIBBWvJ3ykExLgMAIz/rQ==}
     engines: {node: '>=20.9.0'}
     cpu: [s390x]
     os: [linux]
+    libc: [glibc]
 
   '@img/sharp-linux-x64@0.35.6':
     resolution: {integrity: sha512-z3/TzV7HWy04uyYKJwZPoUIbiKeFhDZCfDbnSs8QidcXNT+EIWm5TqveYCRqcpN3prdZsG4rp58ImdPZXmeKQQ==}
     engines: {node: '>=20.9.0'}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@img/sharp-linuxmusl-arm64@0.35.6':
     resolution: {integrity: sha512-1Zm1Fls7MArY5PYUDb9NXjm12oKCmhMoT0gd2u+gIzzXURtEe00Z7iBOYmgHmeSOk2vnQt1mQ73wvnRoWLT5Ag==}
     engines: {node: '>=20.9.0'}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@img/sharp-linuxmusl-x64@0.35.6':
     resolution: {integrity: sha512-PW4giS1EckJ9xRssMaqByoapbipIlHqeisneFxzyMfe6DzWm7l0n7P/6pYXisNKVG0YCLpGi2O7SHlap0qn7Fg==}
     engines: {node: '>=20.9.0'}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@img/sharp-wasm32@0.35.6':
     resolution: {integrity: sha512-rHnklXQRJbyqcbSXK6mKSep9M9XM70xtiYQfwmlgzlWDgXutzvDXRL8Si2lYleuypW1VENqZoupsiKJEaS0kjg==}
@@ -949,7 +969,7 @@ packages:
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
   '@kndwin/reed@https://codeload.github.com/kndwin/reed/tar.gz/4646adb0b53db9a073b8e1363a3cb5f7bbf7e131#path:/packages/reed':
-    resolution: {path: /packages/reed, tarball: https://codeload.github.com/kndwin/reed/tar.gz/4646adb0b53db9a073b8e1363a3cb5f7bbf7e131}
+    resolution: {gitHosted: true, path: /packages/reed, tarball: https://codeload.github.com/kndwin/reed/tar.gz/4646adb0b53db9a073b8e1363a3cb5f7bbf7e131}
     version: 0.0.0
     hasBin: true
     peerDependencies:
@@ -1057,11 +1077,13 @@ packages:
     resolution: {integrity: sha512-XCNc+WvvMAdNNb+OWTogpy+N9wm62fkVeEVLb6how0RZhW5LPi6c7BlkeVCuWps7XjEl2saFpHFa20/1E+PAHg==}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@oven/bun-linux-aarch64@1.4.5':
     resolution: {integrity: sha512-4BXmsSKnjOrlGWqZV4x/oWa7AVoR+B6lCXddMzOAXBIm3t50eslg9wb66gmtW1AamEQ1l1CDvmmruysEhqOWMg==}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@oven/bun-linux-x64-android@1.4.5':
     resolution: {integrity: sha512-81X3/qn9v18bHHIHfkGikQ/KztJTJpo6GMuqtwKm/jHMQy+Z8JpjIfxdaYocxeiRwgQhBXlby2HTKPvMyEjsOg==}
@@ -1072,11 +1094,13 @@ packages:
     resolution: {integrity: sha512-10QoW/YfTgnURaGEaHpJCiXjLI2e5iTtfVDaA5JKcyUzaa1cq6cVUY9/Uq5XkYzvtRjHLRe9Oj/lTDIQcxy8HQ==}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@oven/bun-linux-x64@1.4.5':
     resolution: {integrity: sha512-IWX9BELoGHAUtMonkeSaNaZwXzRk+oDw6Mk+HBFXd3KHYIBNBsIGRupMZPcgNoDbJpLu6gAJjIoIVPZtt1aJ1g==}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@oven/bun-windows-aarch64@1.4.5':
     resolution: {integrity: sha512-MiPFZnBNDnBXgr1oONc5pizC4fOLjnIOfNkYdFEnWzLmoFTg86naZIG3SvS7d/GglpQSAnCKMAzSjI/TAckiRw==}
@@ -1135,48 +1159,56 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@oxc-parser/binding-linux-arm64-musl@0.161.0':
     resolution: {integrity: sha512-pxicq28qXK4lZvascRUuRC0okky2Zo4fCX0X/Iv7UynmkronmpmDVvD6Sn6Uhuv7ZyhiS1sSU8mRrvuLq6P3UQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@oxc-parser/binding-linux-ppc64-gnu@0.161.0':
     resolution: {integrity: sha512-jNXHd8V/QR/bDRIxuR4R/9Ivvk6sIy2lKmxAt4Ieilye2bXtaBqoOCME2BVFB+TwliMb9vMXM5F9Vt8z9l6DAg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
+    libc: [glibc]
 
   '@oxc-parser/binding-linux-riscv64-gnu@0.161.0':
     resolution: {integrity: sha512-DrOazxIhCet2iIhQRtbZbT2qlVb/uVNf77IDWbArqW0qtudtz0tGMPPMyUD7UUmxChl8H9Mg9tSqJfM1Li2PeA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [riscv64]
     os: [linux]
+    libc: [glibc]
 
   '@oxc-parser/binding-linux-riscv64-musl@0.161.0':
     resolution: {integrity: sha512-HTjh2FpM6qOp+4kYfsxeU76idnLy4ReVR07mBfOH1usyWm8fk7vf8mZA/Qawd88lu3VFmoiHof+t6mAgSFBAvg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [riscv64]
     os: [linux]
+    libc: [musl]
 
   '@oxc-parser/binding-linux-s390x-gnu@0.161.0':
     resolution: {integrity: sha512-pmj+3FQhHMRhdJcgdkeOqZ1Gj9B2WqvWuPvESj2qfJSEnLbTcJ/hyq3/WWJvEyGe7tf/Jn8R+etrsrxEhg9a+g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [s390x]
     os: [linux]
+    libc: [glibc]
 
   '@oxc-parser/binding-linux-x64-gnu@0.161.0':
     resolution: {integrity: sha512-ON0kPWLOJx9eS9439MjARiYqiI8GsbqV6QMYpNZiFy/Qbv8C6ZOksI5FIQNBT9tkd/29bk12HlqGaAPNwN8Vgg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@oxc-parser/binding-linux-x64-musl@0.161.0':
     resolution: {integrity: sha512-dD+mCEBAeD9CledlhuO1Sbrh7l/0CAt/qH+ZMZY7ASTV/K7wkuUm+U5bRmiZcV3VqRD51uDkDvI7BVdims7EqQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@oxc-parser/binding-openharmony-arm64@0.161.0':
     resolution: {integrity: sha512-kvDtrs7WonODzo+/RGHlUoB6RjZqiyz0NiVvMKAD1uAKwiIt6cViCoyWpGSG8yeroiP+j9CUqplGxeEPasayZg==}
@@ -1258,48 +1290,56 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@oxfmt/binding-linux-arm64-musl@0.80.0':
     resolution: {integrity: sha512-FTCv1p32lqfXNmicCXvluPACYrqqMChrI4bVJWh8UrvwlaxO9YkF3toLu6MaESav0e3X/GA7BkK2c7wyok7qyQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@oxfmt/binding-linux-ppc64-gnu@0.80.0':
     resolution: {integrity: sha512-jl0ivd2WpjlWbe/sgcvW3E4CbJyxVXNBc9vVTSv1mNN28phPXczG97nXxWhdQu+oAikpXtyf5VAP41P4OT+48A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
+    libc: [glibc]
 
   '@oxfmt/binding-linux-riscv64-gnu@0.80.0':
     resolution: {integrity: sha512-Iu6q6EsvYtGag7pxQl9HV/k+lEv9SbatZb4fyrWYwIFeAivAl9NNh7o4kizpzsfDOIFKWSmEPkbhzKrucSdQZg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [riscv64]
     os: [linux]
+    libc: [glibc]
 
   '@oxfmt/binding-linux-riscv64-musl@0.80.0':
     resolution: {integrity: sha512-e6QIq9l1yHQuNp1u8+veTkQGOHBeayekax5ZfWoi2gwBGJoFVaq9Klovdt8wg/I8R+3eHQVB7yzhXekfMXozQw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [riscv64]
     os: [linux]
+    libc: [musl]
 
   '@oxfmt/binding-linux-s390x-gnu@0.80.0':
     resolution: {integrity: sha512-Fqs2/RNU3MaHvGvLinaRIhZbXJV6MwloGnyK0COfHbF4oTmfgfmdXzrMgk/04DD+0RfdZvdF/82DoaWbYWgfqA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [s390x]
     os: [linux]
+    libc: [glibc]
 
   '@oxfmt/binding-linux-x64-gnu@0.80.0':
     resolution: {integrity: sha512-5ZZBWDHwGYsqprHma9UwFXNJfkTo4IXu/obbxhz8y/qsQfl/k00HQsXZYBnIlytEWjE1tZZmSimjIObqj8Jyog==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@oxfmt/binding-linux-x64-musl@0.80.0':
     resolution: {integrity: sha512-3hbDeK3hijv3zyoZm0kONLkqJbfd4nr0cfFL/veo1chgcnovp9lyiuFiFltCqFKs0qnuEz7qA99mee0Pcm+fXw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@oxfmt/binding-openharmony-arm64@0.80.0':
     resolution: {integrity: sha512-5ThMiM6QKqfWaOxtzq+HaYyrWe48MGg49pDc9ll5KFvPEPo2Hqagz0JSk6hhZ3vOF/7tIhGIGu3mVnVuulwMQA==}
@@ -1325,116 +1365,124 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@oxlint/binding-android-arm-eabi@1.95.0':
-    resolution: {integrity: sha512-hJna6w3COWJjfMPxomjZL82klTdrITm56PEpCsfO/xMkzQw/fNtJWauQ/YEwQqVttj0L5vDIa8rCcuhfAE3L4w==}
+  '@oxlint/binding-android-arm-eabi@1.96.0':
+    resolution: {integrity: sha512-SCINGNIfxMCeONnTjTQdm27XYY3zWv5olN/RIJmoTbMgphJ8JkZMeivswWqPdjwYpTAuskGNpHbevtECumuIxg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [android]
 
-  '@oxlint/binding-android-arm64@1.95.0':
-    resolution: {integrity: sha512-uAIGZQ9uJVUeogeWOSboI3F7twOuM4mNuZcHXD9+LdYLcWp7J6kbtRUXJ6GVqcs5E0Cjb4emmSBK9FNrkGuhqQ==}
+  '@oxlint/binding-android-arm64@1.96.0':
+    resolution: {integrity: sha512-jmRRp4pThMoYheXzhDrEMOHMU6X0geGSzJznkF2xhE9l0aViXNBvZrWasR5WLc3FXlc0rQAtV/o9mH1wosXZGQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [android]
 
-  '@oxlint/binding-darwin-arm64@1.95.0':
-    resolution: {integrity: sha512-Ogh1vfHO5vshKRop/He46r+WqC5BTqonYwhB4fp9e2gvOFvg1Xi6XsHTuM/lBSH85ZcaG+DS99EMAy9GcwDong==}
+  '@oxlint/binding-darwin-arm64@1.96.0':
+    resolution: {integrity: sha512-RxRoSJY2xa9/dKRzPv1rLn36OvaCwu7Qg9o+NhrSIP7FkLWackAkfbf+5bcgIC5H1r78sdWUvVAIDJKDdfkXPg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [darwin]
 
-  '@oxlint/binding-darwin-x64@1.95.0':
-    resolution: {integrity: sha512-kTrE1xfpQUBMMS50Ws6KY92N8OsJ8LE6JqxKqkHEY3KdsmguQ6kKVGSjzyt1HLwsSi0fQCvNRog8YRBBovD1AA==}
+  '@oxlint/binding-darwin-x64@1.96.0':
+    resolution: {integrity: sha512-pokl9aeRHG0ke37GooIG/Jjd5bIFx9TDZ9//JkO0KDROJ3MIGz+KD9/hlq6siE40+auswpyaolZ4xNqzaX1VWw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [darwin]
 
-  '@oxlint/binding-freebsd-x64@1.95.0':
-    resolution: {integrity: sha512-ho7E1VCInK0VnpneRaI1BEpe1ceJE8VjxP2O9THWdReV6bth1Q4+80kYVGGK47mHRyZ2NGztQZ2dWRo6j1lavA==}
+  '@oxlint/binding-freebsd-x64@1.96.0':
+    resolution: {integrity: sha512-zV8oqk0kzAFa8hsiBXz431E9DvYZuhIOveTKk7bgKmeYy1KixJ//iwdBMvD6+IGq0HAxxX2eCAbdzecC2Qsrpw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [freebsd]
 
-  '@oxlint/binding-linux-arm-gnueabihf@1.95.0':
-    resolution: {integrity: sha512-94afnouMHcnHr/OtRh07gG5LehC9M0GjiSoik3xxTtrmq6cWxXOTAhYlBtxa67u/GlycbnHlDoGJfYlTshcr/w==}
+  '@oxlint/binding-linux-arm-gnueabihf@1.96.0':
+    resolution: {integrity: sha512-hT4CHT09eiWrwIikLjqiQrcjF1lASaRrJR4rGwXhHQcXC8Z5ohkDOy897tV/+UK/RkDvhtX3YOV3LGultcJTxg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [linux]
 
-  '@oxlint/binding-linux-arm-musleabihf@1.95.0':
-    resolution: {integrity: sha512-LEeclqV1/fafxPgJWN21Bri6HBBBZpEFluq/ZH7Avvu9HjJh/XOn6WwogJqX9X7pG2aITZ2nRH39+sUKEQt2WA==}
+  '@oxlint/binding-linux-arm-musleabihf@1.96.0':
+    resolution: {integrity: sha512-ro+mX13ijz/Z2IIstN3TnPjoOzMZmvvS6xj/RIkyWZJveU/W5WkuFkISb81M7dxVDywHNUUljs9kGXL+ZpCkAA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [linux]
 
-  '@oxlint/binding-linux-arm64-gnu@1.95.0':
-    resolution: {integrity: sha512-EpXpEQKmgtkvc6RyU84LM1e3CrVDWQkgghVzf1hMGgwjBzgKAJ/QntHgnzmu5cNeLBfa7GPCY+gGXxEll8Adcg==}
+  '@oxlint/binding-linux-arm64-gnu@1.96.0':
+    resolution: {integrity: sha512-kpJqgwJ4xCzg0HiZr0IqPumqoskk7z9m+epDKC8cxuC6sS5GeX0u8XpuotC7BKto0htzq+AmpZ6/LPIqOJ2J2w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
-  '@oxlint/binding-linux-arm64-musl@1.95.0':
-    resolution: {integrity: sha512-+96Md8c2BAgFp8nWHrUrpqba87DoU+HVJYIun6qA+QKFoeNd3xAWq1JYE6da4nVli9GgwRpfncfRePcgmQQaIQ==}
+  '@oxlint/binding-linux-arm64-musl@1.96.0':
+    resolution: {integrity: sha512-sPqrWFuk8IsDx5ftGQVCaxRfnR95b3aXFQrknHDsb0W6UGYkhmhU6ZcirV/9Etyf44dAYo3ZMyA30bRow1sz5w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
-  '@oxlint/binding-linux-ppc64-gnu@1.95.0':
-    resolution: {integrity: sha512-6yG99vsXct3Uv536w6Z1s03w2makRKnE0q3eJSmf+W/IwPmO56QLk8XUA6ebu/R5peCbJ67HmcWqACH+kg/6Bg==}
+  '@oxlint/binding-linux-ppc64-gnu@1.96.0':
+    resolution: {integrity: sha512-41bcNpgz0TDw2bPseL18MWtiyxrkadp5XVqRPr3TmGSDO2NpXdrHQ3UbXOiSpi5Dko7H22iNg9kcl/q/TZrcWA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
+    libc: [glibc]
 
-  '@oxlint/binding-linux-riscv64-gnu@1.95.0':
-    resolution: {integrity: sha512-Eir0Z4ldh55AsQUqVDlLF4Pw3lSFXIdAl8ZNgU8tp/gTwT9JVCzWY0o3+ys9pCcpTN0vCqBwwuQfAUxzbIgvcQ==}
+  '@oxlint/binding-linux-riscv64-gnu@1.96.0':
+    resolution: {integrity: sha512-XsuYByplvx4CjLwBTDNiWEB3Igk1NVgg0jqndZA9Op59ssCqO9PYZmg8af+GMOfrOtpdiFiGnogi0PfvCihGrg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [riscv64]
     os: [linux]
+    libc: [glibc]
 
-  '@oxlint/binding-linux-riscv64-musl@1.95.0':
-    resolution: {integrity: sha512-ceRx+K2WJ7C3tIv+XjZS28oAoZ7DY29ZcWChPdXG5M100phI72FRDYwGRlWZEeDfmkROnarLTMKnnrQAtsC42Q==}
+  '@oxlint/binding-linux-riscv64-musl@1.96.0':
+    resolution: {integrity: sha512-J+JcvoObB6gsi3TxaY8tu0gc2ZEcxYbKz7t0N85RurdEU1ubXHTJqKOe8D5aH3KPSmlT3+8f81UhVI4qF4WoUQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [riscv64]
     os: [linux]
+    libc: [musl]
 
-  '@oxlint/binding-linux-s390x-gnu@1.95.0':
-    resolution: {integrity: sha512-WbD3sM08ZDk2QE6060wK/omihQKbRm+LVzKIg4W5zNTbEhYJChciqX49UZuqW59RGF+wBUxzAup7egUIESTjUA==}
+  '@oxlint/binding-linux-s390x-gnu@1.96.0':
+    resolution: {integrity: sha512-wON5n7KlNpVWMhzYt9G3Ew2iuL6hHt0LV69dg51quv78mx7jOWFZp/+2ny2vARWl1542RRSip70hb7DAj2yy+Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [s390x]
     os: [linux]
+    libc: [glibc]
 
-  '@oxlint/binding-linux-x64-gnu@1.95.0':
-    resolution: {integrity: sha512-F4ST2ZkFIiLL9OKyRCyC0KQQpwM5WIv0GTcMiZuYVa6xSRJHR05iVRqst+arOVudEPkhP47EnbuoC9UfVCYDyg==}
+  '@oxlint/binding-linux-x64-gnu@1.96.0':
+    resolution: {integrity: sha512-AURdLIDjJvUK1XjWtnQI6TJs8F3SAQOFsDeL3QQChNwKAWbCZmT4jjflXMb6hjTY6NS1mnP1Z2sWz/yLI1BvTg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
-  '@oxlint/binding-linux-x64-musl@1.95.0':
-    resolution: {integrity: sha512-hEpYDZatpuxLrWlTlkwhHZ1e8QkL02aFS55BPQX1XA9iOd+yUEADGFF1iY6z+xkw6RkpzXFrtnDFe4/JNOLSRA==}
+  '@oxlint/binding-linux-x64-musl@1.96.0':
+    resolution: {integrity: sha512-4+qtiKtCov+b8psbs4/O3nOtNh40bZN/QYxjjmOgV7OHmcD8rBwJqV4AeeXGZ/pSUCGNYGm1sQtiy4AAhJ5xqQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
-  '@oxlint/binding-openharmony-arm64@1.95.0':
-    resolution: {integrity: sha512-+JwIH9/uLgQXfxBvOAKzvp616m5i0fBR5ELEBHm5D+++fStBZ+74T7YW4xBpX13zNU2blr52Swoe3GTF1JyqRg==}
+  '@oxlint/binding-openharmony-arm64@1.96.0':
+    resolution: {integrity: sha512-eYZmZlTFgwz3c0+nLlZc+QdFTJJQ9B98vvLSk8LPJm+edhhiuLOe6jIUiLWwc52s95GKz5US05cAsVd8e5BzOA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [openharmony]
 
-  '@oxlint/binding-win32-arm64-msvc@1.95.0':
-    resolution: {integrity: sha512-pzJgcp3WkOSchukg5y5pn5mVIQ6P83RDI79YJ9gQZKed1pOgjhrmlc5AMizjuq6/P8VifhxzBsMqYI6LLjO2TA==}
+  '@oxlint/binding-win32-arm64-msvc@1.96.0':
+    resolution: {integrity: sha512-elsIvBZeDYDO3swjXGBh8kGrsVrlcDNv6X2+ASA7q02UPuAWjH5F8urTa2d32c+f7l9MFohMokdWZ82pV+oZ9Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [win32]
 
-  '@oxlint/binding-win32-ia32-msvc@1.95.0':
-    resolution: {integrity: sha512-54MeQvLRXkJqF1nEFs7wb73SrnurZJQy9fVK4NdEwumNKVwyUUxpGHhvfDMIY2NqJZS7kz0pY9uVty5664Gt1Q==}
+  '@oxlint/binding-win32-ia32-msvc@1.96.0':
+    resolution: {integrity: sha512-Sl6tX5MdGZ886jSHmeg71ijhtsELauPl4ii4pfAtrQV3W7uj+v5QF1eAZB74KySWt6sdZuNDyjfhaKGaCf6NWA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ia32]
     os: [win32]
 
-  '@oxlint/binding-win32-x64-msvc@1.95.0':
-    resolution: {integrity: sha512-I/Fn+Fed1qzb1k2uRjMe2VRtRN1+ZObyU+E76B6v/Ul3Z6JdeAW5zBHSe0n5d8a0ZyU4iorzVy0Rw9LYgo3MSQ==}
+  '@oxlint/binding-win32-x64-msvc@1.96.0':
+    resolution: {integrity: sha512-gLx6y/CsxfNZdfBfSLbVHB75AHDfV2/XdilDqPgh7oNRL6y72s75TCbMt500km+Mk5izFYNYXX8+LYR6U4n/zA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
@@ -1508,21 +1556,25 @@ packages:
     resolution: {integrity: sha512-lqkjbaoUO4wWMtG73YGx72k3vWo7AJQQi6+1nB8nmXIG5jKmo2Li1XVaR1EbaKtN0+DCzGNSRQvzuCYVjJYwqw==}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@reylosql/engine-linux-arm64@0.9.0':
     resolution: {integrity: sha512-iZ4ex0THluHEjR/I8XHF9fKh2UiD/H8vlmGbof3Ygrh72jDxBl9RzU1JWDnDXqxNYqgn6uQAFIFFuTl4G04cqg==}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@reylosql/engine-linux-x64-musl@0.9.0':
     resolution: {integrity: sha512-EhemkpZSISYEjT/GcQcbgHci5qurXtBAWxnVm4P2FsZbJOCvhH39fY6eDtMYC8X/gNPMwERCfE+eRG/5Rn/gww==}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@reylosql/engine-linux-x64@0.9.0':
     resolution: {integrity: sha512-VOmP50lBDcFOt7qi2VAk//mLKRJL8C/mq1fOAW+5MKerBp0jfa1WyQjbFb7bXJyWW2Nu81RSoJ5kZ7Rp6b+NSw==}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@reylosql/engine-win32-arm64@0.9.0':
     resolution: {integrity: sha512-ONalR79kZGZ93nNDDpDM3Ub1z4dFKltW0jiETQ7nRgjiJXC/B70idMtIFY7H75JJJ4zSnbp4m0tOMAg0c1S4FQ==}
@@ -1611,72 +1663,84 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-arm64-gnu@1.3.4':
     resolution: {integrity: sha512-nwHqdlRZS6GWBef3dG5/pMY6RNTBBUjj7s0Da+m6xsFpe7jx6IC46SLZcCu8f46JOfCovZmwnrz51EzGE+7Fyw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-arm64-musl@1.2.16':
     resolution: {integrity: sha512-hrJpblMsrQ58U9veWpbXzkhV5zStunds6HWLprqq1qauvgBr1E6P+24kLj6lSLI9vjRn/RYpjprhkHQPKGWpNg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@rolldown/binding-linux-arm64-musl@1.3.4':
     resolution: {integrity: sha512-Gr78X2ur/AgLCkmZgHffk/FerIX8S5zb/eII4bCcvJo0ANzeXhTShahdNbpnY6bpiszIAgIfiuKS9ziziWsamw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   '@rolldown/binding-linux-ppc64-gnu@1.2.16':
     resolution: {integrity: sha512-qJd/dC6j6CwLG9/s/RP2nb1RZ0GIgj7Ioj7x/SYa3RzjVrlzrmH0fhIOpfvqQDeIsdP0loi+kHaMhJzY1PBIaA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-ppc64-gnu@1.3.4':
     resolution: {integrity: sha512-o9Wcn8nWrsQasaBRYM4d//FwhlBsTJYWkPVlhlt6FwzpwEoovY4IopRZjk5Fq3+ntRuSDORJjF/nA8sFeF2q6w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-s390x-gnu@1.2.16':
     resolution: {integrity: sha512-Vx7Xg5uUJuNcujJjI70OICaH0EYj80BtOLZTSN7uOYg8QOLlyKnaG0IW7Fn/J0IpJsaKzmDKMhOQv1JBM9m9vg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [s390x]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-s390x-gnu@1.3.4':
     resolution: {integrity: sha512-UDWu4jkVcx2kiBKm3Ec//4lVCbeTWj8gmJ9SyLWCdLWtTlyq7fQVeVV/14nXvRtSLErvJ2+yA/Ux5taS31Y17Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [s390x]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-x64-gnu@1.2.16':
     resolution: {integrity: sha512-TNKhgE3uJTsTzatUSSYt0Kgo+Oa2uSlSjz4r1aEIea7HX6ULBym4fAlYUhG1i6pjNf2njfCUAfKwr6C3E9Xg1w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-x64-gnu@1.3.4':
     resolution: {integrity: sha512-W9mGtTa0w4fWh8RLMNPyaEhhcuqUfO07Q4I1bBc4PDMNg7gQSw0yPQNQ3D0qwbkXwxbyL4YrIzc8n6k1vuFExQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   '@rolldown/binding-linux-x64-musl@1.2.16':
     resolution: {integrity: sha512-7chXdpjXZ8qG0+mIxECN3cT9kvhZ3/oZhMX6Pp876P7CDrIy8nJswva6Mq357JR7eYXfuskwZxMeV1SzoZdHrA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@rolldown/binding-linux-x64-musl@1.3.4':
     resolution: {integrity: sha512-8B+ofyQZ7/aCmkqnyMonPr5zKLqMVNczhRGFNtdIuItiwNn8iQWJawMq2E58r7bxD1XEbtRRsULY/eCWwZQ01Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   '@rolldown/binding-openharmony-arm64@1.2.16':
     resolution: {integrity: sha512-Kwjt+7uNTJK5/MDkGWGVO2KQPnj8yAV75dMpfwyHZrJSXWHrniOB0aUEWlVYf3H1hOqFLIStLdM5QXq6bnKmOQ==}
@@ -1886,100 +1950,51 @@ packages:
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
   '@weft/cli@https://pkg.pr.new/kndwin/weft/@weft/cli@01280730894a449e8c2a3d72eb826c47c4503f6a':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/cli@01280730894a449e8c2a3d72eb826c47c4503f6a}
+    resolution: {integrity: sha512-it9kRmKvSqoQ/W8ZJWZ8hF5Z/2JMsE8KzI4TdQ9P+eJ0yw3g3ArRvT1Tb+3xW04uoJ8t2i9nZT/0fMPGxaQEUg==, tarball: https://pkg.pr.new/kndwin/weft/@weft/cli@01280730894a449e8c2a3d72eb826c47c4503f6a}
     version: 0.1.0
-    hasBin: true
-
-  '@weft/cli@https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
-    version: 0.0.0
     hasBin: true
 
   '@weft/components@https://pkg.pr.new/kndwin/weft/@weft/components@01280730894a449e8c2a3d72eb826c47c4503f6a':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/components@01280730894a449e8c2a3d72eb826c47c4503f6a}
+    resolution: {integrity: sha512-SSF2Eq/X3a4uwVvMYIyXb+jlKIA/miVDZ9i2r2ILOLK0qKOVUH58fit925uKG+XtrUozT2lPOlYdZWTAadNK6g==, tarball: https://pkg.pr.new/kndwin/weft/@weft/components@01280730894a449e8c2a3d72eb826c47c4503f6a}
     version: 0.1.0
-    peerDependencies:
-      effect: ^4.1.6
-
-  '@weft/components@https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
-    version: 0.0.0
     peerDependencies:
       effect: ^4.1.6
 
   '@weft/design-system@https://pkg.pr.new/kndwin/weft/@weft/design-system@01280730894a449e8c2a3d72eb826c47c4503f6a':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/design-system@01280730894a449e8c2a3d72eb826c47c4503f6a}
+    resolution: {integrity: sha512-Od2mgkBJzp5mX6+HMgEHamU2v/sA5LnKmrOd3f7hCsrcAS0ld+tVrFgIzclm3+uUoorRabqNiQJDlNsAyM1YOw==, tarball: https://pkg.pr.new/kndwin/weft/@weft/design-system@01280730894a449e8c2a3d72eb826c47c4503f6a}
     version: 0.1.0
-    peerDependencies:
-      effect: ^4.1.6
-
-  '@weft/design-system@https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
-    version: 0.0.0
     peerDependencies:
       effect: ^4.1.6
 
   '@weft/engine-html-css@https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@01280730894a449e8c2a3d72eb826c47c4503f6a':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@01280730894a449e8c2a3d72eb826c47c4503f6a}
+    resolution: {integrity: sha512-XcZoXxJJBui9TpiUr6P4gw+etzX3Bm7Gw9ZHegDE2tcwgs0g4yY2hfTB3EiektPdO2OGiFTWHOWpTx7e/ln0Bg==, tarball: https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@01280730894a449e8c2a3d72eb826c47c4503f6a}
     version: 0.1.0
-    peerDependencies:
-      effect: ^4.1.6
-      vite: ^8.0.0
-
-  '@weft/engine-html-css@https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
-    version: 0.0.0
     peerDependencies:
       effect: ^4.1.6
       vite: ^8.0.0
 
   '@weft/loom@https://pkg.pr.new/kndwin/weft/@weft/loom@01280730894a449e8c2a3d72eb826c47c4503f6a':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/loom@01280730894a449e8c2a3d72eb826c47c4503f6a}
+    resolution: {integrity: sha512-lhseIVirfMCtjKBxSzI9hc889QukS9malPXebvM2nuKxqfwGp48U59QS6CZy6cmNenX9yHQOEDqtfeRKdKkkdw==, tarball: https://pkg.pr.new/kndwin/weft/@weft/loom@01280730894a449e8c2a3d72eb826c47c4503f6a}
     version: 0.1.0
-    peerDependencies:
-      effect: ^4.1.6
-      vite: ^8.0.0
-
-  '@weft/loom@https://pkg.pr.new/kndwin/weft/@weft/loom@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/loom@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
-    version: 0.0.0
     peerDependencies:
       effect: ^4.1.6
       vite: ^8.0.0
 
   '@weft/theme-astryx@https://pkg.pr.new/kndwin/weft/@weft/theme-astryx@01280730894a449e8c2a3d72eb826c47c4503f6a':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/theme-astryx@01280730894a449e8c2a3d72eb826c47c4503f6a}
+    resolution: {integrity: sha512-+QTpF+xFuP8eRAOXw5o0Dpv7iAwhTDVfljfwefDSK5HLvFUKWWwaRjSQhx+UrwUZEevdyOPZ284KGwAZ5U/q+A==, tarball: https://pkg.pr.new/kndwin/weft/@weft/theme-astryx@01280730894a449e8c2a3d72eb826c47c4503f6a}
     version: 0.1.0
-    peerDependencies:
-      effect: ^4.1.6
-
-  '@weft/theme-astryx@https://pkg.pr.new/kndwin/weft/@weft/theme-astryx@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/theme-astryx@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
-    version: 0.0.0
     peerDependencies:
       effect: ^4.1.6
 
   '@weft/theme-shadcn@https://pkg.pr.new/kndwin/weft/@weft/theme-shadcn@01280730894a449e8c2a3d72eb826c47c4503f6a':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/theme-shadcn@01280730894a449e8c2a3d72eb826c47c4503f6a}
+    resolution: {integrity: sha512-/9X35ORQzR6Z8FZOL2cFPkn6lLPKNCFGEimblW/AawrFQ4VyVwLfdtUBqJhApeywAYs1akOvvxWPB0tQipHYAQ==, tarball: https://pkg.pr.new/kndwin/weft/@weft/theme-shadcn@01280730894a449e8c2a3d72eb826c47c4503f6a}
     version: 0.1.0
-    peerDependencies:
-      effect: ^4.1.6
-
-  '@weft/theme-shadcn@https://pkg.pr.new/kndwin/weft/@weft/theme-shadcn@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/theme-shadcn@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
-    version: 0.0.0
     peerDependencies:
       effect: ^4.1.6
 
   '@weft/vite@https://pkg.pr.new/kndwin/weft/@weft/vite@01280730894a449e8c2a3d72eb826c47c4503f6a':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/vite@01280730894a449e8c2a3d72eb826c47c4503f6a}
+    resolution: {integrity: sha512-9Wy+w6da+/VFyL32eNoXqLYCeH2pTc0DR1T2B99R1KHpf+JPryZLwujv2I0Rf4ta0Jz7mLRKUvZtWMjkE4rcdA==, tarball: https://pkg.pr.new/kndwin/weft/@weft/vite@01280730894a449e8c2a3d72eb826c47c4503f6a}
     version: 0.1.0
-    peerDependencies:
-      vite: ^8.0.0
-
-  '@weft/vite@https://pkg.pr.new/kndwin/weft/@weft/vite@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b':
-    resolution: {tarball: https://pkg.pr.new/kndwin/weft/@weft/vite@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b}
-    version: 0.0.0
     peerDependencies:
       vite: ^8.0.0
 
@@ -2186,24 +2201,28 @@ packages:
     engines: {node: '>= 12.0.0'}
     cpu: [arm64]
     os: [linux]
+    libc: [glibc]
 
   lightningcss-linux-arm64-musl@1.33.0:
     resolution: {integrity: sha512-yiO5ROMuYQgXbC60yjZU5CYSFZGKXL0HFATXt9mHJn1+zW55oCtMI9NfcVhYLMFDL7gV7oBPon/EmMMGg2OvtQ==}
     engines: {node: '>= 12.0.0'}
     cpu: [arm64]
     os: [linux]
+    libc: [musl]
 
   lightningcss-linux-x64-gnu@1.33.0:
     resolution: {integrity: sha512-ar+Ju7LmcN0Jo4FpL4hpFybwNG9/3A/Br5KW2n2jyODg3MEZXaDYADdemoNS+BDNfMgKvylJLj4S5tyRActuAg==}
     engines: {node: '>= 12.0.0'}
     cpu: [x64]
     os: [linux]
+    libc: [glibc]
 
   lightningcss-linux-x64-musl@1.33.0:
     resolution: {integrity: sha512-RYiYbkokw0trfKqqzfF55lginwEPrD3OJDfTuJzFs1MK6iFnDenaz1fqLLtX4ITG3OktJQXOeTaw1awrBAlZPw==}
     engines: {node: '>= 12.0.0'}
     cpu: [x64]
     os: [linux]
+    libc: [musl]
 
   lightningcss-win32-arm64-msvc@1.33.0:
     resolution: {integrity: sha512-1K+MPfLSFVpphzpdbfkhlWk6wBrTObBzS2T6db10PNOZgR9GoVsAWzwNyuhUYYbTp23j+4RrncfujZ4uAzXvwA==}
@@ -2312,8 +2331,8 @@ packages:
       vite-plus:
         optional: true
 
-  oxlint@1.95.0:
-    resolution: {integrity: sha512-eNzjFjm1TU02/+ohAJjOB7aekRQgTXhOWxMGscEm8VJMokNnnix+PCZn7kqIuGIqxAoBnHxatqlN3Chz3N6PKA==}
+  oxlint@1.96.0:
+    resolution: {integrity: sha512-jyiSvUjzM6GPHNbNQSk9ov63KDusn7FJaIX4LqxJYN/VnRrEgwMplyZaoAfmVclfzxCmVhaIXLixnRJ2IAa0Hw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -2623,13 +2642,13 @@ snapshots:
       alchemy: 2.0.0-beta.87(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@types/react@19.2.7)(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))(ws@8.23.1)
       effect: 4.1.7
 
-  '@alchemy.run/cloudflare-runtime@2.0.0-beta.87(@distilled.cloud/cloudflare@1.0.0-rc.20(effect@4.1.7))(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@types/node@22.20.7)(effect@4.1.7)(rolldown@1.2.16)(typescript@6.0.3)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
+  '@alchemy.run/cloudflare-runtime@2.0.0-beta.87(@distilled.cloud/cloudflare@1.0.0-rc.20(effect@4.1.7))(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@types/node@22.20.7)(effect@4.1.7)(rolldown@1.2.16)(typescript@7.0.2)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
     dependencies:
       '@alchemy.run/node-utils': 2.0.0-beta.87
       '@cloudflare/unenv-preset': 2.16.2(unenv@2.0.0-rc.25)(workerd@1.20261026.1)
       '@distilled.cloud/cloudflare': 1.0.0-rc.20(effect@4.1.7)
       '@puppeteer/browsers': 3.3.0(yauzl@3.4.0)
-      capnp-es: 0.0.16(typescript@6.0.3)
+      capnp-es: 0.0.16(typescript@7.0.2)
       effect: 4.1.7
       magic-string: 0.30.21
       mime: 4.1.2
@@ -2647,10 +2666,10 @@ snapshots:
       - proxy-agent
       - typescript
 
-  '@alchemy.run/cloudflare@2.0.0-beta.87(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/sql-mysql2@4.1.7(@types/node@22.20.7)(effect@4.1.7))(@effect/sql-pg@4.1.7(effect@4.1.7))(@types/node@22.20.7)(alchemy@2.0.0-beta.87(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@types/react@19.2.7)(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))(ws@8.23.1))(effect@4.1.7)(mysql2@3.26.0(@types/node@22.20.7))(typescript@6.0.3)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
+  '@alchemy.run/cloudflare@2.0.0-beta.87(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@effect/sql-mysql2@4.1.7(@types/node@22.20.7)(effect@4.1.7))(@effect/sql-pg@4.1.7(effect@4.1.7))(@types/node@22.20.7)(alchemy@2.0.0-beta.87(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@types/react@19.2.7)(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))(ws@8.23.1))(effect@4.1.7)(mysql2@3.26.0(@types/node@22.20.7))(typescript@7.0.2)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
     dependencies:
       '@alchemy.run/acme': 2.0.0-beta.87(alchemy@2.0.0-beta.87(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@types/react@19.2.7)(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))(ws@8.23.1))(effect@4.1.7)
-      '@alchemy.run/cloudflare-runtime': 2.0.0-beta.87(@distilled.cloud/cloudflare@1.0.0-rc.20(effect@4.1.7))(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@types/node@22.20.7)(effect@4.1.7)(rolldown@1.2.16)(typescript@6.0.3)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
+      '@alchemy.run/cloudflare-runtime': 2.0.0-beta.87(@distilled.cloud/cloudflare@1.0.0-rc.20(effect@4.1.7))(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@types/node@22.20.7)(effect@4.1.7)(rolldown@1.2.16)(typescript@7.0.2)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
       '@alchemy.run/docker': 2.0.0-beta.87(@effect/platform-bun@4.1.7(effect@4.1.7))(alchemy@2.0.0-beta.87(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@types/react@19.2.7)(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))(ws@8.23.1))(effect@4.1.7)
       '@alchemy.run/sql': 2.0.0-beta.87(@effect/sql-mysql2@4.1.7(@types/node@22.20.7)(effect@4.1.7))(@effect/sql-pg@4.1.7(effect@4.1.7))(alchemy@2.0.0-beta.87(@effect/platform-bun@4.1.7(effect@4.1.7))(@effect/platform-node@4.1.7(effect@4.1.7)(redis@6.4.0))(@types/react@19.2.7)(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))(ws@8.23.1))(effect@4.1.7)(mysql2@3.26.0(@types/node@22.20.7))
       '@distilled.cloud/aws': 1.0.0-rc.20(effect@4.1.7)
@@ -3061,13 +3080,13 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@kndwin/reed@https://codeload.github.com/kndwin/reed/tar.gz/4646adb0b53db9a073b8e1363a3cb5f7bbf7e131#path:/packages/reed(@types/node@22.20.7)(oxlint@1.95.0)(redis@6.4.0)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1)))(yaml@2.9.1)':
+  '@kndwin/reed@https://codeload.github.com/kndwin/reed/tar.gz/4646adb0b53db9a073b8e1363a3cb5f7bbf7e131#path:/packages/reed(@types/node@22.20.7)(oxlint@1.96.0)(redis@6.4.0)(vitest@5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1)))(yaml@2.9.1)':
     dependencies:
       '@ast-grep/napi': 0.51.3
       '@effect/platform-node': 4.1.7(effect@4.1.7)(redis@6.4.0)
       effect: 4.1.7
       oxc-parser: 0.161.0
-      oxlint: 1.95.0
+      oxlint: 1.96.0
       picomatch: 4.0.7
       vite: 8.4.0(@types/node@22.20.7)(yaml@2.9.1)
       vitest: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
@@ -3287,61 +3306,61 @@ snapshots:
   '@oxfmt/binding-win32-x64-msvc@0.80.0':
     optional: true
 
-  '@oxlint/binding-android-arm-eabi@1.95.0':
+  '@oxlint/binding-android-arm-eabi@1.96.0':
     optional: true
 
-  '@oxlint/binding-android-arm64@1.95.0':
+  '@oxlint/binding-android-arm64@1.96.0':
     optional: true
 
-  '@oxlint/binding-darwin-arm64@1.95.0':
+  '@oxlint/binding-darwin-arm64@1.96.0':
     optional: true
 
-  '@oxlint/binding-darwin-x64@1.95.0':
+  '@oxlint/binding-darwin-x64@1.96.0':
     optional: true
 
-  '@oxlint/binding-freebsd-x64@1.95.0':
+  '@oxlint/binding-freebsd-x64@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-arm-gnueabihf@1.95.0':
+  '@oxlint/binding-linux-arm-gnueabihf@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-arm-musleabihf@1.95.0':
+  '@oxlint/binding-linux-arm-musleabihf@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-arm64-gnu@1.95.0':
+  '@oxlint/binding-linux-arm64-gnu@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-arm64-musl@1.95.0':
+  '@oxlint/binding-linux-arm64-musl@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-ppc64-gnu@1.95.0':
+  '@oxlint/binding-linux-ppc64-gnu@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-riscv64-gnu@1.95.0':
+  '@oxlint/binding-linux-riscv64-gnu@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-riscv64-musl@1.95.0':
+  '@oxlint/binding-linux-riscv64-musl@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-s390x-gnu@1.95.0':
+  '@oxlint/binding-linux-s390x-gnu@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-x64-gnu@1.95.0':
+  '@oxlint/binding-linux-x64-gnu@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-x64-musl@1.95.0':
+  '@oxlint/binding-linux-x64-musl@1.96.0':
     optional: true
 
-  '@oxlint/binding-openharmony-arm64@1.95.0':
+  '@oxlint/binding-openharmony-arm64@1.96.0':
     optional: true
 
-  '@oxlint/binding-win32-arm64-msvc@1.95.0':
+  '@oxlint/binding-win32-arm64-msvc@1.96.0':
     optional: true
 
-  '@oxlint/binding-win32-ia32-msvc@1.95.0':
+  '@oxlint/binding-win32-ia32-msvc@1.96.0':
     optional: true
 
-  '@oxlint/binding-win32-x64-msvc@1.95.0':
+  '@oxlint/binding-win32-x64-msvc@1.96.0':
     optional: true
 
   '@pgsql/types@18.0.0': {}
@@ -3608,20 +3627,6 @@ snapshots:
       - utf-8-validate
       - vite
 
-  '@weft/cli@https://pkg.pr.new/kndwin/weft/@weft/cli@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(redis@6.4.0)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
-    dependencies:
-      '@effect/platform-node': 4.1.6(effect@4.1.6)(redis@6.4.0)
-      '@weft/components': https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
-      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)
-      '@weft/theme-astryx': https://pkg.pr.new/kndwin/weft/@weft/theme-astryx@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
-      '@weft/theme-shadcn': https://pkg.pr.new/kndwin/weft/@weft/theme-shadcn@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
-      effect: 4.1.6
-    transitivePeerDependencies:
-      - bufferutil
-      - redis
-      - utf-8-validate
-      - vite
-
   '@weft/components@https://pkg.pr.new/kndwin/weft/@weft/components@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
     dependencies:
       '@radix-ui/colors': 3.0.0
@@ -3644,41 +3649,11 @@ snapshots:
     transitivePeerDependencies:
       - vite
 
-  '@weft/components@https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
-    dependencies:
-      '@radix-ui/colors': 3.0.0
-      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)
-      '@weft/engine-html-css': https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
-      bezier-easing: 2.1.0
-      colorjs.io: 0.5.2
-      effect: 4.1.6
-    transitivePeerDependencies:
-      - vite
-
-  '@weft/components@https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
-    dependencies:
-      '@radix-ui/colors': 3.0.0
-      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)
-      '@weft/engine-html-css': https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
-      bezier-easing: 2.1.0
-      colorjs.io: 0.5.2
-      effect: 4.1.7
-    transitivePeerDependencies:
-      - vite
-
   '@weft/design-system@https://pkg.pr.new/kndwin/weft/@weft/design-system@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.6)':
     dependencies:
       effect: 4.1.6
 
   '@weft/design-system@https://pkg.pr.new/kndwin/weft/@weft/design-system@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.7)':
-    dependencies:
-      effect: 4.1.7
-
-  '@weft/design-system@https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)':
-    dependencies:
-      effect: 4.1.6
-
-  '@weft/design-system@https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)':
     dependencies:
       effect: 4.1.7
 
@@ -3696,20 +3671,6 @@ snapshots:
       effect: 4.1.7
       vite: 8.4.0(@types/node@22.20.7)(yaml@2.9.1)
 
-  '@weft/engine-html-css@https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
-    dependencies:
-      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)
-      csstype: 3.2.4
-      effect: 4.1.6
-      vite: 8.4.0(@types/node@22.20.7)(yaml@2.9.1)
-
-  '@weft/engine-html-css@https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
-    dependencies:
-      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)
-      csstype: 3.2.4
-      effect: 4.1.7
-      vite: 8.4.0(@types/node@22.20.7)(yaml@2.9.1)
-
   '@weft/loom@https://pkg.pr.new/kndwin/weft/@weft/loom@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
     dependencies:
       '@weft/components': https://pkg.pr.new/kndwin/weft/@weft/components@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
@@ -3717,25 +3678,10 @@ snapshots:
       effect: 4.1.7
       vite: 8.4.0(@types/node@22.20.7)(yaml@2.9.1)
 
-  '@weft/loom@https://pkg.pr.new/kndwin/weft/@weft/loom@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
-    dependencies:
-      '@weft/components': https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
-      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)
-      effect: 4.1.7
-      vite: 8.4.0(@types/node@22.20.7)(yaml@2.9.1)
-
   '@weft/theme-astryx@https://pkg.pr.new/kndwin/weft/@weft/theme-astryx@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
     dependencies:
       '@weft/components': https://pkg.pr.new/kndwin/weft/@weft/components@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
       '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.6)
-      effect: 4.1.6
-    transitivePeerDependencies:
-      - vite
-
-  '@weft/theme-astryx@https://pkg.pr.new/kndwin/weft/@weft/theme-astryx@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
-    dependencies:
-      '@weft/components': https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
-      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)
       effect: 4.1.6
     transitivePeerDependencies:
       - vite
@@ -3748,26 +3694,10 @@ snapshots:
     transitivePeerDependencies:
       - vite
 
-  '@weft/theme-shadcn@https://pkg.pr.new/kndwin/weft/@weft/theme-shadcn@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
-    dependencies:
-      '@weft/components': https://pkg.pr.new/kndwin/weft/@weft/components@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
-      '@weft/design-system': https://pkg.pr.new/kndwin/weft/@weft/design-system@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.6)
-      effect: 4.1.6
-    transitivePeerDependencies:
-      - vite
-
   '@weft/vite@https://pkg.pr.new/kndwin/weft/@weft/vite@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
     dependencies:
       '@weft/engine-html-css': https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
       '@weft/loom': https://pkg.pr.new/kndwin/weft/@weft/loom@01280730894a449e8c2a3d72eb826c47c4503f6a(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
-      vite: 8.4.0(@types/node@22.20.7)(yaml@2.9.1)
-    transitivePeerDependencies:
-      - effect
-
-  '@weft/vite@https://pkg.pr.new/kndwin/weft/@weft/vite@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))':
-    dependencies:
-      '@weft/engine-html-css': https://pkg.pr.new/kndwin/weft/@weft/engine-html-css@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
-      '@weft/loom': https://pkg.pr.new/kndwin/weft/@weft/loom@5e33fcc2a8b30c049d9ce69af1c1f3131c32660b(effect@4.1.7)(vite@8.4.0(@types/node@22.20.7)(yaml@2.9.1))
       vite: 8.4.0(@types/node@22.20.7)(yaml@2.9.1)
     transitivePeerDependencies:
       - effect
@@ -3818,9 +3748,9 @@ snapshots:
       '@oven/bun-windows-aarch64': 1.4.5
       '@oven/bun-windows-x64': 1.4.5
 
-  capnp-es@0.0.16(typescript@6.0.3):
+  capnp-es@0.0.16(typescript@7.0.2):
     optionalDependencies:
-      typescript: 6.0.3
+      typescript: 7.0.2
 
   capnweb@0.12.0: {}
 
@@ -4100,27 +4030,27 @@ snapshots:
       '@oxfmt/binding-win32-ia32-msvc': 0.80.0
       '@oxfmt/binding-win32-x64-msvc': 0.80.0
 
-  oxlint@1.95.0:
+  oxlint@1.96.0:
     optionalDependencies:
-      '@oxlint/binding-android-arm-eabi': 1.95.0
-      '@oxlint/binding-android-arm64': 1.95.0
-      '@oxlint/binding-darwin-arm64': 1.95.0
-      '@oxlint/binding-darwin-x64': 1.95.0
-      '@oxlint/binding-freebsd-x64': 1.95.0
-      '@oxlint/binding-linux-arm-gnueabihf': 1.95.0
-      '@oxlint/binding-linux-arm-musleabihf': 1.95.0
-      '@oxlint/binding-linux-arm64-gnu': 1.95.0
-      '@oxlint/binding-linux-arm64-musl': 1.95.0
-      '@oxlint/binding-linux-ppc64-gnu': 1.95.0
-      '@oxlint/binding-linux-riscv64-gnu': 1.95.0
-      '@oxlint/binding-linux-riscv64-musl': 1.95.0
-      '@oxlint/binding-linux-s390x-gnu': 1.95.0
-      '@oxlint/binding-linux-x64-gnu': 1.95.0
-      '@oxlint/binding-linux-x64-musl': 1.95.0
-      '@oxlint/binding-openharmony-arm64': 1.95.0
-      '@oxlint/binding-win32-arm64-msvc': 1.95.0
-      '@oxlint/binding-win32-ia32-msvc': 1.95.0
-      '@oxlint/binding-win32-x64-msvc': 1.95.0
+      '@oxlint/binding-android-arm-eabi': 1.96.0
+      '@oxlint/binding-android-arm64': 1.96.0
+      '@oxlint/binding-darwin-arm64': 1.96.0
+      '@oxlint/binding-darwin-x64': 1.96.0
+      '@oxlint/binding-freebsd-x64': 1.96.0
+      '@oxlint/binding-linux-arm-gnueabihf': 1.96.0
+      '@oxlint/binding-linux-arm-musleabihf': 1.96.0
+      '@oxlint/binding-linux-arm64-gnu': 1.96.0
+      '@oxlint/binding-linux-arm64-musl': 1.96.0
+      '@oxlint/binding-linux-ppc64-gnu': 1.96.0
+      '@oxlint/binding-linux-riscv64-gnu': 1.96.0
+      '@oxlint/binding-linux-riscv64-musl': 1.96.0
+      '@oxlint/binding-linux-s390x-gnu': 1.96.0
+      '@oxlint/binding-linux-x64-gnu': 1.96.0
+      '@oxlint/binding-linux-x64-musl': 1.96.0
+      '@oxlint/binding-openharmony-arm64': 1.96.0
+      '@oxlint/binding-win32-arm64-msvc': 1.96.0
+      '@oxlint/binding-win32-ia32-msvc': 1.96.0
+      '@oxlint/binding-win32-x64-msvc': 1.96.0
 
   pathe@2.0.3: {}
 

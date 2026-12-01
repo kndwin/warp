@@ -82,12 +82,33 @@ describe("getShellFiles", () => {
     const reylo = files.find((file) => file.path === "/integrations/reylo.html")
     // Assert
     assert.deepStrictEqual(
-      files.slice(0, 2).map((file) => file.path),
-      ["/sitemap.xml", "/index.html"]
+      files.slice(0, 4).map((file) => file.path),
+      ["/sitemap.xml", "/404.html", "/_redirects", "/index.html"]
     )
     assert.include(files[0]?.content, "<loc>https://warp.kndwin.dev/integrations/reylo</loc>")
     assert.include(reylo?.content, '<link rel="canonical" href="https://warp.kndwin.dev/integrations/reylo" />')
     assert.include(reylo?.content, '<meta property="og:title" content="reylo · warp" />')
     assert.notInclude(reylo?.content, "describe the data a screen needs once")
+  })
+})
+
+describe("the 404 page and redirects", () => {
+  it("writes a 404 page that search engines skip, and a 301 from each old address to a page that exists", () => {
+    // Arrange
+    const shell =
+      '<title>warp · an Effect-native sync engine</title><meta property="og:title" content="warp · an Effect-native sync engine" />'
+    // Act
+    const files = getShellFiles({ search: {}, shell })
+    const targets = files[2]!.content
+      .trim()
+      .split("\n")
+      .map((line) => `${line.split(" ")[1]}.html`)
+    // Assert
+    assert.include(files[1]?.content, '<title>Not found · warp</title>\n    <meta name="robots" content="noindex" />')
+    assert.include(files[2]?.content, "/servers/reylo /integrations/reylo 301\n")
+    assert.deepStrictEqual(
+      targets.filter((target) => !files.some((file) => file.path === target)),
+      []
+    )
   })
 })

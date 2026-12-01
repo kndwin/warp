@@ -18,9 +18,15 @@ import { serverReyloApiPage } from "../../feature/server-reylo-api/server-reylo-
 import { shapesPage } from "../../feature/shapes/shapes.constant.ts"
 import { sqlClientPage } from "../../feature/sql-client/sql-client.constant.ts"
 import { mapPageToMarkdown } from "../content/content.pure.map.ts"
-import { siteDescription, siteTitle, siteUrl } from "./app.constant.ts"
+import { notFoundDescription, notFoundTitle, redirects, siteDescription, siteTitle, siteUrl } from "./app.constant.ts"
 import { AppRoute } from "./app.route.ts"
-import type { GetMarkdownPathInputSchema, GetPagesInputSchema, GetShellFilesInputSchema } from "./app.schema.ts"
+import type {
+  GetMarkdownPathInputSchema,
+  GetNotFoundShellInputSchema,
+  GetPagesInputSchema,
+  GetRedirectsFileInputSchema,
+  GetShellFilesInputSchema
+} from "./app.schema.ts"
 
 export const getPages = ({ search }: typeof GetPagesInputSchema.Type) => {
   return [
@@ -221,7 +227,7 @@ export const getPageMarkdown = ({ route }: typeof GetMarkdownPathInputSchema.Typ
 
 export const getRouteTitle = ({ route }: typeof GetMarkdownPathInputSchema.Type) =>
   Match.value(getPages({ search: {} }).find((page) => page.tag === route._tag)).pipe(
-    Match.when(undefined, () => "Not found · warp"),
+    Match.when(undefined, () => notFoundTitle),
     Match.when({ tag: "Introduction" }, () => siteTitle),
     Match.orElse((page) => `${page.title} · warp`)
   )
@@ -240,6 +246,21 @@ const getShell = (shell: string, route: typeof GetMarkdownPathInputSchema.Type.r
     .replace(`<meta property="og:title" content="${siteTitle}" />`, `<meta property="og:title" content="${title}" />`)
 }
 
+export const getNotFoundShell = ({ shell }: typeof GetNotFoundShellInputSchema.Type) =>
+  shell
+    .replace(
+      `<title>${siteTitle}</title>`,
+      `<title>${notFoundTitle}</title>\n    <meta name="robots" content="noindex" />`
+    )
+    .replaceAll(`content="${getAttribute(siteDescription)}"`, `content="${getAttribute(notFoundDescription)}"`)
+    .replace(
+      `<meta property="og:title" content="${siteTitle}" />`,
+      `<meta property="og:title" content="${notFoundTitle}" />`
+    )
+
+export const getRedirectsFile = ({ redirects }: typeof GetRedirectsFileInputSchema.Type) =>
+  redirects.map(({ from, to }) => `${from} ${to} 301`).join("\n") + "\n"
+
 export const getShellFiles = ({ search, shell }: typeof GetShellFilesInputSchema.Type) => {
   const pages = getPages({ search })
   return [
@@ -253,6 +274,8 @@ export const getShellFiles = ({ search, shell }: typeof GetShellFilesInputSchema
           "</urlset>"
         ].join("\n") + "\n"
     },
+    { path: "/404.html", content: getNotFoundShell({ shell }) },
+    { path: "/_redirects", content: getRedirectsFile({ redirects }) },
     ...pages.map((page) => ({
       path: Match.value(AppRoute.print({ ...page.route, search: {} })).pipe(
         Match.when("/", () => "/index.html"),

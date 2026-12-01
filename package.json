@@ -13,6 +13,7 @@
     "test:tools": "bun --bun x vitest run --config tools/lint/vitest.config.ts",
     "ci": "pnpm fmt:check && pnpm lint && pnpm check && pnpm test && pnpm test:rules && pnpm test:tools && pnpm build",
     "prepare": "git config core.hooksPath .githooks",
+    "docs": "pnpm --filter @warp/docs dev",
     "build": "pnpm -r --if-present build"
   },
   "dependencies": {
@@ -26,12 +27,12 @@
     "@types/picomatch": "^4.0.3",
     "bun": "1.4.5",
     "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0",
+    "oxlint": "^1.96.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   },
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@10.28.0"
+  "packageManager": "pnpm@11.20.0"
 }

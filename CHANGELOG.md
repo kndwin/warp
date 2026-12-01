@@ -1,9 +1,13 @@
 # Changelog
 
-Each `v*` tag deploys the docs to [warp.kndwin.dev](https://warp.kndwin.dev).
+Each `v*` tag deploys the docs to [warp.kndwin.dev](https://warp.kndwin.dev). Releases are on [GitHub](https://github.com/kndwin/warp/releases).
 
 ## Unreleased
 
+- build: pnpm 11, Node 24 in CI, oxlint 1.96 and the same TypeScript settings as Weft and Reed; `pnpm docs` starts the docs
+- build: the example's effect-ui client uses Weft v0.1.0, like the docs
+- ci: the checks workflow matches Weft's and Reed's, and a `v*` tag runs CI before deploying the docs, then creates the GitHub release
+- docs: unknown addresses get a real 404 page, and old addresses redirect with a 301
 - docs: each page is prerendered with its own title, description and canonical address, plus a `sitemap.xml`
 - docs: links to Weft and Reed in the sidebar
 - chore: MIT licence and this changelog
