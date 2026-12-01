@@ -4,6 +4,7 @@ export default ReedConfig.make({
   workspace: {
     roots: ["packages/*", "apps/docs", "apps/example-issues/*", "apps/example-issues/*/database", "tools/*"],
     sourceDirs: ["src"],
+    include: ["**/*.config.ts", "**/alchemy.run.ts", "**/+reed/**/*.ts"],
     ignore: ["**/src/platform/ui/**", "**/*.generated.ts"]
   },
   layout: {
