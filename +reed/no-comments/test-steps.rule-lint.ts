@@ -6,7 +6,7 @@ export const TestStepsLint = RuleLint.make({
   id: "test-steps",
   message: "`// Arrange`, `// Act` and `// Assert` mark the steps of a test, so they only appear in *.test.ts files.",
   check: ({ filename, comments, report }) => {
-    if (filename.endsWith(".test.ts")) {
+    if (/\.test\.tsx?$/.test(filename)) {
       return {}
     }
     return {

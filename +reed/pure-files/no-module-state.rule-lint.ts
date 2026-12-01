@@ -4,7 +4,7 @@ const isTopLevel = (node: any): boolean => node.parent?.type === "Program" || no
 
 export const NoModuleStateLint = RuleLint.make({
   id: "no-module-state",
-  message: "Importing a data file does nothing: no top-level `let` or `var`, and no statements that run on import.",
+  message: "A top-level `let` or `var` is module state: use `const`.",
   check: ({ kind, report }) => {
     if (kind?.pure !== true) {
       return {}
@@ -13,11 +13,6 @@ export const NoModuleStateLint = RuleLint.make({
       VariableDeclaration: (node) => {
         if (isTopLevel(node) && node.kind !== "const") {
           report(node, `Top-level \`${node.kind}\` is module state: use const.`)
-        }
-      },
-      ExpressionStatement: (node) => {
-        if (node.parent?.type === "Program" && !node.directive) {
-          report(node, "Top-level statements run on import.")
         }
       }
     }

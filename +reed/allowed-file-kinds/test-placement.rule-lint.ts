@@ -1,29 +1,33 @@
 import * as RuleLint from "@kndwin/reed/RuleLint"
 
-const colocated = /\.pure(\.map|\.predicate)?\.test\.ts$/
+const pureTest = /\.pure(\.map|\.predicate)?\.test\.ts$/
 
-const getProblem = (file: string, files: ReadonlyArray<string>, isTestKind: boolean): string | undefined => {
-  if (colocated.test(file)) {
-    if (!files.includes(file.replace(/\.test\.ts$/, ".ts"))) {
-      return "A *.pure.test.ts sits next to the *.pure.ts it tests."
-    }
-    return undefined
-  }
-  if (isTestKind) {
-    return "Tests belong in the package's test/ folder; only a *.pure.test.ts sits in src/, next to its *.pure.ts."
-  }
-  return undefined
-}
+const isInSrc = (file: string): boolean => /(^|\/)src\//.test(file)
+
+const getTested = (file: string): string => file.replace(/\.test\.ts$/, ".ts")
 
 export const TestPlacementLint = RuleLint.make({
   id: "test-placement",
-  message: "src/ holds no tests except a *.pure.test.ts, which sits next to its *.pure.ts.",
+  message: "src/ holds no tests except a colocated one, such as a *.pure.test.ts next to its *.pure.ts.",
   tree: ({ files, kindOf }) =>
     files.flatMap((file) => {
-      const message = getProblem(file, files, kindOf(file)?.test === true)
-      if (message === undefined) {
+      if (!isInSrc(file) || kindOf(file)?.test !== true) {
         return []
       }
-      return [{ file, message }]
+      const tested = getTested(file)
+      const colocated = tested !== file && (pureTest.test(file) || kindOf(tested)?.tested === "colocated")
+      if (!colocated) {
+        return [
+          {
+            file,
+            message:
+              "Tests belong in the package's test/ folder; only a colocated test, such as a *.pure.test.ts, sits in src/."
+          }
+        ]
+      }
+      if (!files.includes(tested)) {
+        return [{ file, message: "A colocated test sits next to the file it tests." }]
+      }
+      return []
     })
 })

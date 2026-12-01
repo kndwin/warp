@@ -13,11 +13,11 @@ export const TestFilesRule = Rule.make({
     category: "File kinds",
     summary: "Every test is written in three marked steps, in this order: `// Arrange`, `// Act`, `// Assert`.",
     points: [
-      "Tests import `describe`, `it`, `assert` and `layer` from `@effect/vitest`, never `vitest`. Tests that need real time (servers, long-polls) pass `excludeTestServices: true` to `layer(...)`. Use `it.effect` for anything that runs an Effect, `layer(...)` to share services across tests, and `assert` over `expect`.",
+      "Tests import `describe`, `it`, `assert` and `layer` from `@effect/vitest`, never `vitest` (`imports`). Use `it.effect` for anything that runs an Effect (`it.live` when it needs real time), `layer(...)` to share services across tests, and `assert` over `expect`.",
       "These three comments are the only comments allowed outside `@ts-expect-error` (`no-comments`), and only in `*.test.ts` files.",
-      "Every `*.pure.ts` has a `*.pure.test.ts` next to it (`pure-files`). Other tests live in the package's `test/` folder (`allowed-file-kinds`), which Reed doesn't check.",
+      "Every pure file has its test next to it: `x.pure.ts` → `x.pure.test.ts` (`pure-files`). Other tests live in the package's `test/` folder (`allowed-file-kinds`).",
       "One behaviour per test. If the Act step does two things, split the test.",
-      "Constants and Schemas are never tested: they hold no logic. A test imports values from `*.pure.ts`, `*.make.ts`, `*.dsl.ts` and services, never from a `*.constant.ts` or `*.schema.ts` (`import type` is fine). Write the data a test needs inline, and test the functions that use constants and Schemas instead."
+      "Constants and Schemas are never tested: they hold no logic. A test imports values from pure files, make files and the code under test, never from a `*.constant.ts` or `*.schema.ts` (`import type` is fine; `no-constant-tests`). Write the data a test needs inline, and test the functions that use constants and Schemas instead."
     ],
     examples: [
       RuleExample.make({
@@ -104,7 +104,7 @@ export const TestFilesRule = Rule.make({
         file: "packages/x/src/feature/breakpoints/breakpoints.pure.test.ts",
         code: `
           import { assert, it } from "@effect/vitest"
-          import { breakpoints } from "./rule.constant.ts"
+          import { breakpoints } from "./breakpoints.constant.ts"
 
           it("defines narrow", () => {
             // Arrange
