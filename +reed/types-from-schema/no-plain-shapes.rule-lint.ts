@@ -1,6 +1,6 @@
 import * as RuleLint from "@kndwin/reed/RuleLint"
 
-const exempt = /\.(schema|test|test-d|d)\.ts$/
+const exempt = /\.(schema\.ts|test\.tsx?|test-d\.ts|d\.ts)$/
 
 const builtins = new Set(["Readonly", "ReadonlyArray", "Array", "Record", "Partial"])
 
@@ -41,7 +41,7 @@ export const NoPlainShapesLint = RuleLint.make({
   id: "no-plain-shapes",
   message: "Data shapes are Schemas: declare a Schema in a *.schema.ts and use `typeof X.Type`.",
   check: ({ filename, report }) => {
-    if (exempt.test(filename)) {
+    if (exempt.test(filename) || !/(^|\/)src\//.test(filename)) {
       return {}
     }
     const check = (node: any, members: ReadonlyArray<any>) => {

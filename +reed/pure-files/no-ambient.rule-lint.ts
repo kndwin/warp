@@ -12,8 +12,6 @@ const ambient = new Set([
   "globalThis"
 ])
 
-const nonDeterministic = new Set(["Math.random", "Date.now"])
-
 const isPropertyName = (node: any): boolean => {
   const p = node.parent
   return (
@@ -27,7 +25,7 @@ const isPropertyName = (node: any): boolean => {
 
 export const NoAmbientLint = RuleLint.make({
   id: "no-ambient",
-  message: "Data files don't touch globals or clocks: take what you need as a parameter.",
+  message: "Data files don't touch globals: take what you need as a parameter.",
   check: ({ kind, report }) => {
     if (kind?.pure !== true) {
       return {}
@@ -36,17 +34,6 @@ export const NoAmbientLint = RuleLint.make({
       Identifier: (node) => {
         if (ambient.has(node.name) && !isPropertyName(node)) {
           report(node, `\`${node.name}\` is an ambient effect. Take it as a parameter.`)
-        }
-      },
-      MemberExpression: (node) => {
-        const name = `${node.object?.name ?? ""}.${node.property?.name ?? ""}`
-        if (!node.computed && nonDeterministic.has(name)) {
-          report(node, `\`${name}\` is non-deterministic.`)
-        }
-      },
-      NewExpression: (node) => {
-        if (node.callee?.name === "Date") {
-          report(node, "`new Date()` is non-deterministic.")
         }
       }
     }

@@ -53,6 +53,10 @@ jobs:
           node-version: 24
           cache: pnpm
 
+      - name: "release: the tag matches every package's version"
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: node .github/scripts/check-version.mjs "${GITHUB_REF_NAME#v}"
+
       - run: pnpm install --frozen-lockfile
 
       - run: pnpm run ci

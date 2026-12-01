@@ -13,7 +13,7 @@ export const ConstantFilesRule = Rule.make({
       "A `*.constant.ts` holds values: lookup tables, descriptors, lists of pages, ids, and the types that describe them. It is the place for data that isn't a Schema and isn't a function.",
     points: [
       "No exported functions or classes. A function goes in a `*.pure.ts`; a Schema in a `*.schema.ts`.",
-      'A value may be computed by a call (`Kit.makeSingle("Stack")`), as long as the result is data.',
+      "A value may be computed by a call (`Point.make(0, 0)`), as long as the result is data.",
       "It is a data module, so `pure-files` applies. It has no logic of its own, so it needs no colocated test."
     ],
     examples: [

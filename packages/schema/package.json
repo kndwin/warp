@@ -1,8 +1,15 @@
 {
   "name": "@warp/schema",
-  "version": "0.0.0",
+  "version": "0.0.10",
   "private": true,
   "description": "Shape contracts, the CollectionExpression filter language and its two compilers, and the sync protocol, shared by the Warp server and client.",
+  "homepage": "https://warp.kndwin.dev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kndwin/warp.git",
+    "directory": "packages/schema"
+  },
   "type": "module",
   "exports": {
     "./collection-expression": "./src/platform/collection-expression/collection-expression.dsl.ts",

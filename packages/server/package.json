@@ -1,8 +1,15 @@
 {
   "name": "@warp/server",
-  "version": "0.0.0",
+  "version": "0.0.10",
   "private": true,
   "description": "Warp's server: shape sources (raw SQL here, others in their own packages), change feeds (a Postgres, MySQL or SQLite trigger outbox), shape logs on durable streams, and the mutation endpoint.",
+  "homepage": "https://warp.kndwin.dev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kndwin/warp.git",
+    "directory": "packages/server"
+  },
   "type": "module",
   "exports": {
     "./warp-server": "./src/platform/warp-server/warp-server.make.ts",

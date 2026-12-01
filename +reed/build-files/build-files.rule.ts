@@ -9,15 +9,15 @@ export const BuildFilesRule = Rule.make({
     title: "Build files",
     category: "File kinds",
     summary:
-      "A `*.build.ts` is tooling: a script run by Bun during development or CI, such as the commit check. It never ships in a `@warp/*` package.",
+      "A `*.build.ts` is where side effects live: the file system, child processes, the network, a CLI, a dev-server plugin.",
     points: [
-      "It may use `node:*`, the file system and child processes.",
-      "Logic that can be pure goes in a `*.pure.ts` with its test (`commit.pure.ts`, `commit.pure.predicate.ts`). The `.build.ts` files only load inputs, run programs and report.",
-      "Exported functions are named `make`, `load`, `run`, `compile`, `watch` or `scan` (`function-names`)."
+      "It may use `node:*`, the file system, child processes and the network.",
+      "Its exported functions say what kind of effect they have: `make…`, `load…`, `run…`, `compile…`, `watch…` or `scan…` (`function-names`).",
+      "Logic that can be pure moves into a `*.pure.ts` with its test, where it runs without a disk. The `.build.ts` files only load inputs, run programs and report."
     ],
     examples: [
       RuleExample.make({
-        file: "tools/x/src/feature/config/config.build.ts",
+        file: "packages/x/src/feature/config/config.build.ts",
         code: `
           import { readFileSync } from "node:fs"
 
