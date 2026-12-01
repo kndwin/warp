@@ -3,7 +3,7 @@ import * as ReedConfig from "@kndwin/reed/ReedConfig"
 export default ReedConfig.make({
   workspace: {
     roots: ["packages/*", "apps/docs", "apps/example-issues/*", "apps/example-issues/*/database", "tools/*"],
-    sourceDirs: ["src", "test"],
+    sourceDirs: ["src"],
     ignore: ["**/src/platform/ui/**", "**/*.generated.ts"]
   },
   layout: {

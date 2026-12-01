@@ -2,8 +2,6 @@ import * as Rule from "@kndwin/reed/Rule"
 import * as RuleDescription from "@kndwin/reed/RuleDescription"
 import * as RuleExample from "@kndwin/reed/RuleExample"
 import { DFileKind } from "./d.rule-file-kind.ts"
-import { TestDFileKind } from "./test-d.rule-file-kind.ts"
-import { FixtureFileKind } from "./fixture.rule-file-kind.ts"
 import { NoBarrelsLint } from "./no-barrels.rule-lint.ts"
 import { NoReexportsLint } from "./no-reexports.rule-lint.ts"
 import { TestPlacementLint } from "./test-placement.rule-lint.ts"
@@ -15,7 +13,7 @@ export const AllowedFileKindsRule = Rule.make({
     title: "File kinds",
     category: "Workspace",
     summary:
-      "Every file under `packages/*/src`, `apps/*/src`, `tools/*/src` and `test/` (laid out as `feature/` and `platform/`, see `feature-folders`) is one of the declared kinds. Each kind is declared by the rule that introduces it, and `config/file-kind` fails a file of no declared kind.",
+      "Every file under `packages/*/src`, `apps/*/src`, and `tools/*/src` (laid out as `feature/` and `platform/`, see `feature-folders`) is one of the declared kinds. Each kind is declared by the rule that introduces it, and `config/file-kind` fails a file of no declared kind.",
     table: {
       head: ["file", "what it holds", "rule"],
       rows: [
@@ -49,18 +47,13 @@ export const AllowedFileKindsRule = Rule.make({
         ],
         ["`*.build.ts`", "tooling scripts (the commit check)", "`build-files`"],
         ["`*.d.ts`", "type declarations", "`allowed-file-kinds`"],
-        [
-          "`test/*.test.ts`, `test/*.test-d.ts`, `test/**/*.fixture.ts`",
-          "tests and their inputs",
-          "`test-files`, `allowed-file-kinds`"
-        ],
         ["`main.ts`", "an app's entry (`apps/*` only)", "`reed.config.ts`, `allowed-file-kinds`"]
       ]
     },
     points: [
       'No barrels. No `index.ts` (`no-barrels`), and no `export … from "…"` (`no-reexports`). Packages list each module in `package.json` `exports`.',
       "kebab-case. Every folder and file name is lowercase words joined by `-` (`config/naming`): `feature/query-collection/query-collection.make.ts`, `platform/durable-stream/durable-stream.schema.ts`. So is every package export: `@warp/client/durable-stream-collection`, `@warp/schema/collection-expression-schema` (checked by `tools/lint/test/package-exports.test.ts`).",
-      "Tests live in `test/`, except a `*.pure.test.ts`, which sits next to the `*.pure.ts` it tests; `test/` holds only `*.test.ts`, `*.test-d.ts` and `*.fixture.ts` (`test-placement`).",
+      "Reed checks `src/` only. The only tests in `src/` are `*.pure.test.ts` files, each next to the `*.pure.ts` it tests (`test-placement`); every other test lives in the package's `test/` folder.",
       "`main.ts` is an app's entry, so it only appears under `apps/` (`main-in-apps`)."
     ],
     sections: [
@@ -96,32 +89,16 @@ export const AllowedFileKindsRule = Rule.make({
       }),
       RuleExample.make({
         title: "tests in place",
-        files: [
-          "packages/x/src/feature/cart/cart.pure.ts",
-          "packages/x/src/feature/cart/cart.pure.test.ts",
-          "packages/x/test/cart.test.ts",
-          "packages/x/test/cart.test-d.ts",
-          "packages/x/test/carts.fixture.ts"
-        ]
+        files: ["packages/x/src/feature/cart/cart.pure.ts", "packages/x/src/feature/cart/cart.pure.test.ts"]
       }),
       RuleExample.make({
-        title: "a test outside test/",
+        title: "a test in src/",
         files: ["packages/x/src/feature/cart/cart.test.ts"],
-        flags: TestPlacementLint
-      }),
-      RuleExample.make({
-        title: "a pure test in test/",
-        files: ["packages/x/test/cart.pure.test.ts"],
         flags: TestPlacementLint
       }),
       RuleExample.make({
         title: "a pure test with nothing to test",
         files: ["packages/x/src/feature/cart/cart.pure.test.ts"],
-        flags: TestPlacementLint
-      }),
-      RuleExample.make({
-        title: "source in test/",
-        files: ["packages/x/test/cart.make.ts"],
         flags: TestPlacementLint
       }),
       RuleExample.make({
@@ -135,6 +112,6 @@ export const AllowedFileKindsRule = Rule.make({
       })
     ]
   }),
-  fileKinds: [DFileKind, TestDFileKind, FixtureFileKind],
+  fileKinds: [DFileKind],
   linting: [NoBarrelsLint, NoReexportsLint, TestPlacementLint, MainInAppsLint]
 })

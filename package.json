@@ -9,8 +9,9 @@
     "fmt": "bun --bun x oxfmt",
     "fmt:check": "bun --bun x oxfmt --check",
     "test": "pnpm -r --workspace-concurrency=1 test",
-    "test:rules": "bun --bun x vitest run --config tools/lint/vitest.config.ts",
-    "ci": "pnpm fmt:check && pnpm lint && pnpm check && pnpm test && pnpm test:rules && pnpm build",
+    "test:rules": "pnpm reed test",
+    "test:tools": "bun --bun x vitest run --config tools/lint/vitest.config.ts",
+    "ci": "pnpm fmt:check && pnpm lint && pnpm check && pnpm test && pnpm test:rules && pnpm test:tools && pnpm build",
     "prepare": "git config core.hooksPath .githooks",
     "build": "pnpm -r --if-present build"
   },
@@ -20,7 +21,7 @@
   "devDependencies": {
     "@effect/platform-bun": "4.1.7",
     "@effect/vitest": "4.1.7",
-    "@kndwin/reed": "github:kndwin/reed#22728d5afe1ff0a3ea6944364127f2bbfa160fb2&path:/packages/reed",
+    "@kndwin/reed": "github:kndwin/reed#4ee7fb3e25faaf999f06b736f2d8a357bec46139&path:/packages/reed",
     "@types/node": "^22.20.7",
     "@types/picomatch": "^4.0.3",
     "bun": "1.4.5",

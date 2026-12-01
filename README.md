@@ -79,7 +79,7 @@ pnpm run ci                    # format, lint, typecheck, test, rule tests and b
 - Conventions are [Reed](https://github.com/kndwin/reed) rules: one flat `+reed/<rule>/` folder each, holding
   `<rule>.rule.ts` (its description and examples), a `*.rule-file-kind.ts` per file kind it introduces and a
   `*.rule-lint.ts` per lint. `reed.config.ts` states the workspace layout. `pnpm lint` runs the lints through oxlint
-  (`ReedOxlint`) and `reed check`, and `pnpm test:rules` runs every rule's examples as tests (`ReedVitest`).
+  (`ReedOxlint`) and `reed check`, and `pnpm test:rules` runs every rule's examples (`reed test`). Reed checks each package's `src/` only.
 - The docs are laid out like Weft's and Reed's: the introduction is `/`, and every other page is at
   `/<area>/<page>`. Guide comes first, split into Start, Concepts and Tooling, and Reference comes last.
 - Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/), checked by a pre-push

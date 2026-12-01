@@ -13,7 +13,7 @@ export const TypesFromSchemaRule = Rule.make({
       "A data shape is declared once, as a Schema, and its type is derived from it: `const render = (page: typeof PageSchema.Type) => page.title`.",
     points: [
       "The type isn't given a name of its own: `export type Page = typeof PageSchema.Type` is an error (`no-type-aliases`). Write `typeof PageSchema.Type` where it's used, so every use points at the Schema.",
-      "So in `src/` and `test/` of every package and app, outside `*.schema.ts`, there are no plain `interface X { … }` or `type X = { … }` object shapes (`no-plain-shapes`). Declare the Schema in a `*.schema.ts` (`schema-files`) and use `typeof XSchema.Type`.",
+      "So in `src/` of every package and app, outside `*.schema.ts`, there are no plain `interface X { … }` or `type X = { … }` object shapes (`no-plain-shapes`). Declare the Schema in a `*.schema.ts` (`schema-files`) and use `typeof XSchema.Type`.",
       "Unions of literals are Schemas too (`Schema.Literals([...])`); the rule doesn't check them, but the code follows it."
     ],
     sections: [
