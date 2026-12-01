@@ -10,9 +10,10 @@ const Collections = Layer.mergeAll(
   Layer.provide(CollectionStore.layerOpfs({ directory: "warp-issues" }))
 )
 
-const Commands = Layer.mergeAll(InsertIssueCommand.layer, UpdateIssueCommand.layer).pipe(
-  Layer.provideMerge(Collections)
-)
+const Commands = Layer.mergeAll(
+  InsertIssueCommand.layer,
+  UpdateIssueCommand.layer
+).pipe(Layer.provideMerge(Collections))
 
 BrowserHost.mount(IssueBoard, {}, document.getElementById("root")!).pipe(
   Layer.provide(Commands),
@@ -30,15 +31,23 @@ export const subscriptions = (def: typeof IssueBoardDef) =>
         Effect.gen(function* () {
           const issues = yield* IssueCollection
           const members = yield* MemberCollection
-          return IssueItemsCollectionQuery({ issues, members }).pipe(CollectionQuery.stream)
+          return IssueItemsCollectionQuery({ issues, members }).pipe(
+            CollectionQuery.stream
+          )
         })
-      ).pipe(Stream.map(({ status, rows }) => IssueBoardMessageSchema.Synced({ status, rows })))
+      ).pipe(
+        Stream.map(({ status, rows }) =>
+          IssueBoardMessageSchema.Synced({ status, rows })
+        )
+      )
     )
   ])`
 
 const command = `import { Command } from "@effect/ui"
 
-export class UpdateIssueCommand extends Command.Service<UpdateIssueCommand>()("issues/UpdateIssue", {
+export class UpdateIssueCommand extends Command.Service<
+  UpdateIssueCommand
+>()("issues/UpdateIssue", {
   args: { id: Schema.String, patch: IssuePatchSchema },
   success: IssueBoardMessageSchema
 }) {
@@ -53,7 +62,8 @@ export class UpdateIssueCommand extends Command.Service<UpdateIssueCommand>()("i
 const update = `export const update = (def: typeof IssueBoardDef) =>
   def.update({
     Synced: ($, { status, rows }) => $.evolve({ status, rows }),
-    Toggled: ($, { id, closed }) => $.run(UpdateIssueCommand.make({ id, patch: { closed } })),
+    Toggled: ($, { id, closed }) =>
+      $.run(UpdateIssueCommand.make({ id, patch: { closed } })),
     Settled: ($) => $.model,
     Failed: ($, { reason }) => $.evolve({ error: reason })
   })`

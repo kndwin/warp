@@ -2,7 +2,8 @@ import type { PageSchema } from "../../platform/content/content.schema.ts"
 
 const pick = `import { ChangeFeed } from "@warp/server/change-feed"
 
-export const Feed = ChangeFeed.postgres // or ChangeFeed.mysql, or ChangeFeed.sqlite
+// or ChangeFeed.mysql, or ChangeFeed.sqlite
+export const Feed = ChangeFeed.postgres
 
 // installs warp_changes and a trigger on every table a source reads
 WarpServer.makeMigration().pipe(Effect.provide([Shapes, Feed]))
@@ -13,12 +14,19 @@ HttpApiBuilder.layer(AppApi).pipe(
   Layer.provide([Shapes, Feed])
 )`
 
-const service = `class ChangeFeed extends Context.Service<ChangeFeed, {
-  install: (tables: ReadonlyArray<string>) => Effect<void, SqlError>
-  readAfter: (position: number) => Effect<ReadonlyArray<Change>, SqlError>
-  snapshot: <A, E, R>(read: Effect<A, E, R>) => Effect<{ position: number; value: A }, E | SqlError, R>
-  write: <A, E, R>(write: Effect<A, E, R>) => Effect<{ txid: string; value: A }, E | SqlError, R>
-}>()("@warp/server/change-feed") {
+const service = `class ChangeFeed extends Context.Service<
+  ChangeFeed,
+  {
+    install: (tables: ReadonlyArray<string>) => Effect<void, SqlError>
+    readAfter: (position: number) => Effect<ReadonlyArray<Change>, SqlError>
+    snapshot: <A, E, R>(
+      read: Effect<A, E, R>
+    ) => Effect<{ position: number; value: A }, E | SqlError, R>
+    write: <A, E, R>(
+      write: Effect<A, E, R>
+    ) => Effect<{ txid: string; value: A }, E | SqlError, R>
+  }
+>()("@warp/server/change-feed") {
   static readonly postgres: Layer<ChangeFeed, never, SqlClient>
   static readonly mysql: Layer<ChangeFeed, never, SqlClient>
   static readonly sqlite: Layer<ChangeFeed, never, SqlClient>

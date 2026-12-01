@@ -2,7 +2,8 @@ import type { PageSchema } from "../../platform/content/content.schema.ts"
 
 const layout = `apps/example-issues/
   shared/               the contract: row Schemas, shapes, the app's HttpApi
-  collections/          collections, the HttpApi client and the board's queries; the e2e suite
+  collections/          collections, the HttpApi client, the board's queries
+                        and the e2e suite
   client-effect-ui/     the board in effect-ui, styled with weft       :5173
   client-effect-react/  the same board in React, through Atoms         :5175
   server-sql/           effect/sql on SQLite                           :3000
@@ -16,7 +17,9 @@ export const IssueItemsAtom = AppRuntimeAtom.atom(
     Effect.gen(function* () {
       const issues = yield* IssueCollection
       const members = yield* MemberCollection
-      return IssueItemsCollectionQuery({ issues, members }).pipe(CollectionQuery.stream)
+      return IssueItemsCollectionQuery({ issues, members }).pipe(
+        CollectionQuery.stream
+      )
     })
   )
 )
@@ -24,8 +27,12 @@ export const IssueItemsAtom = AppRuntimeAtom.atom(
 const items = useAtomValue(IssueItemsAtom)`
 
 const commands = `pnpm --filter @warp/example-issues-server-sql dev
-pnpm --filter @warp/example-issues-server-qb dev       # effectdb migrate up runs first
-pnpm --filter @warp/example-issues-server-reylo dev    # reylo migrate deploy runs first
+
+# effectdb migrate up runs first
+pnpm --filter @warp/example-issues-server-qb dev
+
+# reylo migrate deploy runs first
+pnpm --filter @warp/example-issues-server-reylo dev
 pnpm --filter @warp/example-issues-client-effect-ui dev
 pnpm --filter @warp/example-issues-client-effect-react dev`
 

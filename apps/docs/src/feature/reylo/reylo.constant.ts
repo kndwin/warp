@@ -15,10 +15,16 @@ where projectId = :projectId`
 const source = `import * as ReyloShape from "@warp/server-reylo/reylo-shape"
 import { issuesByProject } from "../../platform/query/query.generated.ts"
 
-export const IssueShapeSource = ReyloShape.make(IssueShape, { table: "issues", query: issuesByProject })`
+export const IssueShapeSource = ReyloShape.make(IssueShape, {
+  table: "issues",
+  query: issuesByProject
+})`
 
 const handler = `import * as ReyloSql from "@warp/server-reylo/reylo-sql"
-import { memberById, renameMember } from "../../platform/query/query.generated.ts"
+import {
+  memberById,
+  renameMember
+} from "../../platform/query/query.generated.ts"
 
 const reylo = yield* ReyloSql.make()
 
@@ -32,10 +38,18 @@ rename: ({ params, payload }) =>
     return member
   }).pipe(reylo.sql.withTransaction)`
 
-const commands = `reylo migrate new create_tables   # write a migration from reylo/schema.sql
-reylo migrate dev                 # apply it to the dev database and lock it
-reylo migrate deploy              # apply what the lock lists (predev, CI)
-reylo generate typescript 'src/**/*.sql' --out src/platform/query/query.generated.ts`
+const commands = `# write a migration from reylo/schema.sql
+reylo migrate new create_tables
+
+# apply it to the dev database and lock it
+reylo migrate dev
+
+# apply what the lock lists (predev, CI)
+reylo migrate deploy
+
+# type every query against the dev database
+reylo generate typescript 'src/**/*.sql' \\
+  --out src/platform/query/query.generated.ts`
 
 export const reyloPage: typeof PageSchema.Type = {
   title: "reylo",
@@ -52,8 +66,8 @@ export const reyloPage: typeof PageSchema.Type = {
         {
           _tag: "Files",
           files: [
-            { name: "reylo/schema.sql", code: schema, language: "plain" },
-            { name: "issues-by-project.sql", code: query, language: "plain" },
+            { name: "reylo/schema.sql", code: schema, language: "sql" },
+            { name: "issues-by-project.sql", code: query, language: "sql" },
             { name: "issue.shape-source.ts", code: source, language: "ts" }
           ]
         },

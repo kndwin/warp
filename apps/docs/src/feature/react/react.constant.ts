@@ -17,7 +17,9 @@ const atoms = `export const IssueItemsAtom = AppRuntimeAtom.atom(
     Effect.gen(function* () {
       const issues = yield* IssueCollection
       const members = yield* MemberCollection
-      return IssueItemsCollectionQuery({ issues, members }).pipe(CollectionQuery.stream)
+      return IssueItemsCollectionQuery({ issues, members }).pipe(
+        CollectionQuery.stream
+      )
     })
   )
 )
@@ -45,7 +47,10 @@ export const IssueBoard = () => {
             type="checkbox"
             checked={issue.closed}
             onChange={(event) =>
-              update({ id: issue.id, patch: { closed: event.currentTarget.checked } })
+              update({
+                id: issue.id,
+                patch: { closed: event.currentTarget.checked }
+              })
             }
           />
           {issue.title} · {issue.assignee ?? "Unassigned"}

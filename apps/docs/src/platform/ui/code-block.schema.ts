@@ -1,7 +1,7 @@
 import { UiSchema } from "@effect/ui"
 import { Schema } from "effect"
 
-export const LanguageSchema = Schema.Literals(["ts", "shell", "plain"])
+export const LanguageSchema = Schema.Literals(["ts", "shell", "sql", "plain"])
 export type Language = typeof LanguageSchema.Type
 
 export const TokenKindSchema = Schema.Literals(["comment", "string", "keyword", "number", "type", "call", "plain"])

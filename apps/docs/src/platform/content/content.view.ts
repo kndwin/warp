@@ -6,7 +6,8 @@ import { Section } from "../ui/section.ts"
 import { StepDiagram } from "../ui/step-diagram.ts"
 import { VStack } from "../ui/stack.ts"
 import { Text } from "../ui/text.ts"
-import type { BlockSchema, ContentSectionSchema, PageSchema } from "./content.schema.ts"
+import { mapFilesToCode } from "./content.pure.map.ts"
+import type { ApiEntrySchema, BlockSchema, ContentSectionSchema, PageSchema } from "./content.schema.ts"
 
 const cellStyle = "padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--gray-5);"
 
@@ -32,18 +33,48 @@ const Table = <Msg>(h: Html.H<Msg>, columns: ReadonlyArray<string>, rows: Readon
         )
     )
 
+const ApiEntry = <Msg>(h: Html.H<Msg>, key: string, entry: typeof ApiEntrySchema.Type, index: number) =>
+  VStack(h.div, { gap: "2" })
+    .attr(
+      "style",
+      Match.value(index).pipe(
+        Match.when(0, () => "padding: 16px 20px;"),
+        Match.orElse(() => "padding: 16px 20px; border-top: 1px solid var(--gray-5);")
+      )
+    )
+    .children(
+      Text(h.div, { size: "2", weight: "semibold", mono: true }).children(entry.name),
+      ...Match.value(entry.signature).pipe(
+        Match.when(undefined, () => []),
+        Match.orElse((signature) => [
+          Text(h.pre, { size: "1", tone: "muted", mono: true })
+            .attr("style", "margin: 0; white-space: pre-wrap; overflow-wrap: anywhere;")
+            .children(signature)
+        ])
+      ),
+      Text(h.p, { size: "2", tone: "muted" }).attr("style", "line-height: 1.6; margin: 0;").children(entry.text),
+      ...Match.value(entry.example).pipe(
+        Match.when(undefined, () => []),
+        Match.orElse((code) => [CodeBlock(h, { key: `${key}-${index}`, code, language: entry.language ?? "ts" })])
+      )
+    )
+
 const Block = <Msg>(h: Html.H<Msg>, key: string, block: typeof BlockSchema.Type) =>
   Match.value(block).pipe(
     Match.tagsExhaustive({
       Text: ({ text }) => Text(h.p, { size: "3", tone: "muted" }).attr("style", "line-height: 1.65;").children(text),
       Code: ({ title, code, language }) => CodeBlock(h, { key, code, language, title }),
       Files: ({ files }) =>
-        CodeBlock(h, {
-          key,
-          code: files[0]?.code ?? "",
-          files: files.map(({ name, code, language }) => ({ name, code, language }))
-        }),
+        VStack(h.div, { gap: "3" }).children(
+          ...mapFilesToCode({ files }).map(({ code, language }, index) =>
+            CodeBlock(h, { key: `${key}-${index}`, code, language })
+          )
+        ),
       Table: ({ columns, rows }) => Table(h, columns, rows),
+      Api: ({ entries }) =>
+        Section(h.div, { surface: "card", pad: "0" }).children(
+          ...entries.map((entry, index) => ApiEntry(h, key, entry, index))
+        ),
       Cards: ({ cards }) =>
         Grid(h.div, { columns: "3", gap: "3", stack: true }).children(
           ...cards.map((card) =>

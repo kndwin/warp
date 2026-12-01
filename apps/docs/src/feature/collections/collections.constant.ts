@@ -3,10 +3,13 @@ import type { PageSchema } from "../../platform/content/content.schema.ts"
 const stream = `import * as DurableStreamCollection from "@warp/client/durable-stream-collection"
 import { SettleStrategy } from "@warp/client/settle-strategy"
 
-export class IssueCollection extends DurableStreamCollection.Service<IssueCollection>()("issues/Issue", {
+export class IssueCollection extends DurableStreamCollection.Service<
+  IssueCollection
+>()("issues/Issue", {
   shape: IssueShape,
   persist: { key: ({ projectId }) => \`issues:\${projectId}\` },
-  // insert and delete use Warp's /mutations; update goes through the app's own API
+  // insert and delete use Warp's /mutations;
+  // update goes through the app's own API
   onUpdate: ({ key, patch }) =>
     Effect.gen(function* () {
       const api = yield* AppClient
@@ -18,18 +21,30 @@ export class IssueCollection extends DurableStreamCollection.Service<IssueCollec
 const query = `import * as QueryCollection from "@warp/client/query-collection"
 
 // Warp's snapshot endpoint, refetched every 30 seconds
-export class ProjectCollection extends QueryCollection.Service<ProjectCollection>()("issues/Project", {
+export class ProjectCollection extends QueryCollection.Service<
+  ProjectCollection
+>()("issues/Project", {
   shape: ProjectShape,
   refetchInterval: "30 seconds",
   persist: { key: ({ workspaceId }) => \`projects:\${workspaceId}\` }
 }) {}
 
 // any fetch you like: here, the app's own HttpApi
-export class MemberCollection extends QueryCollection.Service<MemberCollection>()("issues/Member", {
+export class MemberCollection extends QueryCollection.Service<
+  MemberCollection
+>()("issues/Member", {
   shape: MemberShape,
-  fetch: ({ workspaceId }) => Effect.flatMap(AppClient, (api) => api.members.list({ params: { workspaceId } })),
+  fetch: ({ workspaceId }) =>
+    Effect.flatMap(AppClient, (api) =>
+      api.members.list({ params: { workspaceId } })
+    ),
   onUpdate: ({ key, patch }) =>
-    Effect.flatMap(AppClient, (api) => api.members.rename({ params: { id: key }, payload: { name: patch.name ?? "" } }))
+    Effect.flatMap(AppClient, (api) =>
+      api.members.rename({
+        params: { id: key },
+        payload: { name: patch.name ?? "" }
+      })
+    )
 }) {}`
 
 const layers = `const Collections = Layer.mergeAll(
@@ -45,11 +60,22 @@ const layers = `const Collections = Layer.mergeAll(
 
 const use = `const issues = yield* IssueCollection
 
-issues.get("demo-1")                 // Row | undefined, from the local cache
-yield* SubscriptionRef.get(issues.rows)   // ReadonlyMap<string, Row>
-issues.status                        // "loading" | "cached" | "ready" | "error"
+// Row | undefined, from the local cache
+issues.get("demo-1")
 
-yield* issues.insert({ id, projectId: "demo-sync", assigneeId: null, title: "Ship it", closed: false })
+// ReadonlyMap<string, Row>
+yield* SubscriptionRef.get(issues.rows)
+
+// "loading" | "cached" | "ready" | "error"
+issues.status
+
+yield* issues.insert({
+  id,
+  projectId: "demo-sync",
+  assigneeId: null,
+  title: "Ship it",
+  closed: false
+})
 yield* issues.update("demo-1", { closed: true })
 yield* issues.delete("demo-1")`
 
@@ -70,12 +96,23 @@ const collectionQuery = `export const IssueItemsCollectionQuery = ({ issues, mem
 IssueItemsCollectionQuery({ issues, members }).pipe(CollectionQuery.stream)
 // Stream<{ status, rows }>: emits whenever either collection changes`
 
-const settle = `SettleStrategy.TransactionId({ txid }) // wait for this transaction's changes (what /mutations returns)
-SettleStrategy.Key()                    // wait for any change to this row
-SettleStrategy.Values()                 // wait until the row has the values written
-SettleStrategy.Match({ match })         // wait for a change you recognise
-SettleStrategy.Delay({ duration })      // wait a fixed time
-SettleStrategy.None()                   // nothing to wait for`
+const settle = `// wait for this transaction's changes (what /mutations returns)
+SettleStrategy.TransactionId({ txid })
+
+// wait for any change to this row
+SettleStrategy.Key()
+
+// wait until the row has the values written
+SettleStrategy.Values()
+
+// wait for a change you recognise
+SettleStrategy.Match({ match })
+
+// wait a fixed time
+SettleStrategy.Delay({ duration })
+
+// nothing to wait for
+SettleStrategy.None()`
 
 export const collectionsPage: typeof PageSchema.Type = {
   title: "Collections",
