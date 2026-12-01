@@ -18,6 +18,7 @@ import { serverReyloApiPage } from "../../feature/server-reylo-api/server-reylo-
 import { shapesPage } from "../../feature/shapes/shapes.constant.ts"
 import { sqlClientPage } from "../../feature/sql-client/sql-client.constant.ts"
 import { mapPageToMarkdown } from "../content/content.pure.map.ts"
+import { siteUrl } from "./app.constant.ts"
 import { AppRoute } from "./app.route.ts"
 import type { GetMarkdownPathInputSchema, GetPagesInputSchema } from "./app.schema.ts"
 
@@ -182,13 +183,16 @@ export const getLlmsIndex = ({ search }: typeof GetPagesInputSchema.Type) => {
     [
       "# Warp",
       "> An Effect-native sync engine. Describe the data a screen needs once, as a shape; serve it from Postgres, MySQL or SQLite through effect/sql, effect-qb or reylo; read it from a local collection that stays live, saves itself on the device, and takes writes before the server answers.",
-      "Every page is also Markdown: add .md to its address. The whole site in one file: /llms-full.txt",
+      `Every page is also Markdown: add .md to its address. The whole site in one file: ${siteUrl}/llms-full.txt`,
       ...[...new Set(pages.map((page) => page.group))].map((group) =>
         [
           `## ${group}`,
           ...pages
             .filter((page) => page.group === group)
-            .map((page) => `- [${page.title}](${getMarkdownPath({ route: page.route })}): ${page.content.summary}`)
+            .map(
+              (page) =>
+                `- [${page.title}](${siteUrl}${getMarkdownPath({ route: page.route })}): ${page.content.summary}`
+            )
         ].join("\n")
       )
     ].join("\n\n") + "\n"

@@ -10,6 +10,7 @@ export default Alchemy.Stack(
       name: "warp-docs",
       command: "pnpm run build",
       outdir: "dist",
+      domain: "warp.kndwin.dev",
       assets: { notFoundHandling: "single-page-application" },
       memo: { include: ["**/*"], lockfile: true }
     })

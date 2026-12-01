@@ -9,6 +9,7 @@ export const ButtonWebRecipe = Recipe.makeOverride(
 )({
   base: {
     root: {
+      boxSizing: Web.BoxSizing.BorderBox,
       borderRadius: Tokens.Radius.Control,
       boxShadow: Tokens.Shadow.Control,
       cursor: Web.Cursor.Pointer,
