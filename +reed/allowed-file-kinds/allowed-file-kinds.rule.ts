@@ -53,7 +53,7 @@ export const AllowedFileKindsRule = Rule.make({
     points: [
       'No barrels. No `index.ts` (`no-barrels`), and no `export … from "…"` (`no-reexports`). Packages list each module in `package.json` `exports`.',
       "kebab-case. Every folder and file name is lowercase words joined by `-` (`config/naming`): `feature/query-collection/query-collection.make.ts`, `platform/durable-stream/durable-stream.schema.ts`. So is every package export: `@warp/client/durable-stream-collection`, `@warp/schema/collection-expression-schema` (checked by `tools/lint/test/package-exports.test.ts`).",
-      "Reed checks `src/` only. The only tests in `src/` are `*.pure.test.ts` files, each next to the `*.pure.ts` it tests (`test-placement`); every other test lives in the package's `test/` folder.",
+      "Reed checks `src/`, plus the config and rule files `config-files` declares. The only tests in `src/` are `*.pure.test.ts` files, each next to the `*.pure.ts` it tests (`test-placement`); every other test lives in the package's `test/` folder.",
       "`main.ts` is an app's entry, so it only appears under `apps/` (`main-in-apps`)."
     ],
     sections: [
