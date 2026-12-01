@@ -44,11 +44,17 @@ const getPages = (model: typeof AppModelSchema.Type) => {
     },
     { area: "Guide", group: "Start", tag: "GetStarted", title: "Get started", route: AppRoute.GetStarted({ search }) },
     { area: "Guide", group: "Start", tag: "Examples", title: "Example app", route: AppRoute.Examples({ search }) },
-    { area: "Guide", group: "Core", tag: "Shapes", title: "Shapes", route: AppRoute.Shapes({ search }) },
-    { area: "Guide", group: "Core", tag: "Collections", title: "Collections", route: AppRoute.Collections({ search }) },
+    { area: "Guide", group: "Concepts", tag: "Shapes", title: "Shapes", route: AppRoute.Shapes({ search }) },
     {
       area: "Guide",
-      group: "Core",
+      group: "Concepts",
+      tag: "Collections",
+      title: "Collections",
+      route: AppRoute.Collections({ search })
+    },
+    {
+      area: "Guide",
+      group: "Concepts",
       tag: "ChangeFeeds",
       title: "Change feeds",
       route: AppRoute.ChangeFeeds({ search })
@@ -142,9 +148,9 @@ const getModelMode = (model: typeof AppModelSchema.Type) =>
 
 const getTitle = (model: typeof AppModelSchema.Type) =>
   Match.value(getPage(model)).pipe(
-    Match.when(undefined, () => "Not found · Warp"),
-    Match.when({ tag: "Introduction" }, () => "Warp · an Effect-native sync engine"),
-    Match.orElse((page) => `${page.title} · Warp`)
+    Match.when(undefined, () => "Not found · warp"),
+    Match.when({ tag: "Introduction" }, () => "warp · an Effect-native sync engine"),
+    Match.orElse((page) => `${page.title} · warp`)
   )
 
 const getCurrent = (current: boolean) =>
@@ -187,7 +193,6 @@ const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: 
       AreaTabs(h, model, "warp-area-tabs")
     ),
     HStack(h.div, { gap: "2", align: "center" }).children(
-      ButtonLink(h.a.attr("href", repository), { tone: "ghost", size: "1" }).children("GitHub"),
       Button(h, {
         size: "1",
         onPress: onMode,
@@ -199,7 +204,8 @@ const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: 
           Match.when("light", () => "☾"),
           Match.orElse(() => "☀")
         )
-      })
+      }),
+      ButtonLink(h.a.attr("href", repository), { tone: "ghost", size: "1" }).children("GitHub")
     )
   )
 
@@ -219,16 +225,15 @@ const Sidebar = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
 }
 
 const Pager = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
-  const pages = getPages(model)
+  const pages = getAreaPages(model, getArea(model))
   const index = pages.findIndex((page) => page.tag === model.route._tag)
   const link = (at: number, label: (page: Page) => string) =>
     Option.match(Array.get(pages, at), {
       onNone: () => h.span,
       onSome: (page) => PageLink(h, page, label(page), false, false)
     })
-  return Match.value(index).pipe(
-    Match.when(-1, () => h.span),
-    Match.when(0, () => h.span),
+  return Match.value(index === -1 || model.route._tag === "Introduction").pipe(
+    Match.when(true, () => h.span),
     Match.orElse(() =>
       HStack(h.nav, { justify: "between", gap: "3" })
         .attr("aria-label", "Next and previous")
@@ -267,9 +272,10 @@ const Body = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
       ClientApi: () => ClientApiPage(h),
       DesignNotes: () => DesignNotesPage(h),
       NotFound: () =>
-        VStack(h.div, { gap: "2" }).children(
+        VStack(h.div, { gap: "4" }).children(
           Text(h.h1, { size: "6", weight: "semibold" }).children("Not found"),
-          Text(h.p, { tone: "muted" }).children("There's no page here.")
+          Text(h.p, { size: "4", tone: "muted" }).children("There's no page at this address."),
+          PageLink(h, getPages(model)[0]!, "Back to the introduction", false, false)
         )
     })
   )

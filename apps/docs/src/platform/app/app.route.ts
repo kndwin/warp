@@ -1,4 +1,5 @@
 import { Route } from "@effect/ui"
+import { Option, Schema } from "effect"
 import { ClientApiRoute } from "../../feature/client-api/client-api.route.ts"
 import { ChangeFeedsRoute } from "../../feature/change-feeds/change-feeds.route.ts"
 import { CollectionsRoute } from "../../feature/collections/collections.route.ts"
@@ -19,24 +20,56 @@ import { ShapesRoute } from "../../feature/shapes/shapes.route.ts"
 import { SqlClientRoute } from "../../feature/sql-client/sql-client.route.ts"
 import { LookSearchSchema } from "../look/look.schema.ts"
 
-export const AppRoute = Route.union({
-  Introduction: IntroductionRoute,
-  GetStarted: GetStartedRoute,
-  Examples: ExamplesRoute,
-  Shapes: ShapesRoute,
-  Collections: CollectionsRoute,
-  ChangeFeeds: ChangeFeedsRoute,
-  EffectUi: EffectUiRoute,
-  React: ReactRoute,
-  SqlClient: SqlClientRoute,
-  EffectQb: EffectQbRoute,
-  Reylo: ReyloRoute,
-  Glossary: GlossaryRoute,
-  SchemaApi: SchemaApiRoute,
-  ServerApi: ServerApiRoute,
-  ServerQbApi: ServerQbApiRoute,
-  ServerReyloApi: ServerReyloApiRoute,
-  ClientApi: ClientApiRoute,
-  DesignNotes: DesignNotesRoute,
-  NotFound: Route.make("/*", { search: LookSearchSchema.fields })
-})
+const getSearch = (search: unknown) =>
+  Option.getOrElse(Schema.decodeUnknownOption(LookSearchSchema)(search), () => ({}))
+
+export const AppRoute = Route.union(
+  {
+    Introduction: IntroductionRoute,
+    GetStarted: GetStartedRoute,
+    Examples: ExamplesRoute,
+    Shapes: ShapesRoute,
+    Collections: CollectionsRoute,
+    ChangeFeeds: ChangeFeedsRoute,
+    EffectUi: EffectUiRoute,
+    React: ReactRoute,
+    SqlClient: SqlClientRoute,
+    EffectQb: EffectQbRoute,
+    Reylo: ReyloRoute,
+    Glossary: GlossaryRoute,
+    SchemaApi: SchemaApiRoute,
+    ServerApi: ServerApiRoute,
+    ServerQbApi: ServerQbApiRoute,
+    ServerReyloApi: ServerReyloApiRoute,
+    ClientApi: ClientApiRoute,
+    DesignNotes: DesignNotesRoute,
+    NotFound: Route.make("/*", { search: LookSearchSchema.fields })
+  },
+  Route.redirect("/get-started", (_params, search) => ({ _tag: "GetStarted", params: {}, search: getSearch(search) })),
+  Route.redirect("/examples", (_params, search) => ({ _tag: "Examples", params: {}, search: getSearch(search) })),
+  Route.redirect("/shapes", (_params, search) => ({ _tag: "Shapes", params: {}, search: getSearch(search) })),
+  Route.redirect("/collections", (_params, search) => ({ _tag: "Collections", params: {}, search: getSearch(search) })),
+  Route.redirect("/change-feeds", (_params, search) => ({
+    _tag: "ChangeFeeds",
+    params: {},
+    search: getSearch(search)
+  })),
+  Route.redirect("/clients/effect-ui", (_params, search) => ({
+    _tag: "EffectUi",
+    params: {},
+    search: getSearch(search)
+  })),
+  Route.redirect("/clients/react", (_params, search) => ({ _tag: "React", params: {}, search: getSearch(search) })),
+  Route.redirect("/servers/sql-client", (_params, search) => ({
+    _tag: "SqlClient",
+    params: {},
+    search: getSearch(search)
+  })),
+  Route.redirect("/servers/effect-qb", (_params, search) => ({
+    _tag: "EffectQb",
+    params: {},
+    search: getSearch(search)
+  })),
+  Route.redirect("/servers/reylo", (_params, search) => ({ _tag: "Reylo", params: {}, search: getSearch(search) })),
+  Route.redirect("/design-notes", (_params, search) => ({ _tag: "DesignNotes", params: {}, search: getSearch(search) }))
+)

@@ -15,6 +15,9 @@ Describe the data a screen needs once, as a shape: a contract of params, row Sch
 Serve it from Postgres, MySQL or SQLite over your own tables, through effect/sql, effect-qb or reylo. Read it in the
 client from a local collection that stays live, saves itself on the device, and takes writes before the server answers.
 
+Warp sits beside [Weft](https://github.com/kndwin/weft), a themeable design system, and
+[Reed](https://github.com/kndwin/reed), conventions as code.
+
 ## How it fits
 
 ```ts
@@ -71,5 +74,7 @@ pnpm run ci                    # format, lint, typecheck, test, rule tests and b
 ```
 
 - Conventions are `+rule/<rule>/` folders whose docs run as tests, adapted from weft.
+- The docs are laid out like Weft's and Reed's: the introduction is `/`, and every other page is at
+  `/<area>/<page>`. Guide comes first, split into Start, Concepts and Tooling, and Reference comes last.
 - Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/), checked by a pre-push
   hook and in CI.
