@@ -1,8 +1,15 @@
 {
   "name": "@warp/server-reylo",
-  "version": "0.0.0",
+  "version": "0.0.10",
   "private": true,
   "description": "A Warp shape source over reylo queries (any Standard Query) on Postgres, MySQL or SQLite, run through effect/sql so it shares Warp's transactions.",
+  "homepage": "https://warp.kndwin.dev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kndwin/warp.git",
+    "directory": "packages/server-reylo"
+  },
   "type": "module",
   "exports": {
     "./reylo-shape": "./src/feature/reylo-shape/reylo-shape.make.ts",

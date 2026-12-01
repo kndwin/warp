@@ -1,8 +1,15 @@
 {
   "name": "@warp/client",
-  "version": "0.0.0",
+  "version": "0.0.10",
   "private": true,
   "description": "Warp's client: collections synced from durable streams or HttpApi endpoints, optimistic writes, and client-side live queries.",
+  "homepage": "https://warp.kndwin.dev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kndwin/warp.git",
+    "directory": "packages/client"
+  },
   "type": "module",
   "exports": {
     "./collection": "./src/platform/collection/collection.make.ts",

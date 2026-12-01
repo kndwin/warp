@@ -1,8 +1,15 @@
 {
   "name": "@warp/server-qb",
-  "version": "0.0.0",
+  "version": "0.0.10",
   "private": true,
   "description": "A Warp shape source on effect-qb tables and queries, rendered for Postgres, MySQL or SQLite and run through effect/sql.",
+  "homepage": "https://warp.kndwin.dev",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kndwin/warp.git",
+    "directory": "packages/server-qb"
+  },
   "type": "module",
   "exports": {
     "./qb-shape": "./src/feature/qb-shape/qb-shape.make.ts",
