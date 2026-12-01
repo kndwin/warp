@@ -59,7 +59,7 @@ const ApiEntry = <Msg>(h: Html.H<Msg>, key: string, entry: typeof ApiEntrySchema
       )
     )
 
-const Block = <Msg>(h: Html.H<Msg>, key: string, block: typeof BlockSchema.Type) =>
+export const ContentBlock = <Msg>(h: Html.H<Msg>, key: string, block: typeof BlockSchema.Type) =>
   Match.value(block).pipe(
     Match.tagsExhaustive({
       Text: ({ text }) => Text(h.p, { size: "3", tone: "muted" }).attr("style", "line-height: 1.65;").children(text),
@@ -102,7 +102,7 @@ const Block = <Msg>(h: Html.H<Msg>, key: string, block: typeof BlockSchema.Type)
 export const ContentSection = <Msg>(h: Html.H<Msg>, key: string, section: typeof ContentSectionSchema.Type) =>
   VStack(h.section, { gap: "3" }).children(
     Text(h.h2, { size: "5", weight: "semibold" }).children(section.heading),
-    ...section.blocks.map((block, index) => Block(h, `${key}-${index}`, block))
+    ...section.blocks.map((block, index) => ContentBlock(h, `${key}-${index}`, block))
   )
 
 export const ContentPage = <Msg>(h: Html.H<Msg>, key: string, page: typeof PageSchema.Type) =>

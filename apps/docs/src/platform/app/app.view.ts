@@ -228,6 +228,7 @@ const Pager = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
     })
   return Match.value(index).pipe(
     Match.when(-1, () => h.span),
+    Match.when(0, () => h.span),
     Match.orElse(() =>
       HStack(h.nav, { justify: "between", gap: "3" })
         .attr("aria-label", "Next and previous")
