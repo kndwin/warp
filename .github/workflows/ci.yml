@@ -20,8 +20,20 @@ jobs:
           --health-interval 2s
           --health-timeout 5s
           --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: warp
+          MYSQL_DATABASE: warp_test
+        ports: ["3307:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -uroot -pwarp"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
     env:
       WARP_PG_URL: postgres://warp@localhost:5432/warp_test
+      WARP_MYSQL_URL: mysql://root:warp@127.0.0.1:3307/warp_test
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

@@ -43,7 +43,14 @@ export const postgres = (migrateTables: Effect.Effect<unknown, unknown, SqlClien
 })
 
 export const mysql = (migrateTables: Effect.Effect<unknown, unknown, SqlClient.SqlClient>) => ({
-  client: MysqlClient.layer({ url: Redacted.make(mysqlUrl) }) as Layer.Layer<SqlClient.SqlClient, unknown>,
+  client: MysqlClient.layer({
+    host: new URL(mysqlUrl).hostname,
+    port: Number(new URL(mysqlUrl).port),
+    database: new URL(mysqlUrl).pathname.slice(1),
+    username: decodeURIComponent(new URL(mysqlUrl).username),
+    password: Redacted.make(decodeURIComponent(new URL(mysqlUrl).password)),
+    poolConfig: { ssl: { rejectUnauthorized: false } }
+  }) as Layer.Layer<SqlClient.SqlClient, unknown>,
   prepare: Effect.gen(function* () {
     const sql = yield* SqlClient.SqlClient
     const tables = yield* sql<{ readonly name: string }>`
