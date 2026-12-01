@@ -3,6 +3,7 @@ import { type Html, HtmlHead } from "@effect/ui/html"
 import { Match } from "effect"
 import { ChangeFeedsPage } from "../../feature/change-feeds/change-feeds.view.ts"
 import { CollectionsPage } from "../../feature/collections/collections.view.ts"
+import { DesignNotesPage } from "../../feature/design-notes/design-notes.view.ts"
 import { EffectQbPage } from "../../feature/effect-qb/effect-qb.view.ts"
 import { EffectUiPage } from "../../feature/effect-ui/effect-ui.view.ts"
 import { ExamplesPage } from "../../feature/examples/examples.view.ts"
@@ -37,7 +38,8 @@ const getPages = (model: typeof AppModelSchema.Type) => {
     { group: "Clients", tag: "React", title: "React", route: AppRoute.React({ search }) },
     { group: "Servers", tag: "SqlClient", title: "effect/sql", route: AppRoute.SqlClient({ search }) },
     { group: "Servers", tag: "EffectQb", title: "effect-qb", route: AppRoute.EffectQb({ search }) },
-    { group: "Servers", tag: "Reylo", title: "reylo", route: AppRoute.Reylo({ search }) }
+    { group: "Servers", tag: "Reylo", title: "reylo", route: AppRoute.Reylo({ search }) },
+    { group: "Reference", tag: "DesignNotes", title: "Design notes", route: AppRoute.DesignNotes({ search }) }
   ]
 }
 
@@ -90,7 +92,7 @@ const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: 
     )
   )
 
-const groups = ["Guide", "Core", "Clients", "Servers"]
+const groups = ["Guide", "Core", "Clients", "Servers", "Reference"]
 
 const Sidebar = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) =>
   Section(h.div, { gap: "6", pad: "4" }).children(
@@ -130,6 +132,7 @@ const Body = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
       SqlClient: () => SqlClientPage(h),
       EffectQb: () => EffectQbPage(h),
       Reylo: () => ReyloPage(h),
+      DesignNotes: () => DesignNotesPage(h),
       NotFound: () =>
         VStack(h.div, { gap: "2" }).children(
           Text(h.h1, { size: "6", weight: "semibold" }).children("Not found"),

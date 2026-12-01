@@ -1,6 +1,7 @@
 import { Route } from "@effect/ui"
 import { ChangeFeedsRoute } from "../../feature/change-feeds/change-feeds.route.ts"
 import { CollectionsRoute } from "../../feature/collections/collections.route.ts"
+import { DesignNotesRoute } from "../../feature/design-notes/design-notes.route.ts"
 import { EffectQbRoute } from "../../feature/effect-qb/effect-qb.route.ts"
 import { EffectUiRoute } from "../../feature/effect-ui/effect-ui.route.ts"
 import { ExamplesRoute } from "../../feature/examples/examples.route.ts"
@@ -24,5 +25,6 @@ export const AppRoute = Route.union({
   SqlClient: SqlClientRoute,
   EffectQb: EffectQbRoute,
   Reylo: ReyloRoute,
+  DesignNotes: DesignNotesRoute,
   NotFound: Route.make("/*", { search: LookSearchSchema.fields })
 })
