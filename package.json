@@ -21,7 +21,7 @@
   "devDependencies": {
     "@effect/platform-bun": "4.1.7",
     "@effect/vitest": "4.1.7",
-    "@kndwin/reed": "github:kndwin/reed#4ee7fb3e25faaf999f06b736f2d8a357bec46139&path:/packages/reed",
+    "@kndwin/reed": "github:kndwin/reed#75b1273f8d8dc4246e104cffd3ec14c0151daea9&path:/packages/reed",
     "@types/node": "^22.20.7",
     "@types/picomatch": "^4.0.3",
     "bun": "1.4.5",
