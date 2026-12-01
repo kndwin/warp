@@ -16,7 +16,7 @@ Serve it from Postgres, MySQL or SQLite over your own tables, through effect/sql
 client from a local collection that stays live, saves itself on the device, and takes writes before the server answers.
 
 Warp sits beside [Weft](https://github.com/kndwin/weft), a themeable design system, and
-[Reed](https://github.com/kndwin/rule), conventions as code.
+[Reed](https://github.com/kndwin/reed), conventions as code.
 
 ## How it fits
 
