@@ -1,4 +1,5 @@
 import type { Html } from "@effect/ui/html"
+import type { StackSchema } from "../../platform/look/look.schema.ts"
 import { ContentBlock } from "../../platform/content/content.view.ts"
 import { Logo } from "../../platform/logo/logo.view.ts"
 import { ButtonLink } from "../../platform/ui/button.ts"
@@ -8,7 +9,8 @@ import { introductionCode } from "./introduction.constant.ts"
 
 export const IntroductionPage = <Msg>(
   h: Html.H<Msg>,
-  links: { readonly getStarted: string; readonly examples: string }
+  links: { readonly getStarted: string; readonly examples: string },
+  stack: typeof StackSchema.Type
 ) =>
   VStack(h.article, { gap: "8" }).children(
     VStack(h.header, { gap: "4", align: "center" })
@@ -24,5 +26,5 @@ export const IntroductionPage = <Msg>(
           ButtonLink(h.a.attr("href", links.examples), { tone: "neutral" }).children("See the example")
         )
       ),
-    ContentBlock(h, "introduction-code", introductionCode)
+    ContentBlock(h, "introduction-code", introductionCode, stack)
   )

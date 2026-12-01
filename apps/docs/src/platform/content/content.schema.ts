@@ -1,19 +1,28 @@
 import { Schema } from "effect"
+import { ClientSchema, DatabaseSchema, QuerySchema, StackSchema } from "../look/look.schema.ts"
 import { LanguageSchema } from "../ui/code-block.schema.ts"
 import { StepDiagramEdgeSchema, StepDiagramNodeSchema, StepDiagramStepSchema } from "../ui/step-diagram.schema.ts"
 
-export const TextBlockSchema = Schema.TaggedStruct("Text", { text: Schema.String })
+const StackFields = {
+  client: Schema.optionalKey(ClientSchema),
+  query: Schema.optionalKey(QuerySchema),
+  database: Schema.optionalKey(DatabaseSchema)
+}
+
+export const TextBlockSchema = Schema.TaggedStruct("Text", { text: Schema.String, ...StackFields })
 
 export const CodeFileBlockSchema = Schema.Struct({
   name: Schema.String,
   code: Schema.String,
-  language: LanguageSchema
+  language: LanguageSchema,
+  ...StackFields
 })
 
 export const CodeBlockSchema = Schema.TaggedStruct("Code", {
   title: Schema.optionalKey(Schema.String),
   code: Schema.String,
-  language: LanguageSchema
+  language: LanguageSchema,
+  ...StackFields
 })
 
 export const FilesBlockSchema = Schema.TaggedStruct("Files", { files: Schema.Array(CodeFileBlockSchema) })
@@ -68,7 +77,12 @@ export const PageSchema = Schema.Struct({
   sections: Schema.Array(ContentSectionSchema)
 })
 
-export const MapFilesToCodeInputSchema = Schema.Struct({ files: Schema.Array(CodeFileBlockSchema) })
+export const MapFilesToCodeInputSchema = Schema.Struct({ files: Schema.Array(CodeFileBlockSchema), stack: StackSchema })
+
+export const IsForStackInputSchema = Schema.Struct({
+  item: Schema.Struct(StackFields),
+  stack: StackSchema
+})
 
 export const MapBlockToMarkdownInputSchema = Schema.Struct({ block: BlockSchema })
 

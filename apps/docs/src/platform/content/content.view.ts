@@ -6,7 +6,9 @@ import { Section } from "../ui/section.ts"
 import { StepDiagram } from "../ui/step-diagram.ts"
 import { VStack } from "../ui/stack.ts"
 import { Text } from "../ui/text.ts"
+import type { StackSchema } from "../look/look.schema.ts"
 import { mapFilesToCode } from "./content.pure.map.ts"
+import { isForStack } from "./content.pure.predicate.ts"
 import type { ApiEntrySchema, BlockSchema, ContentSectionSchema, PageSchema } from "./content.schema.ts"
 
 const cellStyle = "padding: 8px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--gray-5);"
@@ -59,14 +61,19 @@ const ApiEntry = <Msg>(h: Html.H<Msg>, key: string, entry: typeof ApiEntrySchema
       )
     )
 
-export const ContentBlock = <Msg>(h: Html.H<Msg>, key: string, block: typeof BlockSchema.Type) =>
+export const ContentBlock = <Msg>(
+  h: Html.H<Msg>,
+  key: string,
+  block: typeof BlockSchema.Type,
+  stack: typeof StackSchema.Type
+) =>
   Match.value(block).pipe(
     Match.tagsExhaustive({
       Text: ({ text }) => Text(h.p, { size: "3", tone: "muted" }).attr("style", "line-height: 1.65;").children(text),
       Code: ({ title, code, language }) => CodeBlock(h, { key, code, language, title }),
       Files: ({ files }) =>
         VStack(h.div, { gap: "3" }).children(
-          ...mapFilesToCode({ files }).map(({ code, language }, index) =>
+          ...mapFilesToCode({ files, stack }).map(({ code, language }, index) =>
             CodeBlock(h, { key: `${key}-${index}`, code, language })
           )
         ),
@@ -99,17 +106,38 @@ export const ContentBlock = <Msg>(h: Html.H<Msg>, key: string, block: typeof Blo
     })
   )
 
-export const ContentSection = <Msg>(h: Html.H<Msg>, key: string, section: typeof ContentSectionSchema.Type) =>
-  VStack(h.section, { gap: "3" }).children(
-    Text(h.h2, { size: "5", weight: "semibold" }).children(section.heading),
-    ...section.blocks.map((block, index) => ContentBlock(h, `${key}-${index}`, block))
+const isBlockForStack = (block: typeof BlockSchema.Type, stack: typeof StackSchema.Type) =>
+  Match.value(block).pipe(
+    Match.tag("Text", "Code", (item) => isForStack({ item, stack })),
+    Match.orElse(() => true)
   )
 
-export const ContentPage = <Msg>(h: Html.H<Msg>, key: string, page: typeof PageSchema.Type) =>
+export const ContentSection = <Msg>(
+  h: Html.H<Msg>,
+  key: string,
+  section: typeof ContentSectionSchema.Type,
+  stack: typeof StackSchema.Type
+) =>
+  VStack(h.section, { gap: "3" }).children(
+    Text(h.h2, { size: "5", weight: "semibold" }).children(section.heading),
+    ...section.blocks.flatMap((block, index) =>
+      Match.value(isBlockForStack(block, stack)).pipe(
+        Match.when(true, () => [ContentBlock(h, `${key}-${index}`, block, stack)]),
+        Match.orElse(() => [])
+      )
+    )
+  )
+
+export const ContentPage = <Msg>(
+  h: Html.H<Msg>,
+  key: string,
+  page: typeof PageSchema.Type,
+  stack: typeof StackSchema.Type
+) =>
   VStack(h.article, { gap: "8" }).children(
     VStack(h.header, { gap: "2" }).children(
       Text(h.h1, { size: "6", weight: "semibold" }).children(page.title),
       Text(h.p, { size: "3", tone: "muted" }).children(page.summary)
     ),
-    ...page.sections.map((section, index) => ContentSection(h, `${key}-${index}`, section))
+    ...page.sections.map((section, index) => ContentSection(h, `${key}-${index}`, section, stack))
   )

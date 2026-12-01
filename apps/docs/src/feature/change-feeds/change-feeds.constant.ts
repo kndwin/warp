@@ -1,9 +1,8 @@
 import type { PageSchema } from "../../platform/content/content.schema.ts"
 
-const pick = `import { ChangeFeed } from "@warp/server/change-feed"
+const pickFor = (feed: string) => `import { ChangeFeed } from "@warp/server/change-feed"
 
-// or ChangeFeed.mysql, or ChangeFeed.sqlite
-export const Feed = ChangeFeed.postgres
+export const Feed = ChangeFeed.${feed}
 
 // installs warp_changes and a trigger on every table a source reads
 WarpServer.makeMigration().pipe(Effect.provide([Shapes, Feed]))
@@ -44,7 +43,14 @@ export const changeFeedsPage: typeof PageSchema.Type = {
           _tag: "Text",
           text: "Provide one ChangeFeed layer next to your shape sources. Everything else in Warp's server talks to the feed, not to a database directly."
         },
-        { _tag: "Code", title: "server.make.ts", code: pick, language: "ts" },
+        {
+          _tag: "Files",
+          files: [
+            { name: "server.make.ts", code: pickFor("sqlite"), language: "ts", database: "sqlite" },
+            { name: "server.make.ts", code: pickFor("postgres"), language: "ts", database: "postgres" },
+            { name: "server.make.ts", code: pickFor("mysql"), language: "ts", database: "mysql" }
+          ]
+        },
         {
           _tag: "Table",
           columns: ["Layer", "Commit order", "Transaction id", "Matching"],
