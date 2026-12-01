@@ -28,13 +28,13 @@ describe("getPageMarkdown", () => {
 describe("getLlmsIndex", () => {
   it("lists each page under its section, linking to its Markdown", () => {
     // Arrange
-    const heading = "## Start\n- [Introduction](/index.md): "
+    const heading = "## Start\n- [Introduction](https://warp.kndwin.dev/index.md): "
     // Act
     const index = getLlmsIndex({ search: {} })
     // Assert
     assert.isTrue(index.startsWith("# Warp\n\n> "))
     assert.include(index, heading)
-    assert.include(index, "- [reylo](/integrations/reylo.md): ")
+    assert.include(index, "- [reylo](https://warp.kndwin.dev/integrations/reylo.md): ")
   })
 })
 

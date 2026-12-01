@@ -7,7 +7,8 @@
 <p align="center">
   An Effect-native sync engine.
   <br />
-  <a href="apps/docs"><strong>Docs</strong></a> ·
+  <a href="https://warp.kndwin.dev"><strong>Docs</strong></a> ·
+  <a href="https://warp.kndwin.dev/guide/get-started">Get started</a> ·
   <a href="apps/example-issues">Example</a>
 </p>
 
@@ -50,14 +51,14 @@ change belongs to and appends it to their streams; collections apply it, and set
 
 ## Apps
 
-| app                                       | what it is                                                              |
-| :---------------------------------------- | :---------------------------------------------------------------------- |
-| `apps/docs`                               | the docs: effect-ui, styled with [weft](https://github.com/kndwin/weft) |
-| `apps/example-issues/client-effect-ui`    | the issue board in effect-ui                                            |
-| `apps/example-issues/client-effect-react` | the same board in React, through `@effect/atom-react`                   |
-| `apps/example-issues/server-sql`          | effect/sql on SQLite                                                    |
-| `apps/example-issues/server-qb`           | effect-qb on Postgres, migrations by effect-db                          |
-| `apps/example-issues/server-reylo`        | reylo on MySQL, migrations by reylo                                     |
+| app                                       | what it is                                                                                                            |
+| :---------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| `apps/docs`                               | the docs at [warp.kndwin.dev](https://warp.kndwin.dev): effect-ui, styled with [weft](https://github.com/kndwin/weft) |
+| `apps/example-issues/client-effect-ui`    | the issue board in effect-ui                                                                                          |
+| `apps/example-issues/client-effect-react` | the same board in React, through `@effect/atom-react`                                                                 |
+| `apps/example-issues/server-sql`          | effect/sql on SQLite                                                                                                  |
+| `apps/example-issues/server-qb`           | effect-qb on Postgres, migrations by effect-db                                                                        |
+| `apps/example-issues/server-reylo`        | reylo on MySQL, migrations by reylo                                                                                   |
 
 Both clients share one collections package, and its e2e suite runs against all three servers.
 
