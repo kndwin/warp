@@ -1,0 +1,38 @@
+# Changelog
+
+Each `v*` tag deploys the docs to [warp.kndwin.dev](https://warp.kndwin.dev).
+
+## Unreleased
+
+- docs: each page is prerendered with its own title, description and canonical address, plus a `sitemap.xml`
+- docs: links to Weft and Reed in the sidebar
+- chore: MIT licence and this changelog
+
+## v0.0.7 — 2026-12-01
+
+- docs: the introduction, header and sidebar are laid out like Reed's, on Weft v0.1.0
+- docs: the docs move to [warp.kndwin.dev](https://warp.kndwin.dev)
+
+## v0.0.6 — 2026-12-01
+
+- docs: every page as Markdown, `llms.txt`, Copy page, and link previews
+
+## v0.0.5 — 2026-12-01
+
+- docs: every page sits under its area (`/guide`, `/integrations`, `/reference`), and the old addresses redirect
+- feat(docs): code examples formatted to fit, one code block per example, and SQL highlighting
+- feat(docs): follow the system colour scheme
+
+## v0.0.4 — 2026-12-01
+
+- feat(docs): the introduction is the logo, the links and the code
+
+## v0.0.2 — 2026-12-01
+
+- feat(docs): reference pages, header tabs, system dark mode and tidier code blocks
+
+## v0.0.1 — 2026-12-01
+
+- feat: shapes, collections and change feeds for Postgres, MySQL and SQLite, served through effect/sql, effect-qb or reylo
+- feat(docs): an effect-ui docs site styled with Weft, deployed to Cloudflare on each `v*` tag
+- ci: MySQL and Postgres in CI
