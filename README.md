@@ -19,6 +19,12 @@ client from a local collection that stays live, saves itself on the device, and 
 Warp sits beside [Weft](https://github.com/kndwin/weft), a themeable design system, and
 [Reed](https://github.com/kndwin/reed), conventions as code.
 
+## Install
+
+Warp isn't published yet: its packages export TypeScript source and are used from this workspace. To try it, clone the
+repo and run the example issue board against one of its servers (see [Apps](#apps)), or follow
+[Get started](https://warp.kndwin.dev/guide/get-started).
+
 ## How it fits
 
 ```ts
@@ -70,20 +76,22 @@ runs in memory): `WARP_PG_URL` defaults to `postgres://warp@localhost:5433/warp_
 
 ```bash
 pnpm install
-pnpm --filter @warp/docs dev   # the docs, at :5180
-pnpm reed check                # check every convention in +reed/ over the workspace
-pnpm reed dev                  # browse the rules, where they apply and what they find
-pnpm run ci                    # format, lint, typecheck, test, rule tests and build
+pnpm docs            # the docs, at http://localhost:5180
+pnpm reed dev        # browse the rules, where they apply and what they find
+pnpm run ci          # format, lint, typecheck, tests, rule tests and build
 ```
 
-- Conventions are [Reed](https://github.com/kndwin/reed) rules: one flat `+reed/<rule>/` folder each, holding
-  `<rule>.rule.ts` (its description and examples), a `*.rule-file-kind.ts` per file kind it introduces and a
-  `*.rule-lint.ts` per lint. `reed.config.ts` states the workspace layout. `pnpm lint` runs the lints through oxlint
-  (`ReedOxlint`) and `reed check`, and `pnpm test:rules` runs every rule's examples (`reed test`). Reed checks each package's `src/`, plus config files and the rule files themselves (`workspace.include`).
+- Conventions are [Reed](https://github.com/kndwin/reed) rules: one flat `+reed/<rule>/` folder each. `pnpm lint`
+  runs the lints through oxlint (`ReedOxlint`) and `reed check`, and `pnpm test:rules` runs every rule's examples
+  (`reed test`). Reed checks each package's `src/`, plus config files and the rule files themselves
+  (`workspace.include`).
 - The docs are laid out like Weft's and Reed's: the introduction is `/`, and every other page is at
   `/<area>/<page>`. Guide comes first, split into Start, Concepts and Tooling, and Reference comes last.
 - Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/), checked by a pre-push
   hook and in CI.
+- Pushing a `v*` tag runs CI and deploys the docs to Cloudflare with Alchemy. That needs the `CLOUDFLARE_API_TOKEN`
+  and `CLOUDFLARE_ACCOUNT_ID` secrets, and the `kndwin.dev` zone in that account.
+- Pushing a `v*` tag also creates the GitHub release.
 - [CHANGELOG.md](CHANGELOG.md) lists every release.
 
 ## License

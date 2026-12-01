@@ -9,3 +9,21 @@ export const relatedSites = [
   { name: "weft", href: "https://weft.kndwin.dev" },
   { name: "reed", href: "https://reed.kndwin.dev" }
 ]
+
+export const notFoundTitle = "Not found · warp"
+
+export const notFoundDescription = "There's no page at this address."
+
+export const redirects = [
+  { from: "/get-started", to: "/guide/get-started" },
+  { from: "/examples", to: "/guide/examples" },
+  { from: "/shapes", to: "/guide/shapes" },
+  { from: "/collections", to: "/guide/collections" },
+  { from: "/change-feeds", to: "/guide/change-feeds" },
+  { from: "/clients/effect-ui", to: "/integrations/effect-ui" },
+  { from: "/clients/react", to: "/integrations/react" },
+  { from: "/servers/sql-client", to: "/integrations/sql-client" },
+  { from: "/servers/effect-qb", to: "/integrations/effect-qb" },
+  { from: "/servers/reylo", to: "/integrations/reylo" },
+  { from: "/design-notes", to: "/reference/design-notes" }
+]
