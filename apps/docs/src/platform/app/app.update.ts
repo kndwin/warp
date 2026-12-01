@@ -11,6 +11,36 @@ export const update = (def: typeof AppDef) =>
     ChangedRoute: ($, { route }) => $.evolve({ route, menu: false }),
     ChangedSystemMode: ($, { mode }) => $.evolve({ system: mode }),
     PressedMenu: ($) => $.evolve({ menu: !$.model.menu }),
+    ChangedStackMenu: ($, { menu, open }) =>
+      $.evolve({
+        stackMenu: Match.value(open || $.model.stackMenu !== menu).pipe(
+          Match.when(true, () =>
+            Match.value(open).pipe(
+              Match.when(true, () => menu),
+              Match.orElse(() => $.model.stackMenu)
+            )
+          ),
+          Match.orElse(() => "")
+        )
+      }),
+    PickedClient: ($, { client }) =>
+      $.evolve({ stackMenu: "" }).run(
+        Router.patchSearch(AppRoute, $.model.route, {
+          client: Match.value(client).pipe(
+            Match.when("effect-ui", () => undefined),
+            Match.orElse(() => client)
+          )
+        }).pipe(Command.asNoop)
+      ),
+    PickedServer: ($, { server }) =>
+      $.evolve({ stackMenu: "" }).run(
+        Router.patchSearch(AppRoute, $.model.route, {
+          server: Match.value(server).pipe(
+            Match.when("sql", () => undefined),
+            Match.orElse(() => server)
+          )
+        }).pipe(Command.asNoop)
+      ),
     PressedCopyPage: ($) =>
       Match.value(getPageMarkdown({ route: $.model.route })).pipe(
         Match.when(undefined, () => $.model),

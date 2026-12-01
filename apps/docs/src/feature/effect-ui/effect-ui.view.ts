@@ -1,5 +1,7 @@
 import type { Html } from "@effect/ui/html"
+import type { StackSchema } from "../../platform/look/look.schema.ts"
 import { ContentPage } from "../../platform/content/content.view.ts"
 import { effectUiPage } from "./effect-ui.constant.ts"
 
-export const EffectUiPage = <Msg>(h: Html.H<Msg>) => ContentPage(h, "effect-ui", effectUiPage)
+export const EffectUiPage = <Msg>(h: Html.H<Msg>, stack: typeof StackSchema.Type) =>
+  ContentPage(h, "effect-ui", effectUiPage, stack)

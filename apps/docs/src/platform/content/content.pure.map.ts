@@ -4,6 +4,8 @@ import type {
   MapFilesToCodeInputSchema,
   MapPageToMarkdownInputSchema
 } from "./content.schema.ts"
+import { clientLabels, serverLabels } from "../look/look.constant.ts"
+import { isForStack } from "./content.pure.predicate.ts"
 
 const getHeader = (name: string, language: string) =>
   Match.value(language).pipe(
@@ -13,8 +15,9 @@ const getHeader = (name: string, language: string) =>
     Match.orElse(() => `// ${name}`)
   )
 
-export const mapFilesToCode = ({ files }: typeof MapFilesToCodeInputSchema.Type) =>
+export const mapFilesToCode = ({ files, stack }: typeof MapFilesToCodeInputSchema.Type) =>
   files
+    .filter((file) => isForStack({ item: file, stack }))
     .reduce<Array<{ readonly language: (typeof files)[number]["language"]; readonly parts: Array<string> }>>(
       (groups, file) => {
         const part = `${getHeader(file.name, file.language)}\n${file.code}`
@@ -51,6 +54,28 @@ const getCodeMarkdown = (code: string, language: string, title?: string) => {
   return `${fence}${getInfo(language, title)}\n${code.trimEnd()}\n${fence}`
 }
 
+const getStackLabels = (item: {
+  readonly client?: keyof typeof clientLabels
+  readonly server?: keyof typeof serverLabels
+}) => [
+  ...Match.value(item.client).pipe(
+    Match.when(undefined, () => []),
+    Match.orElse((client) => [clientLabels[client]])
+  ),
+  ...Match.value(item.server).pipe(
+    Match.when(undefined, () => []),
+    Match.orElse((server) => [serverLabels[server]])
+  )
+]
+
+const getStackNote = (item: Parameters<typeof getStackLabels>[0]) => getStackLabels(item).map((label) => `(${label})`)
+
+const getStackTitle = (title: string | undefined, item: Parameters<typeof getStackLabels>[0]) =>
+  Match.value([title, ...getStackLabels(item)].filter((part) => part !== undefined).join(", ")).pipe(
+    Match.when("", () => undefined),
+    Match.orElse((joined) => joined)
+  )
+
 const getCell = (text: string) => text.replaceAll("|", "\\|").replaceAll("\n", " ")
 
 const getTableMarkdown = (columns: ReadonlyArray<string>, rows: ReadonlyArray<ReadonlyArray<string>>) =>
@@ -63,9 +88,10 @@ const getTableMarkdown = (columns: ReadonlyArray<string>, rows: ReadonlyArray<Re
 export const mapBlockToMarkdown = ({ block }: typeof MapBlockToMarkdownInputSchema.Type): string =>
   Match.value(block).pipe(
     Match.tagsExhaustive({
-      Text: ({ text }) => text,
-      Code: ({ code, language, title }) => getCodeMarkdown(code, language, title),
-      Files: ({ files }) => files.map((file) => getCodeMarkdown(file.code, file.language, file.name)).join("\n\n"),
+      Text: (text) => [...getStackNote(text), text.text].join(" "),
+      Code: (code) => getCodeMarkdown(code.code, code.language, getStackTitle(code.title, code)),
+      Files: ({ files }) =>
+        files.map((file) => getCodeMarkdown(file.code, file.language, getStackTitle(file.name, file))).join("\n\n"),
       Table: ({ columns, rows }) => getTableMarkdown(columns, rows),
       Cards: ({ cards }) => cards.map((card) => `- **${card.title}** (\`${card.label}\`): ${card.text}`).join("\n"),
       Api: ({ entries }) =>

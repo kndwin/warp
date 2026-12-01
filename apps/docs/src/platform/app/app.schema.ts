@@ -1,6 +1,6 @@
 import { UiSchema } from "@effect/ui"
 import { Schema } from "effect"
-import { LookSearchSchema, ModeSchema } from "../look/look.schema.ts"
+import { ClientSchema, LookSearchSchema, ModeSchema, ServerSchema } from "../look/look.schema.ts"
 import { AppRoute } from "./app.route.ts"
 
 export const AppPropsSchema = Schema.Struct({ route: AppRoute, initialSystem: ModeSchema })
@@ -9,7 +9,8 @@ export const AppModelSchema = Schema.Struct({
   route: AppRoute,
   menu: Schema.Boolean,
   system: ModeSchema,
-  copied: Schema.Boolean
+  copied: Schema.Boolean,
+  stackMenu: Schema.String
 })
 
 export const AppMessageSchema = UiSchema.TaggedEnum({
@@ -17,6 +18,9 @@ export const AppMessageSchema = UiSchema.TaggedEnum({
   PressedMode: {},
   ChangedSystemMode: { mode: ModeSchema },
   PressedMenu: {},
+  ChangedStackMenu: { menu: Schema.String, open: Schema.Boolean },
+  PickedClient: { client: ClientSchema },
+  PickedServer: { server: ServerSchema },
   PressedCopyPage: {},
   CopiedPage: {},
   CopyPageFailed: {},

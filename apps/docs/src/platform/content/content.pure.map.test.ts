@@ -1,6 +1,8 @@
 import { assert, describe, it } from "@effect/vitest"
 import { mapBlockToMarkdown, mapFilesToCode, mapPageToMarkdown } from "./content.pure.map.ts"
 
+const stack = { client: "effect-ui" as const, server: "sql" as const }
+
 describe("mapFilesToCode", () => {
   it("joins files of one language into one block, each under its name", () => {
     // Arrange
@@ -9,7 +11,7 @@ describe("mapFilesToCode", () => {
       { name: "b.ts", code: "const b = 2", language: "ts" as const }
     ]
     // Act
-    const blocks = mapFilesToCode({ files })
+    const blocks = mapFilesToCode({ files, stack })
     // Assert
     assert.deepStrictEqual(blocks, [{ language: "ts", code: "// a.ts\nconst a = 1\n\n// b.ts\nconst b = 2" }])
   })
@@ -21,16 +23,41 @@ describe("mapFilesToCode", () => {
       { name: "source.ts", code: "make()", language: "ts" as const }
     ]
     // Act
-    const blocks = mapFilesToCode({ files })
+    const blocks = mapFilesToCode({ files, stack })
     // Assert
     assert.deepStrictEqual(blocks, [
       { language: "sql", code: "-- schema.sql\nselect 1" },
       { language: "ts", code: "// source.ts\nmake()" }
     ])
   })
+
+  it("leaves out files for another client or server", () => {
+    // Arrange
+    const files = [
+      { name: "source.ts", code: "sql()", language: "ts" as const, server: "sql" as const },
+      { name: "source.ts", code: "qb()", language: "ts" as const, server: "qb" as const },
+      { name: "view.ts", code: "react()", language: "ts" as const, client: "react" as const }
+    ]
+    // Act
+    const blocks = mapFilesToCode({ files, stack })
+    // Assert
+    assert.deepStrictEqual(blocks, [{ language: "ts", code: "// source.ts\nsql()" }])
+  })
 })
 
 describe("mapBlockToMarkdown", () => {
+  it("names the stack a file is for in its title", () => {
+    // Arrange
+    const block = {
+      _tag: "Files" as const,
+      files: [{ name: "source.ts", code: "qb()", language: "ts" as const, server: "qb" as const }]
+    }
+    // Act
+    const markdown = mapBlockToMarkdown({ block })
+    // Assert
+    assert.strictEqual(markdown, '```ts title="source.ts, effect-qb · Postgres"\nqb()\n```')
+  })
+
   it("fences code with its language and title, and longer than any fence inside it", () => {
     // Arrange
     const block = { _tag: "Code" as const, title: "run.sh", code: "echo ```", language: "shell" as const }

@@ -1,6 +1,6 @@
 import { Head } from "@effect/ui"
 import { type Html, HtmlHead } from "@effect/ui/html"
-import { Array, Match, Option } from "effect"
+import { Array, Match, Option, Schema } from "effect"
 import { ClientApiPage } from "../../feature/client-api/client-api.view.ts"
 import { ChangeFeedsPage } from "../../feature/change-feeds/change-feeds.view.ts"
 import { CollectionsPage } from "../../feature/collections/collections.view.ts"
@@ -19,7 +19,11 @@ import { ServerQbApiPage } from "../../feature/server-qb-api/server-qb-api.view.
 import { ServerReyloApiPage } from "../../feature/server-reylo-api/server-reylo-api.view.ts"
 import { ShapesPage } from "../../feature/shapes/shapes.view.ts"
 import { SqlClientPage } from "../../feature/sql-client/sql-client.view.ts"
-import { getMode } from "../look/look.pure.ts"
+import { EffectMark, MysqlMark, PostgresMark, ReactMark, SqliteMark } from "../brand/brand.view.ts"
+import { clientLabels, serverLabels } from "../look/look.constant.ts"
+import { getMode, getStack } from "../look/look.pure.ts"
+import { ClientSchema, ServerSchema } from "../look/look.schema.ts"
+import { Menu } from "../ui/menu.ts"
 import { Logo } from "../logo/logo.view.ts"
 import { Button, ButtonLink } from "../ui/button.ts"
 import { Layout, LayoutContent, LayoutHeader, LayoutPanel, LayoutSlot } from "../ui/layout.ts"
@@ -77,7 +81,61 @@ const AreaTabs = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) =>
     .attr("aria-label", "Areas")
     .children(...areas.map((area) => PageLink(h, getAreaPages(model, area)[0]!, area, area === getArea(model), false)))
 
-const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: Msg, onMenu: Msg) =>
+const ClientMark = <Msg>(h: Html.H<Msg>, client: string) =>
+  Match.value(client).pipe(
+    Match.when("react", () => ReactMark(h)),
+    Match.orElse(() => EffectMark(h))
+  )
+
+const ServerMark = <Msg>(h: Html.H<Msg>, server: string) =>
+  Match.value(server).pipe(
+    Match.when("qb", () => PostgresMark(h)),
+    Match.when("reylo", () => MysqlMark(h)),
+    Match.orElse(() => SqliteMark(h))
+  )
+
+const StackMenus = (h: Html.H<typeof AppMessageSchema.Type>, model: typeof AppModelSchema.Type, place: string) => {
+  const stack = getStack({ search: model.route.search })
+  return [
+    Menu(h, {
+      key: `client-menu-${place}`,
+      size: "1",
+      open: model.stackMenu === `client-${place}`,
+      onOpenChange: ({ open }) => AppMessageSchema.ChangedStackMenu({ menu: `client-${place}`, open }),
+      onPick: ({ value }) =>
+        Option.getOrUndefined(
+          Option.map(Schema.decodeUnknownOption(ClientSchema)(value), (client) =>
+            AppMessageSchema.PickedClient({ client })
+          )
+        ),
+      trigger: [ClientMark(h, stack.client), clientLabels[stack.client]],
+      icon: (value) => ClientMark(h, value),
+      items: ClientSchema.literals.map((value) => ({ value, label: clientLabels[value] }))
+    }),
+    Menu(h, {
+      key: `server-menu-${place}`,
+      size: "1",
+      open: model.stackMenu === `server-${place}`,
+      onOpenChange: ({ open }) => AppMessageSchema.ChangedStackMenu({ menu: `server-${place}`, open }),
+      onPick: ({ value }) =>
+        Option.getOrUndefined(
+          Option.map(Schema.decodeUnknownOption(ServerSchema)(value), (server) =>
+            AppMessageSchema.PickedServer({ server })
+          )
+        ),
+      trigger: [ServerMark(h, stack.server), serverLabels[stack.server]],
+      icon: (value) => ServerMark(h, value),
+      items: ServerSchema.literals.map((value) => ({ value, label: serverLabels[value] }))
+    })
+  ]
+}
+
+const Header = (
+  h: Html.H<typeof AppMessageSchema.Type>,
+  model: typeof AppModelSchema.Type,
+  onMode: typeof AppMessageSchema.Type,
+  onMenu: typeof AppMessageSchema.Type
+) =>
   LayoutHeader(h.header).children(
     HStack(h.div, { gap: "2", align: "center" }).children(
       LayoutSlot(h.div, { show: "narrow" }).children(
@@ -101,6 +159,9 @@ const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: 
       LayoutSlot(h.div, { show: "wide" }).children(AreaTabs(h, model))
     ),
     HStack(h.div, { gap: "2", align: "center", justify: "end" }).children(
+      LayoutSlot(h.div, { show: "wide" }).children(
+        HStack(h.div, { gap: "2", align: "center" }).children(...StackMenus(h, model, "header"))
+      ),
       Button(h, {
         size: "1",
         onPress: onMode,
@@ -119,10 +180,15 @@ const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: 
     )
   )
 
-const Sidebar = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
+const Sidebar = (h: Html.H<typeof AppMessageSchema.Type>, model: typeof AppModelSchema.Type) => {
   const pages = getAreaPages(model, getArea(model))
   return Section(h.div, { gap: "6", pad: "6" }).children(
-    LayoutSlot(h.div, { show: "narrow" }).children(AreaTabs(h, model)),
+    LayoutSlot(h.div, { show: "narrow" }).children(
+      VStack(h.div, { gap: "3" }).children(
+        AreaTabs(h, model),
+        HStack(h.div, { gap: "2", wrap: true }).children(...StackMenus(h, model, "menu"))
+      )
+    ),
     ...[...new Set(pages.map((page) => page.group))].map((group) =>
       VStack(h.div, { gap: "1" }).children(
         Text(h.div, { size: "1", weight: "semibold", tone: "muted", caps: true }).children(group),
@@ -184,30 +250,35 @@ const PageContent = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onC
 
 const Body = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
   const search = model.route.search
+  const stack = getStack({ search })
   return Match.value(model.route).pipe(
     Match.tagsExhaustive({
       Introduction: () =>
-        IntroductionPage(h, {
-          getStarted: AppRoute.print(AppRoute.GetStarted({ search })),
-          examples: AppRoute.print(AppRoute.Examples({ search }))
-        }),
-      GetStarted: () => GetStartedPage(h),
-      Examples: () => ExamplesPage(h),
-      Shapes: () => ShapesPage(h),
-      Collections: () => CollectionsPage(h),
-      ChangeFeeds: () => ChangeFeedsPage(h),
-      EffectUi: () => EffectUiPage(h),
-      React: () => ReactPage(h),
-      SqlClient: () => SqlClientPage(h),
-      EffectQb: () => EffectQbPage(h),
-      Reylo: () => ReyloPage(h),
-      Glossary: () => GlossaryPage(h),
-      SchemaApi: () => SchemaApiPage(h),
-      ServerApi: () => ServerApiPage(h),
-      ServerQbApi: () => ServerQbApiPage(h),
-      ServerReyloApi: () => ServerReyloApiPage(h),
-      ClientApi: () => ClientApiPage(h),
-      DesignNotes: () => DesignNotesPage(h),
+        IntroductionPage(
+          h,
+          {
+            getStarted: AppRoute.print(AppRoute.GetStarted({ search })),
+            examples: AppRoute.print(AppRoute.Examples({ search }))
+          },
+          stack
+        ),
+      GetStarted: () => GetStartedPage(h, stack),
+      Examples: () => ExamplesPage(h, stack),
+      Shapes: () => ShapesPage(h, stack),
+      Collections: () => CollectionsPage(h, stack),
+      ChangeFeeds: () => ChangeFeedsPage(h, stack),
+      EffectUi: () => EffectUiPage(h, stack),
+      React: () => ReactPage(h, stack),
+      SqlClient: () => SqlClientPage(h, stack),
+      EffectQb: () => EffectQbPage(h, stack),
+      Reylo: () => ReyloPage(h, stack),
+      Glossary: () => GlossaryPage(h, stack),
+      SchemaApi: () => SchemaApiPage(h, stack),
+      ServerApi: () => ServerApiPage(h, stack),
+      ServerQbApi: () => ServerQbApiPage(h, stack),
+      ServerReyloApi: () => ServerReyloApiPage(h, stack),
+      ClientApi: () => ClientApiPage(h, stack),
+      DesignNotes: () => DesignNotesPage(h, stack),
       NotFound: () =>
         VStack(h.div, { gap: "4" }).children(
           Text(h.h1, { size: "6", weight: "semibold" }).children("Not found"),
