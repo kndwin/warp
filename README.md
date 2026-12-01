@@ -7,13 +7,17 @@
 <p align="center">
   An Effect-native sync engine.
   <br />
-  <a href="apps/docs"><strong>Docs</strong></a> ·
+  <a href="https://warp.kndwin.dev"><strong>Docs</strong></a> ·
+  <a href="https://warp.kndwin.dev/guide/get-started">Get started</a> ·
   <a href="apps/example-issues">Example</a>
 </p>
 
 Describe the data a screen needs once, as a shape: a contract of params, row Schema and key, with no storage in it.
 Serve it from Postgres, MySQL or SQLite over your own tables, through effect/sql, effect-qb or reylo. Read it in the
 client from a local collection that stays live, saves itself on the device, and takes writes before the server answers.
+
+Warp sits beside [Weft](https://github.com/kndwin/weft), a themeable design system, and
+[Reed](https://github.com/kndwin/reed), conventions as code.
 
 ## How it fits
 
@@ -47,14 +51,14 @@ change belongs to and appends it to their streams; collections apply it, and set
 
 ## Apps
 
-| app                                       | what it is                                                              |
-| :---------------------------------------- | :---------------------------------------------------------------------- |
-| `apps/docs`                               | the docs: effect-ui, styled with [weft](https://github.com/kndwin/weft) |
-| `apps/example-issues/client-effect-ui`    | the issue board in effect-ui                                            |
-| `apps/example-issues/client-effect-react` | the same board in React, through `@effect/atom-react`                   |
-| `apps/example-issues/server-sql`          | effect/sql on SQLite                                                    |
-| `apps/example-issues/server-qb`           | effect-qb on Postgres, migrations by effect-db                          |
-| `apps/example-issues/server-reylo`        | reylo on MySQL, migrations by reylo                                     |
+| app                                       | what it is                                                                                                            |
+| :---------------------------------------- | :-------------------------------------------------------------------------------------------------------------------- |
+| `apps/docs`                               | the docs at [warp.kndwin.dev](https://warp.kndwin.dev): effect-ui, styled with [weft](https://github.com/kndwin/weft) |
+| `apps/example-issues/client-effect-ui`    | the issue board in effect-ui                                                                                          |
+| `apps/example-issues/client-effect-react` | the same board in React, through `@effect/atom-react`                                                                 |
+| `apps/example-issues/server-sql`          | effect/sql on SQLite                                                                                                  |
+| `apps/example-issues/server-qb`           | effect-qb on Postgres, migrations by effect-db                                                                        |
+| `apps/example-issues/server-reylo`        | reylo on MySQL, migrations by reylo                                                                                   |
 
 Both clients share one collections package, and its e2e suite runs against all three servers.
 
@@ -76,5 +80,7 @@ pnpm run ci                    # format, lint, typecheck, test, rule tests and b
   `<rule>.rule.ts` (its description and examples), a `*.rule-file-kind.ts` per file kind it introduces and a
   `*.rule-lint.ts` per lint. `reed.config.ts` states the workspace layout. `pnpm lint` runs the lints through oxlint
   (`ReedOxlint`) and `reed check`, and `pnpm test:rules` runs every rule's examples as tests (`ReedVitest`).
+- The docs are laid out like Weft's and Reed's: the introduction is `/`, and every other page is at
+  `/<area>/<page>`. Guide comes first, split into Start, Concepts and Tooling, and Reference comes last.
 - Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/), checked by a pre-push
   hook and in CI.

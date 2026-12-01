@@ -10,14 +10,15 @@ export const IntroductionPage = <Msg>(
   h: Html.H<Msg>,
   links: { readonly getStarted: string; readonly examples: string }
 ) =>
-  VStack(h.article, { gap: "12" }).children(
+  VStack(h.article, { gap: "8" }).children(
     VStack(h.header, { gap: "4", align: "center" })
       .attr("style", "padding: 48px 0 8px; text-align: center;")
       .children(
         Logo(h, 72),
         Text(h.h1, { size: "6", weight: "semibold" })
           .attr("style", "font-size: 3rem; line-height: 1;")
-          .children("Warp"),
+          .children("warp"),
+        Text(h.p, { size: "5", weight: "medium" }).children("An Effect-native sync engine."),
         HStack(h.div, { gap: "2", justify: "center", wrap: true }).children(
           ButtonLink(h.a.attr("href", links.getStarted), { tone: "primary" }).children("Get started"),
           ButtonLink(h.a.attr("href", links.examples), { tone: "neutral" }).children("See the example")

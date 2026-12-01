@@ -4,34 +4,29 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <title>Warp</title>
+    <title>warp · an Effect-native sync engine</title>
+    <meta
+      name="description"
+      content="An Effect-native sync engine: describe the data a screen needs once, as a shape, serve it from Postgres, MySQL or SQLite, and read it from a live collection on the device."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="warp" />
+    <meta property="og:title" content="warp · an Effect-native sync engine" />
+    <meta
+      property="og:description"
+      content="An Effect-native sync engine: describe the data a screen needs once, as a shape, serve it from Postgres, MySQL or SQLite, and read it from a live collection on the device."
+    />
+    <meta property="og:image" content="https://warp.kndwin.dev/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <style>
-      @media (min-width: 769px) {
-        .warp-menu-button {
-          display: none !important;
-        }
-        .warp-menu-tabs {
-          display: none !important;
-        }
-      }
-      @media (max-width: 768px) {
-        .warp-area-tabs {
-          display: none !important;
-        }
-        [data-sidebar][data-open="false"] {
-          display: none !important;
-        }
-        [data-sidebar] {
-          width: auto !important;
-          min-width: 0 !important;
-          max-width: none !important;
-          border-right: 0 !important;
-          border-bottom: 1px solid var(--gray-5);
+      @media (max-width: 860px) {
+        html[data-menu="open"] {
+          overflow: hidden;
         }
       }
     </style>
   </head>
-  <body>
+  <body style="margin: 0">
     <div id="root"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

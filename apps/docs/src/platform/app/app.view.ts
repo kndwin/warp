@@ -22,111 +22,23 @@ import { SqlClientPage } from "../../feature/sql-client/sql-client.view.ts"
 import { getMode } from "../look/look.pure.ts"
 import { Logo } from "../logo/logo.view.ts"
 import { Button, ButtonLink } from "../ui/button.ts"
-import { Layout, LayoutContent, LayoutHeader, LayoutPanel } from "../ui/layout.ts"
+import { Layout, LayoutContent, LayoutHeader, LayoutPanel, LayoutSlot } from "../ui/layout.ts"
 import { Section } from "../ui/section.ts"
 import { HStack, VStack } from "../ui/stack.ts"
 import { Text } from "../ui/text.ts"
 import type { AppDef } from "./app.component.ts"
+import { getMarkdownPath, getPages } from "./app.pure.ts"
 import { AppRoute } from "./app.route.ts"
 import { AppMessageSchema, type AppModelSchema } from "./app.schema.ts"
 
 const repository = "https://github.com/kndwin/warp"
 
-const getPages = (model: typeof AppModelSchema.Type) => {
-  const search = model.route.search
-  return [
-    {
-      area: "Guide",
-      group: "Start",
-      tag: "Introduction",
-      title: "Introduction",
-      route: AppRoute.Introduction({ search })
-    },
-    { area: "Guide", group: "Start", tag: "GetStarted", title: "Get started", route: AppRoute.GetStarted({ search }) },
-    { area: "Guide", group: "Start", tag: "Examples", title: "Example app", route: AppRoute.Examples({ search }) },
-    { area: "Guide", group: "Core", tag: "Shapes", title: "Shapes", route: AppRoute.Shapes({ search }) },
-    { area: "Guide", group: "Core", tag: "Collections", title: "Collections", route: AppRoute.Collections({ search }) },
-    {
-      area: "Guide",
-      group: "Core",
-      tag: "ChangeFeeds",
-      title: "Change feeds",
-      route: AppRoute.ChangeFeeds({ search })
-    },
-    {
-      area: "Integrations",
-      group: "Clients",
-      tag: "EffectUi",
-      title: "effect-ui",
-      route: AppRoute.EffectUi({ search })
-    },
-    { area: "Integrations", group: "Clients", tag: "React", title: "React", route: AppRoute.React({ search }) },
-    {
-      area: "Integrations",
-      group: "Servers",
-      tag: "SqlClient",
-      title: "effect/sql",
-      route: AppRoute.SqlClient({ search })
-    },
-    {
-      area: "Integrations",
-      group: "Servers",
-      tag: "EffectQb",
-      title: "effect-qb",
-      route: AppRoute.EffectQb({ search })
-    },
-    { area: "Integrations", group: "Servers", tag: "Reylo", title: "reylo", route: AppRoute.Reylo({ search }) },
-    { area: "Reference", group: "Overview", tag: "Glossary", title: "Glossary", route: AppRoute.Glossary({ search }) },
-    {
-      area: "Reference",
-      group: "Overview",
-      tag: "DesignNotes",
-      title: "Design notes",
-      route: AppRoute.DesignNotes({ search })
-    },
-    {
-      area: "Reference",
-      group: "Packages",
-      tag: "SchemaApi",
-      title: "@warp/schema",
-      route: AppRoute.SchemaApi({ search })
-    },
-    {
-      area: "Reference",
-      group: "Packages",
-      tag: "ServerApi",
-      title: "@warp/server",
-      route: AppRoute.ServerApi({ search })
-    },
-    {
-      area: "Reference",
-      group: "Packages",
-      tag: "ServerQbApi",
-      title: "@warp/server-qb",
-      route: AppRoute.ServerQbApi({ search })
-    },
-    {
-      area: "Reference",
-      group: "Packages",
-      tag: "ServerReyloApi",
-      title: "@warp/server-reylo",
-      route: AppRoute.ServerReyloApi({ search })
-    },
-    {
-      area: "Reference",
-      group: "Packages",
-      tag: "ClientApi",
-      title: "@warp/client",
-      route: AppRoute.ClientApi({ search })
-    }
-  ]
-}
-
 type Page = ReturnType<typeof getPages>[number]
 
 const areas = ["Guide", "Integrations", "Reference"]
 
-const getPage = (model: typeof AppModelSchema.Type) => getPages(model).find((page) => page.tag === model.route._tag)
+const getPage = (model: typeof AppModelSchema.Type) =>
+  getPages({ search: model.route.search }).find((page) => page.tag === model.route._tag)
 
 const getArea = (model: typeof AppModelSchema.Type) =>
   Match.value(getPage(model)).pipe(
@@ -135,16 +47,16 @@ const getArea = (model: typeof AppModelSchema.Type) =>
   )
 
 const getAreaPages = (model: typeof AppModelSchema.Type, area: string) =>
-  getPages(model).filter((page) => page.area === area)
+  getPages({ search: model.route.search }).filter((page) => page.area === area)
 
 const getModelMode = (model: typeof AppModelSchema.Type) =>
   getMode({ chosen: model.route.search.mode, system: model.system })
 
 const getTitle = (model: typeof AppModelSchema.Type) =>
   Match.value(getPage(model)).pipe(
-    Match.when(undefined, () => "Not found · Warp"),
-    Match.when({ tag: "Introduction" }, () => "Warp · an Effect-native sync engine"),
-    Match.orElse((page) => `${page.title} · Warp`)
+    Match.when(undefined, () => "Not found · warp"),
+    Match.when({ tag: "Introduction" }, () => "warp · an Effect-native sync engine"),
+    Match.orElse((page) => `${page.title} · warp`)
   )
 
 const getCurrent = (current: boolean) =>
@@ -160,34 +72,35 @@ const PageLink = <Msg>(h: Html.H<Msg>, page: Page, text: string, current: boolea
     fill
   }).children(text)
 
-const AreaTabs = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, className: string) =>
-  HStack(h.nav, { gap: "1" })
-    .attr("aria-label", "Docs")
-    .attr("class", className)
+const AreaTabs = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) =>
+  HStack(h.nav, { gap: "1", wrap: true })
+    .attr("aria-label", "Areas")
     .children(...areas.map((area) => PageLink(h, getAreaPages(model, area)[0]!, area, area === getArea(model), false)))
 
 const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: Msg, onMenu: Msg) =>
   LayoutHeader(h.header).children(
-    HStack(h.div, { gap: "1", align: "center" }).children(
-      Button(h, {
-        size: "1",
-        tone: "ghost",
-        class: "warp-menu-button",
-        onPress: onMenu,
-        label: "Pages",
-        pressed: model.menu,
-        children: Match.value(model.menu).pipe(
-          Match.when(true, () => "✕"),
-          Match.orElse(() => "☰")
-        )
-      }),
+    HStack(h.div, { gap: "2", align: "center" }).children(
+      LayoutSlot(h.div, { show: "narrow" }).children(
+        Button(h, {
+          size: "1",
+          tone: "ghost",
+          onPress: onMenu,
+          label: Match.value(model.menu).pipe(
+            Match.when(true, () => "Close menu"),
+            Match.orElse(() => "Open menu")
+          ),
+          children: Match.value(model.menu).pipe(
+            Match.when(true, () => "✕"),
+            Match.orElse(() => "☰")
+          )
+        })
+      ),
       ButtonLink(h.a.attr("href", AppRoute.print(AppRoute.Introduction({ search: model.route.search }))), {
         tone: "ghost"
       }).children(Logo(h, 20), Text(h.span, { weight: "semibold" }).children("warp")),
-      AreaTabs(h, model, "warp-area-tabs")
+      LayoutSlot(h.div, { show: "wide" }).children(AreaTabs(h, model))
     ),
-    HStack(h.div, { gap: "2", align: "center" }).children(
-      ButtonLink(h.a.attr("href", repository), { tone: "ghost", size: "1" }).children("GitHub"),
+    HStack(h.div, { gap: "2", align: "center", justify: "end" }).children(
       Button(h, {
         size: "1",
         onPress: onMode,
@@ -199,14 +112,17 @@ const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: 
           Match.when("light", () => "☾"),
           Match.orElse(() => "☀")
         )
-      })
+      }),
+      LayoutSlot(h.div, { show: "wide" }).children(
+        Text(h.a, { size: "2", tone: "muted" }).attr("href", repository).attr("target", "_blank").children("GitHub")
+      )
     )
   )
 
 const Sidebar = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
   const pages = getAreaPages(model, getArea(model))
-  return Section(h.div, { gap: "6", pad: "4" }).children(
-    AreaTabs(h, model, "warp-menu-tabs"),
+  return Section(h.div, { gap: "6", pad: "6" }).children(
+    LayoutSlot(h.div, { show: "narrow" }).children(AreaTabs(h, model)),
     ...[...new Set(pages.map((page) => page.group))].map((group) =>
       VStack(h.div, { gap: "1" }).children(
         Text(h.div, { size: "1", weight: "semibold", tone: "muted", caps: true }).children(group),
@@ -219,16 +135,15 @@ const Sidebar = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
 }
 
 const Pager = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
-  const pages = getPages(model)
+  const pages = getAreaPages(model, getArea(model))
   const index = pages.findIndex((page) => page.tag === model.route._tag)
   const link = (at: number, label: (page: Page) => string) =>
     Option.match(Array.get(pages, at), {
       onNone: () => h.span,
       onSome: (page) => PageLink(h, page, label(page), false, false)
     })
-  return Match.value(index).pipe(
-    Match.when(-1, () => h.span),
-    Match.when(0, () => h.span),
+  return Match.value(index === -1 || model.route._tag === "Introduction").pipe(
+    Match.when(true, () => h.span),
     Match.orElse(() =>
       HStack(h.nav, { justify: "between", gap: "3" })
         .attr("aria-label", "Next and previous")
@@ -239,6 +154,33 @@ const Pager = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
     )
   )
 }
+
+const PageBar = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, page: Page, onCopy: Msg) =>
+  HStack(h.div, { justify: "between", align: "center", gap: "2", wrap: true }).children(
+    Text(h.div, { size: "2", tone: "muted", weight: "medium" }).children(page.group),
+    HStack(h.div, { gap: "2", align: "center" }).children(
+      Button(h, {
+        size: "1",
+        onPress: onCopy,
+        label: "Copy this page as Markdown",
+        children: Match.value(model.copied).pipe(
+          Match.when(true, () => "Copied"),
+          Match.orElse(() => "Copy page")
+        )
+      }),
+      ButtonLink(h.a.attr("href", getMarkdownPath({ route: model.route })).attr("target", "_top"), {
+        tone: "ghost",
+        size: "1"
+      }).children("Markdown")
+    )
+  )
+
+const PageContent = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onCopy: Msg) =>
+  Match.value(getPage(model)).pipe(
+    Match.when({ tag: "Introduction" }, () => Body(h, model)),
+    Match.when(undefined, () => Body(h, model)),
+    Match.orElse((page) => VStack(h.div, { gap: "2" }).children(PageBar(h, model, page, onCopy), Body(h, model)))
+  )
 
 const Body = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
   const search = model.route.search
@@ -267,9 +209,10 @@ const Body = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
       ClientApi: () => ClientApiPage(h),
       DesignNotes: () => DesignNotesPage(h),
       NotFound: () =>
-        VStack(h.div, { gap: "2" }).children(
+        VStack(h.div, { gap: "4" }).children(
           Text(h.h1, { size: "6", weight: "semibold" }).children("Not found"),
-          Text(h.p, { tone: "muted" }).children("There's no page here.")
+          Text(h.p, { size: "4", tone: "muted" }).children("There's no page at this address."),
+          PageLink(h, getPages({ search: model.route.search })[0]!, "Back to the introduction", false, false)
         )
     })
   )
@@ -282,20 +225,25 @@ export const view = (def: typeof AppDef) =>
       .attr("data-mode", getModelMode(model))
       .children(
         Header(h, model, AppMessageSchema.PressedMode(), AppMessageSchema.PressedMenu()),
-        LayoutPanel(h.nav, { side: "start", flush: true })
+        LayoutPanel(h.nav, { side: "start", flush: true, drawer: true, collapse: !model.menu })
           .attr("aria-label", "Pages")
-          .attr("data-sidebar", "")
-          .attr("data-open", String(model.menu))
           .children(Sidebar(h, model)),
         LayoutContent(h.main).children(
           VStack(h.div, { gap: "8" })
-            .attr("style", "max-width: 60rem; margin: 0 auto; padding: 32px 0 96px; width: 100%;")
-            .children(Body(h, model), Pager(h, model))
+            .attr("style", "max-width: 52rem;")
+            .children(PageContent(h, model, AppMessageSchema.PressedCopyPage()), Pager(h, model))
         )
       )
   )
 
 export const head = (_def: typeof AppDef) => (input: { readonly model: typeof AppModelSchema.Type }) => [
   HtmlHead.meta({ name: "color-scheme", content: getModelMode(input.model) }),
+  HtmlHead.htmlData(
+    "data-menu",
+    Match.value(input.model.menu).pipe(
+      Match.when(true, () => "open"),
+      Match.orElse(() => "closed")
+    )
+  ),
   Head.title(getTitle(input.model))
 ]
