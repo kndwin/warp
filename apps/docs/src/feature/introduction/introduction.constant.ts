@@ -188,6 +188,28 @@ export const introductionSections: ReadonlyArray<typeof ContentSectionSchema.Typ
     ]
   },
   {
+    heading: "Pick your stack",
+    blocks: [
+      {
+        _tag: "Text",
+        text: "Every layer is a choice, and the shape in the middle doesn't change. The example runs both clients against all three servers."
+      },
+      {
+        _tag: "Table",
+        columns: ["Layer", "Options"],
+        rows: [
+          ["Client view", "effect-ui (subscriptions and Commands), React (@effect/atom-react Atoms)"],
+          [
+            "Client cache",
+            "DurableStreamCollection (live stream), QueryCollection (snapshot or your fetch), saved to OPFS"
+          ],
+          ["Server source", "effect/sql SqlShape, effect-qb QbShape, reylo ReyloShape; mix them per shape"],
+          ["Database", "Postgres, MySQL or SQLite, picked by a ChangeFeed layer"]
+        ]
+      }
+    ]
+  },
+  {
     heading: "Runs on",
     blocks: [
       {

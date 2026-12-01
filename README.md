@@ -39,8 +39,9 @@ pnpm run ci   # format, lint, typecheck, test and rule tests
 `apps/docs` is the docs site: an [effect-ui](https://github.com/Effect-TS/ui) app styled with weft, with an
 introduction, a getting-started guide, the concepts and the example. Its pages are data (`*.constant.ts`, typed by
 `platform/content/content.schema.ts`) rendered with weft's code block, step diagram, grid and section components;
-`weft add` wrote `src/platform/ui/`. The logo is weft's woven mark transposed: the warp thread runs vertically and
-winds through the weft (`tools/assets/logo.svg`).
+`weft add` wrote `src/platform/ui/`. The logo (`tools/assets/logo.svg`) is drawn like weft's, in two
+tones of round-capped thread: a >-< funnel, the server's rows pinched down to the one thread a shape lets through to
+the client.
 
 ```bash
 pnpm --filter @warp/docs dev   # http://localhost:5180

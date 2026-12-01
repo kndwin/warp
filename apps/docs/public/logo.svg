@@ -1,21 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-width="3.2" stroke-linecap="round">
   <title>Warp</title>
   <style>
-    .weft { stroke: #a1a1aa; }
-    .warp { stroke: #18181b; }
+    .rows { stroke: #a1a1aa; }
+    .shape { stroke: #18181b; }
     @media (prefers-color-scheme: dark) {
-      .weft { stroke: #71717a; }
-      .warp { stroke: #fafafa; }
+      .rows { stroke: #71717a; }
+      .shape { stroke: #fafafa; }
     }
   </style>
-  <mask id="weft-under" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
-    <rect width="32" height="32" fill="#fff"/>
-    <g fill="#000"><rect x="5.5" y="10.4" width="6" height="4.2"/><rect x="13" y="17.4" width="6" height="4.2"/><rect x="20.5" y="10.4" width="6" height="4.2"/></g>
-  </mask>
-  <mask id="warp-under" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
-    <rect width="32" height="32" fill="#fff"/>
-    <g fill="#000"><rect x="6.4" y="16.5" width="4.2" height="6"/><rect x="13.9" y="9.5" width="4.2" height="6"/><rect x="21.4" y="16.5" width="4.2" height="6"/></g>
-  </mask>
-  <path class="weft" mask="url(#weft-under)" d="M4.5 12.5H27.5M4.5 19.5H27.5"/>
-  <path class="warp" mask="url(#warp-under)" d="M8.5 4.5V23.25a3.75 3.75 0 0 0 7.5 0V8.75a3.75 3.75 0 0 1 7.5 0V27.5"/>
+  <path class="rows" d="M4 7C11 7 11 12.5 16 12.5S21 7 28 7M4 25C11 25 11 19.5 16 19.5S21 25 28 25"/>
+  <path class="shape" d="M4 16H28"/>
 </svg>
