@@ -1,0 +1,30 @@
+{
+  "name": "@warp/schema",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shape contracts, the CollectionExpression filter language and its two compilers, and the sync protocol, shared by the Warp server and client.",
+  "type": "module",
+  "exports": {
+    "./collection-expression": "./src/platform/collection-expression/collection-expression.dsl.ts",
+    "./collection-expression-schema": "./src/platform/collection-expression/collection-expression.schema.ts",
+    "./collection-expression-pure": "./src/platform/collection-expression/collection-expression.pure.ts",
+    "./collection-expression-map": "./src/platform/collection-expression/collection-expression.pure.map.ts",
+    "./shape": "./src/feature/shape/shape.make.ts",
+    "./shape-schema": "./src/feature/shape/shape.schema.ts",
+    "./protocol": "./src/feature/protocol/protocol.constant.ts",
+    "./protocol-schema": "./src/feature/protocol/protocol.schema.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "effect": "4.1.7"
+  },
+  "devDependencies": {
+    "@effect/sql-pg": "4.1.7",
+    "@effect/sql-sqlite-node": "4.1.7",
+    "@effect/vitest": "4.1.7",
+    "fast-check": "^4.11.0",
+    "vitest": "5.1.2"
+  }
+}

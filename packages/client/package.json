@@ -1,0 +1,31 @@
+{
+  "name": "@warp/client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Warp's client: collections synced from durable streams or HttpApi endpoints, optimistic writes, and client-side live queries.",
+  "type": "module",
+  "exports": {
+    "./collection": "./src/platform/collection/collection.make.ts",
+    "./collection-schema": "./src/platform/collection/collection.schema.ts",
+    "./durable-stream": "./src/platform/durable-stream/durable-stream.make.ts",
+    "./warp-client": "./src/platform/warp-client/warp-client.service.ts",
+    "./durable-stream-collection": "./src/feature/durable-stream-collection/durable-stream-collection.make.ts",
+    "./query-collection": "./src/feature/query-collection/query-collection.make.ts",
+    "./collection-query": "./src/feature/collection-query/collection-query.dsl.ts",
+    "./collection-store": "./src/platform/store/store.service.ts",
+    "./collection-store-schema": "./src/platform/store/store.schema.ts",
+    "./change": "./src/platform/change/change.constant.ts",
+    "./settle-strategy": "./src/platform/settle/settle.constant.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@warp/schema": "workspace:*",
+    "effect": "4.1.7"
+  },
+  "devDependencies": {
+    "@effect/vitest": "4.1.7",
+    "vitest": "5.1.2"
+  }
+}

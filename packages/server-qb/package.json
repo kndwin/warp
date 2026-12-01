@@ -1,0 +1,24 @@
+{
+  "name": "@warp/server-qb",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A Warp shape source on effect-qb tables and queries, rendered for Postgres and run through effect/sql.",
+  "type": "module",
+  "exports": {
+    "./qb-shape": "./src/feature/qb-shape/qb-shape.make.ts",
+    "./qb-sql": "./src/platform/qb-sql/qb-sql.make.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@warp/schema": "workspace:*",
+    "@warp/server": "workspace:*",
+    "effect": "4.1.7",
+    "effect-qb": "0.24.2"
+  },
+  "devDependencies": {
+    "@effect/vitest": "4.1.7",
+    "vitest": "5.1.2"
+  }
+}

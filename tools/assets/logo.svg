@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-width="3.2" stroke-linecap="round">
+  <title>Warp</title>
+  <style>
+    .rows { stroke: #a1a1aa; }
+    .shape { stroke: #18181b; }
+    @media (prefers-color-scheme: dark) {
+      .rows { stroke: #71717a; }
+      .shape { stroke: #fafafa; }
+    }
+  </style>
+  <path class="rows" d="M4 7C11 7 11 12.5 16 12.5S21 7 28 7M4 25C11 25 11 19.5 16 19.5S21 25 28 25"/>
+  <path class="shape" d="M4 16H28"/>
+</svg>

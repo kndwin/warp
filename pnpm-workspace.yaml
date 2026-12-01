@@ -1,0 +1,16 @@
+packages:
+  - packages/*
+  - apps/docs
+  - apps/*/*
+  - apps/*/*/database
+
+onlyBuiltDependencies:
+  - bun
+  - "@ast-grep/cli"
+
+peerDependencyRules:
+  allowedVersions:
+    effect-qb>effect: "4"
+
+overrides:
+  "@effect/platform-node@4.0.0>@effect/platform-node-shared": 4.0.0

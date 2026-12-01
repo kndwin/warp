@@ -1,3 +1,75 @@
-# warp
+<p align="center">
+  <img src="tools/assets/logo.svg" alt="" width="96" height="96" />
+</p>
 
-An Effect-native sync engine.
+<h1 align="center">Warp</h1>
+
+<p align="center">
+  An Effect-native sync engine.
+  <br />
+  <a href="apps/docs"><strong>Docs</strong></a> ·
+  <a href="apps/example-issues">Example</a>
+</p>
+
+Describe the data a screen needs once, as a shape: a contract of params, row Schema and key, with no storage in it.
+Serve it from Postgres, MySQL or SQLite over your own tables, through effect/sql, effect-qb or reylo. Read it in the
+client from a local collection that stays live, saves itself on the device, and takes writes before the server answers.
+
+## How it fits
+
+```ts
+// shared: the contract
+export const IssueShape = Shape.make("issues", { params: { projectId: Schema.String }, row: IssueRowSchema, key: "id" })
+
+// server: a source over your table, and a change feed for your database
+const IssueShapeSource = SqlShape.make(IssueShape, {
+  table: "issues",
+  where: (row, params) => CollectionExpression.eq(row.projectId, params.projectId)
+})
+const Feed = ChangeFeed.postgres
+
+// client: a collection, read in effect-ui or React
+class IssueCollection extends DurableStreamCollection.Service<IssueCollection>()("app/Issue", { shape: IssueShape }) {}
+```
+
+A trigger records every change to a tracked table, whoever makes it. Warp asks the database which open shapes each
+change belongs to and appends it to their streams; collections apply it, and settle their own pending writes.
+
+## Packages
+
+| package              | what it is                                                                        |
+| :------------------- | :-------------------------------------------------------------------------------- |
+| `@warp/schema`       | `Shape.make`, `CollectionExpression` and the protocol                             |
+| `@warp/server`       | `SqlShape`, `ChangeFeed` (Postgres, MySQL, SQLite), shape streams and mutations   |
+| `@warp/server-qb`    | `QbShape` and `QbSql`, for effect-qb                                              |
+| `@warp/server-reylo` | `ReyloShape` and `ReyloSql`, for reylo's typed `.sql` queries                     |
+| `@warp/client`       | `DurableStreamCollection`, `QueryCollection`, `CollectionQuery`, `SettleStrategy` |
+
+## Apps
+
+| app                                       | what it is                                                              |
+| :---------------------------------------- | :---------------------------------------------------------------------- |
+| `apps/docs`                               | the docs: effect-ui, styled with [weft](https://github.com/kndwin/weft) |
+| `apps/example-issues/client-effect-ui`    | the issue board in effect-ui                                            |
+| `apps/example-issues/client-effect-react` | the same board in React, through `@effect/atom-react`                   |
+| `apps/example-issues/server-sql`          | effect/sql on SQLite                                                    |
+| `apps/example-issues/server-qb`           | effect-qb on Postgres, migrations by effect-db                          |
+| `apps/example-issues/server-reylo`        | reylo on MySQL, migrations by reylo                                     |
+
+Both clients share one collections package, and its e2e suite runs against all three servers.
+
+## Develop
+
+Scripts run on Bun, which is installed as a dev dependency. The e2e suite needs Postgres and MySQL 8.0.38+ (SQLite
+runs in memory): `WARP_PG_URL` defaults to `postgres://warp@localhost:5433/warp_test`, `WARP_MYSQL_URL` to
+`mysql://warp:warp@127.0.0.1:3307/warp_test`.
+
+```bash
+pnpm install
+pnpm --filter @warp/docs dev   # the docs, at :5180
+pnpm run ci                    # format, lint, typecheck, test, rule tests and build
+```
+
+- Conventions are `+rule/<rule>/` folders whose docs run as tests, adapted from weft.
+- Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/), checked by a pre-push
+  hook and in CI.

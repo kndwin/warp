@@ -1,0 +1,8 @@
+id: no-record-casts/record
+language: TypeScript
+severity: error
+message: Don't cast to a record of unknowns. Read a field with Predicate.hasProperty, or decode with a Schema. See +rule/no-record-casts/no-record-casts.md.
+rule:
+  any:
+    - pattern: $VALUE as Record<string, unknown>
+    - pattern: $VALUE as Readonly<Record<string, unknown>>

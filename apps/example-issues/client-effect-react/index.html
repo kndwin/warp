@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Warp issues (React)</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        margin: 0;
+        background: Canvas;
+        color: CanvasText;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 24px 16px;
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        border-bottom: 1px solid #8884;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: 1.4rem;
+        margin: 0 0 12px;
+      }
+      form {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      form input {
+        flex: 1;
+        padding: 8px 10px;
+        border: 1px solid #8886;
+        border-radius: 6px;
+        font: inherit;
+      }
+      button {
+        padding: 6px 12px;
+        border: 1px solid #8886;
+        border-radius: 6px;
+        background: none;
+        font: inherit;
+        cursor: pointer;
+      }
+      button[type="submit"] {
+        background: CanvasText;
+        color: Canvas;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .issue {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .issue label {
+        flex: 1;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .muted {
+        color: GrayText;
+        font-size: 0.85rem;
+      }
+      .error {
+        color: #c33;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

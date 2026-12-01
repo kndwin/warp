@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": [
+    "packages/*/src",
+    "packages/*/test",
+    "packages/*/vitest.config.ts",
+    "apps/docs/src",
+    "apps/*/*/src",
+    "apps/*/*/test",
+    "apps/*/*/vitest.config.ts",
+    "apps/*/*/vite.config.ts",
+    "apps/*/*/weft.config.ts",
+    "tools",
+    "+rule/**/*.lint.ts",
+    "oxlint.config.ts"
+  ],
+  "exclude": ["packages/server-qb", "apps/example-issues/server-qb", "apps/example-issues/collections/test"]
+}

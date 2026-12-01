@@ -1,0 +1,18 @@
+id: block-statements/if
+language: TypeScript
+severity: error
+message: An if or else body is always a block, even for one statement. See +rule/block-statements/block-statements.md.
+rule:
+  any:
+    - kind: if_statement
+      has:
+        field: consequence
+        not:
+          kind: statement_block
+    - kind: else_clause
+      has:
+        nthChild: 1
+        not:
+          any:
+            - kind: statement_block
+            - kind: if_statement

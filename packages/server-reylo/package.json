@@ -1,0 +1,16 @@
+{
+  "name": "@warp/server-reylo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A Warp shape source over reylo queries (any Standard Query), run through effect/sql so it shares Warp's transactions.",
+  "type": "module",
+  "exports": {
+    "./reylo-shape": "./src/feature/reylo-shape/reylo-shape.make.ts",
+    "./reylo-sql": "./src/platform/reylo-sql/reylo-sql.make.ts"
+  },
+  "dependencies": {
+    "@warp/schema": "workspace:*",
+    "@warp/server": "workspace:*",
+    "effect": "4.1.7"
+  }
+}

@@ -1,0 +1,1 @@
+direct_url: ${DATABASE_URL:-mysql://warp:warp@127.0.0.1:3307/warp_issues_reylo}

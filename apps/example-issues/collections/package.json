@@ -1,0 +1,36 @@
+{
+  "name": "@warp/example-issues-collections",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The issues example's client side without a UI: collection services, the app's HttpApi client and the board's collection queries, shared by both clients. Its tests run against all three servers.",
+  "type": "module",
+  "exports": {
+    "./issue-collection": "./src/feature/issue/issue.collection.ts",
+    "./issue-collection-query": "./src/feature/issue/issue.collection-query.ts",
+    "./issue-schema": "./src/feature/issue/issue.schema.ts",
+    "./project-collection": "./src/feature/project/project.collection.ts",
+    "./member-collection": "./src/feature/member/member.collection.ts",
+    "./app-client": "./src/platform/api/app-client.service.ts"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@warp/client": "workspace:*",
+    "@warp/example-issues-shared": "workspace:*",
+    "@warp/schema": "workspace:*",
+    "effect": "4.1.7"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "4.1.7",
+    "@effect/sql-mysql2": "4.1.7",
+    "@effect/sql-pg": "4.1.7",
+    "@effect/sql-sqlite-node": "4.1.7",
+    "@effect/vitest": "4.1.7",
+    "@warp/example-issues-server-qb": "workspace:*",
+    "@warp/example-issues-server-reylo": "workspace:*",
+    "@warp/example-issues-server-sql": "workspace:*",
+    "@warp/server": "workspace:*",
+    "vitest": "5.1.2"
+  }
+}
