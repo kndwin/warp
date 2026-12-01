@@ -2,7 +2,7 @@
   "name": "@warp/server-qb",
   "version": "0.0.0",
   "private": true,
-  "description": "A Warp shape source on effect-qb tables and queries, rendered for Postgres and run through effect/sql.",
+  "description": "A Warp shape source on effect-qb tables and queries, rendered for Postgres, MySQL or SQLite and run through effect/sql.",
   "type": "module",
   "exports": {
     "./qb-shape": "./src/feature/qb-shape/qb-shape.make.ts",
@@ -18,6 +18,9 @@
     "effect-qb": "0.24.2"
   },
   "devDependencies": {
+    "@effect/sql-mysql2": "4.1.7",
+    "@effect/sql-pg": "4.1.7",
+    "@effect/sql-sqlite-node": "4.1.7",
     "@effect/vitest": "4.1.7",
     "vitest": "5.1.2"
   }

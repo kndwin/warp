@@ -1,4 +1,5 @@
 import type * as Shape from "@warp/schema/shape"
+import * as ShadowTable from "@warp/server/shadow-table"
 import * as ShapeSource from "@warp/server/shape-source"
 import { Effect } from "effect"
 import { Query, Table } from "effect-qb"
@@ -12,8 +13,6 @@ type Fits<S extends Shape.Any, T extends Table.AnyTable> =
     : never
 
 type Predicate = Parameters<typeof Query.where>[0]
-
-const quote = (name: string) => `"${name.replaceAll(`"`, `""`)}"`
 
 const groupsWithUniqueKeys = <A>(items: ReadonlyArray<A>, keyOf: (a: A) => string) => {
   const groups: Array<{
@@ -50,7 +49,10 @@ export const make = <S extends Shape.Any, T extends Table.AnyTable>(
     }
     const keyOf = (row: { readonly [field: string]: unknown }) => String(row[shape.key])
 
-    const snapshot = (params: Shape.Params<S>) => qb.run(select(selection, params))
+    const shadowTable = yield* ShadowTable.make(qb.sql, name)
+
+    const snapshot = (params: Shape.Params<S>) =>
+      qb.run(select(selection, params)).pipe(Effect.flatMap(shadowTable.decode))
 
     const matches = Effect.fnUntraced(function* (
       params: Shape.Params<S>,
@@ -58,13 +60,12 @@ export const make = <S extends Shape.Any, T extends Table.AnyTable>(
     ) {
       const hit = rows.map(() => false)
       const rendered = qb.render(select({ warpKey: column(shape.key) }, params))
+      const shadow = yield* Effect.orDie(shadowTable.shadow(rendered.params.length))
       for (const group of groupsWithUniqueKeys(rows, keyOf)) {
         const input = JSON.stringify(group.items.map(({ item }) => item))
-        const source = `SELECT * FROM jsonb_populate_recordset(NULL::${quote(name)}, $${rendered.params.length + 1}::jsonb)`
-        const found = yield* qb.sql.unsafe<{ readonly warpKey: unknown }>(
-          `WITH ${quote(name)} AS (${source}) ${rendered.sql}`,
-          [...rendered.params, input]
-        )
+        const found = yield* qb.sql.unsafe<{ readonly warpKey: unknown }>(`WITH ${shadow.text} ${rendered.sql}`, [
+          ...shadow.params(input, rendered.params)
+        ])
         const keys = new Set(found.map((r) => String(r.warpKey)))
         for (const { at, item } of group.items) {
           hit[at] = keys.has(keyOf(item))

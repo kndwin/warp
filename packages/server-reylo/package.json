@@ -2,15 +2,25 @@
   "name": "@warp/server-reylo",
   "version": "0.0.0",
   "private": true,
-  "description": "A Warp shape source over reylo queries (any Standard Query), run through effect/sql so it shares Warp's transactions.",
+  "description": "A Warp shape source over reylo queries (any Standard Query) on Postgres, MySQL or SQLite, run through effect/sql so it shares Warp's transactions.",
   "type": "module",
   "exports": {
     "./reylo-shape": "./src/feature/reylo-shape/reylo-shape.make.ts",
     "./reylo-sql": "./src/platform/reylo-sql/reylo-sql.make.ts"
   },
+  "scripts": {
+    "test": "vitest run"
+  },
   "dependencies": {
     "@warp/schema": "workspace:*",
     "@warp/server": "workspace:*",
     "effect": "4.1.7"
+  },
+  "devDependencies": {
+    "@effect/sql-mysql2": "4.1.7",
+    "@effect/sql-pg": "4.1.7",
+    "@effect/sql-sqlite-node": "4.1.7",
+    "@effect/vitest": "4.1.7",
+    "vitest": "5.1.2"
   }
 }

@@ -1,13 +1,6 @@
 import { Command, Router } from "@effect/ui"
 import { Match } from "effect"
-import {
-  getMode,
-  getOtherMode,
-  getStack,
-  getStackSearch,
-  getStackWithDatabase,
-  getStackWithQuery
-} from "../look/look.pure.ts"
+import { getMode, getOtherMode, getStack, getStackSearch } from "../look/look.pure.ts"
 import { ClearCopiedPageCommand, CopyPageCommand } from "./app.command.ts"
 import type { AppDef } from "./app.component.ts"
 import { getPageMarkdown } from "./app.pure.ts"
@@ -44,7 +37,7 @@ export const update = (def: typeof AppDef) =>
         Router.patchSearch(
           AppRoute,
           $.model.route,
-          getStackSearch({ stack: getStackWithQuery({ stack: getStack({ search: $.model.route.search }), query }) })
+          getStackSearch({ stack: { ...getStack({ search: $.model.route.search }), query } })
         ).pipe(Command.asNoop)
       ),
     PickedDatabase: ($, { database }) =>
@@ -52,9 +45,7 @@ export const update = (def: typeof AppDef) =>
         Router.patchSearch(
           AppRoute,
           $.model.route,
-          getStackSearch({
-            stack: getStackWithDatabase({ stack: getStack({ search: $.model.route.search }), database })
-          })
+          getStackSearch({ stack: { ...getStack({ search: $.model.route.search }), database } })
         ).pipe(Command.asNoop)
       ),
     PressedCopyPage: ($) =>

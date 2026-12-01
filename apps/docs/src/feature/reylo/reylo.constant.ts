@@ -54,7 +54,7 @@ reylo generate typescript 'src/**/*.sql' \\
 export const reyloPage: typeof PageSchema.Type = {
   title: "reylo",
   summary:
-    "ReyloShape serves a shape from a .sql file that reylo types against your live database, on Postgres or MySQL, with reylo's own migrations.",
+    "ReyloShape serves a shape from a .sql file that reylo types against your live database, on Postgres, MySQL or SQLite, with reylo's own migrations.",
   sections: [
     {
       heading: "SQL first",
@@ -73,7 +73,7 @@ export const reyloPage: typeof PageSchema.Type = {
         },
         {
           _tag: "Text",
-          text: "ReyloShape.make checks that the query's params and rows fit the shape's contract, from the types reylo inferred. The query's own SQL is the filter: to check changed rows, ReyloShape prepends a CTE named after the table that holds them (jsonb_populate_recordset on Postgres, JSON_TABLE on MySQL), so the query reads them instead of the table."
+          text: "ReyloShape.make checks that the query's params and rows fit the shape's contract, from the types reylo inferred. The query's own SQL is the filter: to check changed rows, ReyloShape prepends a CTE named after the table that holds them (jsonb_populate_recordset on Postgres, JSON_TABLE on MySQL, json_each on SQLite), so the query reads them instead of the table."
         }
       ]
     },

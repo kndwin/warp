@@ -23,10 +23,4 @@ export const GetModeInputSchema = Schema.Struct({ chosen: Schema.optional(ModeSc
 
 export const GetStackInputSchema = Schema.Struct({ search: LookSearchSchema })
 
-export const GetStackWithQueryInputSchema = Schema.Struct({ stack: StackSchema, query: QuerySchema })
-
-export const GetStackWithDatabaseInputSchema = Schema.Struct({ stack: StackSchema, database: DatabaseSchema })
-
-export const SupportsInputSchema = Schema.Struct({ query: QuerySchema, database: DatabaseSchema })
-
 export const GetStackSearchInputSchema = Schema.Struct({ stack: StackSchema })

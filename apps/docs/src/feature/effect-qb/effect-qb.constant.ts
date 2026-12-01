@@ -102,7 +102,10 @@ export const effectQbPage: typeof PageSchema.Type = {
           _tag: "Table",
           columns: ["Topic", "Notes"],
           rows: [
-            ["Databases", "Postgres. effect-db's migrations support only Postgres today."],
+            [
+              "Databases",
+              "Postgres, MySQL and SQLite: QbSql renders with effect-qb's renderer for the connected database. effect-db's migrations support only Postgres today, so on MySQL or SQLite create the tables another way."
+            ],
             [
               "Mixing",
               "A server can use QbShape for some shapes and SqlShape for others; server-qb serves members with SqlShape."
