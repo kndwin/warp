@@ -1,5 +1,55 @@
 import type { PageSchema } from "../../platform/content/content.schema.ts"
 
+const example0 = `export const make = (config: { readonly streamsUrl: string; readonly publicStreamsUrl?: string }) =>
+  HttpApiBuilder.layer(AppApi).pipe(
+    Layer.provide([IssueApi.make(), WarpServer.make(AppApi, config)]),
+    Layer.provide([Shapes, Feed]),
+    Layer.provide(FetchHttpClient.layer)
+  )`
+
+const example1 = `Migrator.make({})({
+  loader: Migrator.fromRecord({
+    "1_create_issues": CreateIssuesMigration,
+    "2_warp_change_feed": WarpServer.makeMigration().pipe(Effect.provide([Shapes, Feed]))
+  })
+})`
+
+const example2 = `export const Feed = ChangeFeed.postgres   // or ChangeFeed.mysql, ChangeFeed.sqlite`
+
+const example3 = `update: ({ params, payload }) =>
+  Effect.gen(function* () {
+    const feed = yield* ChangeFeed
+    const { txid } = yield* feed.write(
+      sql\`UPDATE issues SET \${sql.update(payload)} WHERE id = \${params.id}\`
+    )
+    return { txid }   // the client settles with SettleStrategy.TransactionId({ txid })
+  })`
+
+const example4 = `// a read-only issues shape: the same reads as SqlShape, with no writes, so /mutations refuses it
+export const ReadOnlyIssueShapeSource = Effect.gen(function* () {
+  const { writes, ...read } = yield* SqlShape.make(IssueShape, {
+    table: "issues",
+    where: (row, params) => CollectionExpression.eq(row.projectId, params.projectId)
+  })
+  return ShapeSource.make(read)
+})`
+
+const example5 = `export const Shapes = ShapeSources.layer([IssueShapeSource, ProjectShapeSource, MemberShapeSource])`
+
+const example6 = `export const IssueShapeSource = SqlShape.make(IssueShape, {
+  table: "issues",
+  where: (row, params) => CollectionExpression.eq(row.projectId, params.projectId)
+})
+
+// or with SQL the expression language doesn't have
+export const RecentIssueShapeSource = SqlShape.make(RecentIssueShape, {
+  table: "issues",
+  whereSql: (sql, { projectId }) =>
+    sql\`"projectId" = \${projectId} AND "updatedAt" > now() - interval '7 days'\`
+})`
+
+const example7 = `const Streams = DurableStreamsServer.layer({ port: 4437, dataDir: ".streams" })`
+
 const wiring = `export const Shapes = ShapeSources.layer([IssueShapeSource, MemberShapeSource])
 export const Feed = ChangeFeed.postgres
 
@@ -30,12 +80,14 @@ export const serverApiPage: typeof PageSchema.Type = {
           entries: [
             {
               name: "WarpServer.make",
+              example: example0,
               signature:
                 "make(api: HttpApi containing WarpGroup, { streamsUrl: string; publicStreamsUrl?: string }): Layer",
               text: "Handles the protocol's endpoints with Shapes and Mutations. streamsUrl is where the server appends to streams; publicStreamsUrl, if different, is the URL clients read them from. Needs ShapeSources, ChangeFeed, SqlClient and an HttpClient."
             },
             {
               name: "WarpServer.makeMigration",
+              example: example1,
               signature: "makeMigration(): Effect<void, SqlError, ChangeFeed | ShapeSources>",
               text: "Installs the change feed's tables and triggers for every table a source serves. Run it as a migration after your tables exist."
             }
@@ -51,6 +103,7 @@ export const serverApiPage: typeof PageSchema.Type = {
           entries: [
             {
               name: "ChangeFeed.postgres",
+              example: example2,
               text: "Triggers write to warp_changes, stamped with pg_current_xact_id. Tracked writes take an advisory lock, so positions commit in order."
             },
             {
@@ -78,6 +131,7 @@ export const serverApiPage: typeof PageSchema.Type = {
             },
             {
               name: "write",
+              example: example3,
               signature: "write(write: Effect<A>): Effect<{ txid: string; value: A }>",
               text: "Runs a write in a tracked transaction and returns its txid. Wrap your own handlers in it to settle by txid."
             }
@@ -94,10 +148,11 @@ export const serverApiPage: typeof PageSchema.Type = {
             {
               name: "ShapeSource.make",
               signature: "make(source: ShapeSource<S>): ShapeSource<S>",
-              text: "Builds a source by hand, for when none of the adapters fit."
+              text: "Builds a source by hand, for when none of the adapters fit, or to change one an adapter built."
             },
             {
               name: "ShapeSource<S>",
+              example: example4,
               signature: `{
   shape: S
   table: string
@@ -124,6 +179,7 @@ export const serverApiPage: typeof PageSchema.Type = {
           entries: [
             {
               name: "ShapeSources.layer",
+              example: example5,
               signature: "layer(sources: ReadonlyArray<Effect<ShapeSource, never, R>>): Layer<ShapeSources, never, R>",
               text: "Registers the app's sources, by shape name. Their tables are the ones the feed tracks."
             }
@@ -139,6 +195,7 @@ export const serverApiPage: typeof PageSchema.Type = {
           entries: [
             {
               name: "SqlShape.make",
+              example: example6,
               signature: `make(shape, {
   table: string
   where: (row: Columns<Row>, params: Params<P>) => Expression
@@ -173,6 +230,7 @@ export const serverApiPage: typeof PageSchema.Type = {
             },
             {
               name: "@warp/server/durable-streams-server · DurableStreamsServer",
+              example: example7,
               signature: "layer({ port, host?, dataDir?, longPollTimeout? })",
               text: "Runs a durable streams server in the same process, for development and tests."
             },

@@ -32,7 +32,7 @@ const Table = <Msg>(h: Html.H<Msg>, columns: ReadonlyArray<string>, rows: Readon
         )
     )
 
-const ApiEntry = <Msg>(h: Html.H<Msg>, entry: typeof ApiEntrySchema.Type, index: number) =>
+const ApiEntry = <Msg>(h: Html.H<Msg>, key: string, entry: typeof ApiEntrySchema.Type, index: number) =>
   VStack(h.div, { gap: "2" })
     .attr(
       "style",
@@ -51,7 +51,11 @@ const ApiEntry = <Msg>(h: Html.H<Msg>, entry: typeof ApiEntrySchema.Type, index:
             .children(signature)
         ])
       ),
-      Text(h.p, { size: "2", tone: "muted" }).attr("style", "line-height: 1.6; margin: 0;").children(entry.text)
+      Text(h.p, { size: "2", tone: "muted" }).attr("style", "line-height: 1.6; margin: 0;").children(entry.text),
+      ...Match.value(entry.example).pipe(
+        Match.when(undefined, () => []),
+        Match.orElse((code) => [CodeBlock(h, { key: `${key}-${index}`, code, language: entry.language ?? "ts" })])
+      )
     )
 
 const Block = <Msg>(h: Html.H<Msg>, key: string, block: typeof BlockSchema.Type) =>
@@ -68,7 +72,7 @@ const Block = <Msg>(h: Html.H<Msg>, key: string, block: typeof BlockSchema.Type)
       Table: ({ columns, rows }) => Table(h, columns, rows),
       Api: ({ entries }) =>
         Section(h.div, { surface: "card", pad: "0" }).children(
-          ...entries.map((entry, index) => ApiEntry(h, entry, index))
+          ...entries.map((entry, index) => ApiEntry(h, key, entry, index))
         ),
       Cards: ({ cards }) =>
         Grid(h.div, { columns: "3", gap: "3", stack: true }).children(

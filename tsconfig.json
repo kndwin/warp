@@ -8,6 +8,7 @@
     "packages/*/test",
     "packages/*/vitest.config.ts",
     "apps/docs/src",
+    "apps/docs/vitest.config.ts",
     "apps/*/*/src",
     "apps/*/*/test",
     "apps/*/*/vitest.config.ts",

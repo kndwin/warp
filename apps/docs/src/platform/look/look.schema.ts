@@ -1,7 +1,9 @@
-import { Effect, Schema } from "effect"
+import { Schema } from "effect"
 
 export const ModeSchema = Schema.Literals(["light", "dark"])
 
-export const LookSearchSchema = Schema.Struct({
-  mode: ModeSchema.pipe(Schema.withDecodingDefaultKey(Effect.succeed("light" as const)))
-})
+export const LookSearchSchema = Schema.Struct({ mode: Schema.optionalKey(ModeSchema) })
+
+export const GetOtherModeInputSchema = Schema.Struct({ mode: ModeSchema })
+
+export const GetModeInputSchema = Schema.Struct({ chosen: Schema.optional(ModeSchema), system: ModeSchema })

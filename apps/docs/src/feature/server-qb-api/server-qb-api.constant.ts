@@ -1,5 +1,26 @@
 import type { PageSchema } from "../../platform/content/content.schema.ts"
 
+const example0 = `export const IssueTable = Table.make("issues", {
+  id: Column.text().pipe(Column.primaryKey),
+  projectId: Column.text(),
+  assigneeId: Column.text().pipe(Column.nullable),
+  title: Column.text(),
+  closed: Column.boolean()
+})
+
+export const IssueShapeSource = QbShape.make(IssueShape, {
+  table: IssueTable,
+  where: (params) => Query.eq(IssueTable.projectId, params.projectId)
+})`
+
+const example1 = `const qb = yield* QbSql.make()
+const [current] = yield* qb.execute(
+  Query.select({ title: IssueTable.title }).pipe(
+    Query.from(IssueTable),
+    Query.where(Query.eq(IssueTable.id, params.id))
+  )
+)`
+
 export const serverQbApiPage: typeof PageSchema.Type = {
   title: "@warp/server-qb",
   summary: "Shape sources and queries written with effect-qb's typed tables, on Postgres.",
@@ -12,6 +33,7 @@ export const serverQbApiPage: typeof PageSchema.Type = {
           entries: [
             {
               name: "QbShape.make",
+              example: example0,
               signature: `make(shape, {
   table: T & Fits<S, T>
   where: (params: Shape.Params<S>) => Predicate
@@ -35,6 +57,7 @@ export const serverQbApiPage: typeof PageSchema.Type = {
             },
             {
               name: "execute",
+              example: example1,
               signature: "execute(plan: QueryPlan): Effect<ReadonlyArray<ResultRow<plan>>, SqlError>",
               text: "Renders a plan and runs it, typed by the plan's result row. Use it in handlers, inside ChangeFeed.write."
             },

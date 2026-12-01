@@ -19,6 +19,7 @@ import { ServerQbApiPage } from "../../feature/server-qb-api/server-qb-api.view.
 import { ServerReyloApiPage } from "../../feature/server-reylo-api/server-reylo-api.view.ts"
 import { ShapesPage } from "../../feature/shapes/shapes.view.ts"
 import { SqlClientPage } from "../../feature/sql-client/sql-client.view.ts"
+import { getMode } from "../look/look.pure.ts"
 import { Logo } from "../logo/logo.view.ts"
 import { Button, ButtonLink } from "../ui/button.ts"
 import { Layout, LayoutContent, LayoutHeader, LayoutPanel } from "../ui/layout.ts"
@@ -136,6 +137,9 @@ const getArea = (model: typeof AppModelSchema.Type) =>
 const getAreaPages = (model: typeof AppModelSchema.Type, area: string) =>
   getPages(model).filter((page) => page.area === area)
 
+const getModelMode = (model: typeof AppModelSchema.Type) =>
+  getMode({ chosen: model.route.search.mode, system: model.system })
+
 const getTitle = (model: typeof AppModelSchema.Type) =>
   Match.value(getPage(model)).pipe(
     Match.when(undefined, () => "Not found · Warp"),
@@ -187,11 +191,11 @@ const Header = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onMode: 
       Button(h, {
         size: "1",
         onPress: onMode,
-        label: Match.value(model.route.search.mode).pipe(
+        label: Match.value(getModelMode(model)).pipe(
           Match.when("light", () => "Dark mode"),
           Match.orElse(() => "Light mode")
         ),
-        children: Match.value(model.route.search.mode).pipe(
+        children: Match.value(getModelMode(model)).pipe(
           Match.when("light", () => "☾"),
           Match.orElse(() => "☀")
         )
@@ -274,7 +278,7 @@ export const view = (def: typeof AppDef) =>
   def.view((h, model) =>
     Layout(h.div)
       .attr("data-theme", "brand")
-      .attr("data-mode", model.route.search.mode)
+      .attr("data-mode", getModelMode(model))
       .children(
         Header(h, model, AppMessageSchema.PressedMode(), AppMessageSchema.PressedMenu()),
         LayoutPanel(h.nav, { side: "start", flush: true })
@@ -291,6 +295,6 @@ export const view = (def: typeof AppDef) =>
   )
 
 export const head = (_def: typeof AppDef) => (input: { readonly model: typeof AppModelSchema.Type }) => [
-  HtmlHead.meta({ name: "color-scheme", content: input.model.route.search.mode }),
+  HtmlHead.meta({ name: "color-scheme", content: getModelMode(input.model) }),
   Head.title(getTitle(input.model))
 ]

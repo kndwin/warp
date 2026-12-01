@@ -30,7 +30,9 @@ export const CardsBlockSchema = Schema.TaggedStruct("Cards", {
 export const ApiEntrySchema = Schema.Struct({
   name: Schema.String,
   signature: Schema.optionalKey(Schema.String),
-  text: Schema.String
+  text: Schema.String,
+  example: Schema.optionalKey(Schema.String),
+  language: Schema.optionalKey(LanguageSchema)
 })
 
 export const ApiBlockSchema = Schema.TaggedStruct("Api", { entries: Schema.Array(ApiEntrySchema) })

@@ -1,5 +1,15 @@
 import type { PageSchema } from "../../platform/content/content.schema.ts"
 
+const example0 = `-- reylo/queries/issues-by-project.sql
+select id, projectId, assigneeId, title, closed
+from issues
+where projectId = :projectId`
+
+const example1 = `const reylo = yield* ReyloSql.make()
+
+yield* reylo.run(renameMember, { id: params.id, name: payload.name })
+const member = yield* reylo.run(memberById, { id: params.id })   // Member | null`
+
 export const serverReyloApiPage: typeof PageSchema.Type = {
   title: "@warp/server-reylo",
   summary: "Shape sources and queries from reylo's typed .sql files, on Postgres or MySQL.",
@@ -12,6 +22,8 @@ export const serverReyloApiPage: typeof PageSchema.Type = {
           entries: [
             {
               name: "ReyloShape.make",
+              example: example0,
+              language: "sql",
               signature: `make(shape, {
   table: string
   query: StandardQuery<Shape.Params<S>, ReadonlyArray<Shape.Row<S>>>
@@ -35,6 +47,7 @@ export const serverReyloApiPage: typeof PageSchema.Type = {
             },
             {
               name: "run",
+              example: example1,
               signature: "run(query: Q, input: InputOf<Q>): Effect<OutputOf<Q>, SqlError>",
               text: "Runs a query and returns its typed output: an array, one row or null, or nothing, by the query's cardinality. Rows go through reylo's decoder where it has one, which turns MySQL's TINYINT(1) into booleans."
             },

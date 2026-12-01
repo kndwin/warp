@@ -1,5 +1,85 @@
 import type { PageSchema } from "../../platform/content/content.schema.ts"
 
+const example0 = `const issues = yield* IssueCollection
+const open = [...(yield* SubscriptionRef.get(issues.rows)).values()].filter((issue) => !issue.closed)`
+
+const example1 = `const issues = yield* IssueCollection
+yield* issues.insert({ id: crypto.randomUUID(), projectId, assigneeId: null, title, closed: false })
+yield* issues.update(id, { closed: true })
+yield* issues.delete(id)`
+
+const example2 = `export class IssueCollection extends DurableStreamCollection.Service<IssueCollection>()("issues/Issue", {
+  shape: IssueShape,
+  persist: { key: ({ projectId }) => \`issues:\${projectId}\` },
+  onUpdate: ({ key, patch }) =>
+    Effect.gen(function* () {
+      const api = yield* AppClient
+      yield* api.issues.update({ params: { id: key }, payload: patch })
+      return SettleStrategy.Key()
+    })
+}) {}`
+
+const example3 = `const Collections = Layer.mergeAll(
+  IssueCollection.layer({ projectId: "demo-sync" }),
+  MemberCollection.layer({ workspaceId: "demo" })
+).pipe(
+  Layer.provide(WarpClient.layer({ baseUrl: "http://localhost:3000" })),
+  Layer.provide(CollectionStore.layerOpfs({ directory: "warp-issues" })),
+  Layer.provide(FetchHttpClient.layer)
+)`
+
+const example4 = `export class MemberCollection extends QueryCollection.Service<MemberCollection>()("issues/Member", {
+  shape: MemberShape,
+  fetch: ({ workspaceId }) =>
+    Effect.gen(function* () {
+      const api = yield* AppClient
+      return yield* api.members.list({ params: { workspaceId } })
+    }),
+  onUpdate: ({ key, patch }) =>
+    Effect.gen(function* () {
+      const api = yield* AppClient
+      return yield* api.members.rename({ params: { id: key }, payload: { name: patch.name ?? "" } })
+    })
+}) {}
+
+// or with no fetch: POST /warp/shapes/projects/rows every 30 seconds
+export class ProjectCollection extends QueryCollection.Service<ProjectCollection>()("issues/Project", {
+  shape: ProjectShape,
+  refetchInterval: "30 seconds"
+}) {}`
+
+const example5 = `onUpdate: ({ key, patch }) =>
+  Effect.gen(function* () {
+    const api = yield* AppClient
+    const { txid } = yield* api.issues.update({ params: { id: key }, payload: patch })
+    return SettleStrategy.TransactionId({ txid })
+  })`
+
+const example6 = `SettleStrategy.Match({
+  match: (change, mutation) => change._tag === "Update" && change.key === mutation.key && change.value.closed
+})`
+
+const example7 = `export const IssueItemsCollectionQuery = ({ issues, members }) =>
+  CollectionQuery.from({ issue: issues }).pipe(
+    CollectionQuery.leftJoin({ member: members }, ({ issue, member }) =>
+      CollectionExpression.eq(issue.assigneeId, member.id)
+    ),
+    CollectionQuery.where(({ issue }) => CollectionExpression.eq(issue.closed, false)),
+    CollectionQuery.orderBy(({ issue }) => [issue.title]),
+    CollectionQuery.select(({ issue, member }) => ({
+      id: issue.id,
+      title: issue.title,
+      assignee: member?.name ?? null
+    }))
+  )`
+
+const example8 = `const issues = yield* IssueCollection
+const members = yield* MemberCollection
+IssueItemsCollectionQuery({ issues, members }).pipe(
+  CollectionQuery.stream,
+  Stream.runForEach(({ status, rows }) => Effect.log(status, rows.length))
+)`
+
 export const clientApiPage: typeof PageSchema.Type = {
   title: "@warp/client",
   summary:
@@ -17,6 +97,7 @@ export const clientApiPage: typeof PageSchema.Type = {
           entries: [
             {
               name: "rows",
+              example: example0,
               signature: "SubscriptionRef<ReadonlyMap<string, Row>>",
               text: "The synced rows with pending writes laid over them, by key."
             },
@@ -28,6 +109,7 @@ export const clientApiPage: typeof PageSchema.Type = {
             { name: "get", signature: "get(key: string): Row | undefined", text: "One row, as rows has it now." },
             {
               name: "insert · update · delete",
+              example: example1,
               signature:
                 "insert(value: Create): Effect<void, MutationFailed>\nupdate(key: string, patch: Patch): Effect<void, MutationFailed>\ndelete(key: string): Effect<void, MutationFailed>",
               text: "Applies the write at once as a pending write, runs the handler, and succeeds once it has settled. Fails with MutationFailed, and rolls back, when the handler fails."
@@ -49,6 +131,7 @@ export const clientApiPage: typeof PageSchema.Type = {
           entries: [
             {
               name: "DurableStreamCollection.Service",
+              example: example2,
               signature: `class IssueCollection extends DurableStreamCollection.Service<IssueCollection>()("app/Issue", {
   shape: IssueShape,
   settleTimeout?: Duration.Input,          // default 15 seconds
@@ -61,6 +144,7 @@ export const clientApiPage: typeof PageSchema.Type = {
             },
             {
               name: "IssueCollection.layer",
+              example: example3,
               signature: "layer(params: Shape.Params<S>): Layer<IssueCollection, never, WarpClient | HttpClient | R>",
               text: "Opens the collection for these params, and syncs for the life of the layer. R is whatever the handlers need. If a CollectionStore is provided and persist is set, it saves there."
             },
@@ -80,6 +164,7 @@ export const clientApiPage: typeof PageSchema.Type = {
           entries: [
             {
               name: "QueryCollection.Service",
+              example: example4,
               signature: `class MemberCollection extends QueryCollection.Service<MemberCollection>()("app/Member", {
   shape: MemberShape,
   fetch?: (params) => Effect<ReadonlyArray<Row>>,   // default: POST /warp/shapes/:name/rows
@@ -112,6 +197,7 @@ export const clientApiPage: typeof PageSchema.Type = {
           entries: [
             {
               name: "SettleStrategy.TransactionId({ txid })",
+              example: example5,
               text: "When a change with this txid arrives. The most precise: return the txid from ChangeFeed.write."
             },
             { name: "SettleStrategy.Key()", text: "When any change to the written key arrives." },
@@ -121,6 +207,7 @@ export const clientApiPage: typeof PageSchema.Type = {
             },
             {
               name: "SettleStrategy.Match({ match })",
+              example: example6,
               signature: "match(change: Change<Row>, mutation: Mutation<Row, Create>): boolean",
               text: "When a change passes your test."
             },
@@ -145,6 +232,7 @@ export const clientApiPage: typeof PageSchema.Type = {
           entries: [
             {
               name: "from",
+              example: example7,
               signature: "from({ issue: issues }): Query",
               text: "Starts a query from one collection, or another query, under an alias."
             },
@@ -162,6 +250,7 @@ export const clientApiPage: typeof PageSchema.Type = {
             { name: "select", signature: "select((env) => Out)", text: "Maps each joined row to the output row." },
             {
               name: "stream",
+              example: example8,
               signature: "stream(query): Stream<{ status; rows: ReadonlyArray<Out> }>",
               text: "Runs the query live. It emits again whenever a source's rows change, with the least ready status of its sources."
             }
