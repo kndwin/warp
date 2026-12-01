@@ -4,7 +4,7 @@ import type {
   MapFilesToCodeInputSchema,
   MapPageToMarkdownInputSchema
 } from "./content.schema.ts"
-import { clientLabels, serverLabels } from "../look/look.constant.ts"
+import { clientLabels, databaseLabels, queryLabels } from "../look/look.constant.ts"
 import { isForStack } from "./content.pure.predicate.ts"
 
 const getHeader = (name: string, language: string) =>
@@ -56,15 +56,20 @@ const getCodeMarkdown = (code: string, language: string, title?: string) => {
 
 const getStackLabels = (item: {
   readonly client?: keyof typeof clientLabels
-  readonly server?: keyof typeof serverLabels
+  readonly query?: keyof typeof queryLabels
+  readonly database?: keyof typeof databaseLabels
 }) => [
   ...Match.value(item.client).pipe(
     Match.when(undefined, () => []),
     Match.orElse((client) => [clientLabels[client]])
   ),
-  ...Match.value(item.server).pipe(
+  ...Match.value(item.query).pipe(
     Match.when(undefined, () => []),
-    Match.orElse((server) => [serverLabels[server]])
+    Match.orElse((query) => [queryLabels[query]])
+  ),
+  ...Match.value(item.database).pipe(
+    Match.when(undefined, () => []),
+    Match.orElse((database) => [databaseLabels[database]])
   )
 ]
 

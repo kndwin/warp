@@ -19,10 +19,11 @@ import { ServerQbApiPage } from "../../feature/server-qb-api/server-qb-api.view.
 import { ServerReyloApiPage } from "../../feature/server-reylo-api/server-reylo-api.view.ts"
 import { ShapesPage } from "../../feature/shapes/shapes.view.ts"
 import { SqlClientPage } from "../../feature/sql-client/sql-client.view.ts"
-import { EffectMark, MysqlMark, PostgresMark, ReactMark, SqliteMark } from "../brand/brand.view.ts"
-import { clientLabels, serverLabels } from "../look/look.constant.ts"
+import { EffectMark, MysqlMark, PostgresMark, ReactMark, SqlFileMark, SqliteMark } from "../brand/brand.view.ts"
+import { clientLabels, databaseLabels, databasesByQuery, queryLabels } from "../look/look.constant.ts"
+import { isSupported } from "../look/look.pure.predicate.ts"
 import { getMode, getStack } from "../look/look.pure.ts"
-import { ClientSchema, ServerSchema } from "../look/look.schema.ts"
+import { ClientSchema, DatabaseSchema, QuerySchema, type StackSchema } from "../look/look.schema.ts"
 import { Menu } from "../ui/menu.ts"
 import { Logo } from "../logo/logo.view.ts"
 import { Button, ButtonLink } from "../ui/button.ts"
@@ -87,11 +88,32 @@ const ClientMark = <Msg>(h: Html.H<Msg>, client: string) =>
     Match.orElse(() => EffectMark(h))
   )
 
-const ServerMark = <Msg>(h: Html.H<Msg>, server: string) =>
-  Match.value(server).pipe(
-    Match.when("qb", () => PostgresMark(h)),
-    Match.when("reylo", () => MysqlMark(h)),
+const QueryMark = <Msg>(h: Html.H<Msg>, query: string) =>
+  Match.value(query).pipe(
+    Match.when("reylo", () => SqlFileMark(h)),
+    Match.orElse(() => EffectMark(h))
+  )
+
+const DatabaseMark = <Msg>(h: Html.H<Msg>, database: string) =>
+  Match.value(database).pipe(
+    Match.when("postgres", () => PostgresMark(h)),
+    Match.when("mysql", () => MysqlMark(h)),
     Match.orElse(() => SqliteMark(h))
+  )
+
+const getQueryItemLabel = (query: typeof QuerySchema.Type) =>
+  Match.value(databasesByQuery[query].length === DatabaseSchema.literals.length).pipe(
+    Match.when(true, () => queryLabels[query]),
+    Match.orElse(
+      () =>
+        `${queryLabels[query]} · ${databasesByQuery[query].map((database) => databaseLabels[database]).join(" or ")}`
+    )
+  )
+
+const getDatabaseItemLabel = (stack: typeof StackSchema.Type, database: typeof DatabaseSchema.Type) =>
+  Match.value(isSupported({ query: stack.query, database })).pipe(
+    Match.when(true, () => databaseLabels[database]),
+    Match.orElse(() => `${databaseLabels[database]} · with ${queryLabels.sql}`)
   )
 
 const StackMenus = (h: Html.H<typeof AppMessageSchema.Type>, model: typeof AppModelSchema.Type, place: string) => {
@@ -113,19 +135,32 @@ const StackMenus = (h: Html.H<typeof AppMessageSchema.Type>, model: typeof AppMo
       items: ClientSchema.literals.map((value) => ({ value, label: clientLabels[value] }))
     }),
     Menu(h, {
-      key: `server-menu-${place}`,
+      key: `query-menu-${place}`,
       size: "1",
-      open: model.stackMenu === `server-${place}`,
-      onOpenChange: ({ open }) => AppMessageSchema.ChangedStackMenu({ menu: `server-${place}`, open }),
+      open: model.stackMenu === `query-${place}`,
+      onOpenChange: ({ open }) => AppMessageSchema.ChangedStackMenu({ menu: `query-${place}`, open }),
       onPick: ({ value }) =>
         Option.getOrUndefined(
-          Option.map(Schema.decodeUnknownOption(ServerSchema)(value), (server) =>
-            AppMessageSchema.PickedServer({ server })
+          Option.map(Schema.decodeUnknownOption(QuerySchema)(value), (query) => AppMessageSchema.PickedQuery({ query }))
+        ),
+      trigger: [QueryMark(h, stack.query), queryLabels[stack.query]],
+      icon: (value) => QueryMark(h, value),
+      items: QuerySchema.literals.map((value) => ({ value, label: getQueryItemLabel(value) }))
+    }),
+    Menu(h, {
+      key: `database-menu-${place}`,
+      size: "1",
+      open: model.stackMenu === `database-${place}`,
+      onOpenChange: ({ open }) => AppMessageSchema.ChangedStackMenu({ menu: `database-${place}`, open }),
+      onPick: ({ value }) =>
+        Option.getOrUndefined(
+          Option.map(Schema.decodeUnknownOption(DatabaseSchema)(value), (database) =>
+            AppMessageSchema.PickedDatabase({ database })
           )
         ),
-      trigger: [ServerMark(h, stack.server), serverLabels[stack.server]],
-      icon: (value) => ServerMark(h, value),
-      items: ServerSchema.literals.map((value) => ({ value, label: serverLabels[value] }))
+      trigger: [DatabaseMark(h, stack.database), databaseLabels[stack.database]],
+      icon: (value) => DatabaseMark(h, value),
+      items: DatabaseSchema.literals.map((value) => ({ value, label: getDatabaseItemLabel(stack, value) }))
     })
   ]
 }

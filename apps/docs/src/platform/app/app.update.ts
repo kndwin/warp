@@ -1,6 +1,13 @@
 import { Command, Router } from "@effect/ui"
 import { Match } from "effect"
-import { getMode, getOtherMode } from "../look/look.pure.ts"
+import {
+  getMode,
+  getOtherMode,
+  getStack,
+  getStackSearch,
+  getStackWithDatabase,
+  getStackWithQuery
+} from "../look/look.pure.ts"
 import { ClearCopiedPageCommand, CopyPageCommand } from "./app.command.ts"
 import type { AppDef } from "./app.component.ts"
 import { getPageMarkdown } from "./app.pure.ts"
@@ -32,14 +39,23 @@ export const update = (def: typeof AppDef) =>
           )
         }).pipe(Command.asNoop)
       ),
-    PickedServer: ($, { server }) =>
+    PickedQuery: ($, { query }) =>
       $.evolve({ stackMenu: "" }).run(
-        Router.patchSearch(AppRoute, $.model.route, {
-          server: Match.value(server).pipe(
-            Match.when("sql", () => undefined),
-            Match.orElse(() => server)
-          )
-        }).pipe(Command.asNoop)
+        Router.patchSearch(
+          AppRoute,
+          $.model.route,
+          getStackSearch({ stack: getStackWithQuery({ stack: getStack({ search: $.model.route.search }), query }) })
+        ).pipe(Command.asNoop)
+      ),
+    PickedDatabase: ($, { database }) =>
+      $.evolve({ stackMenu: "" }).run(
+        Router.patchSearch(
+          AppRoute,
+          $.model.route,
+          getStackSearch({
+            stack: getStackWithDatabase({ stack: getStack({ search: $.model.route.search }), database })
+          })
+        ).pipe(Command.asNoop)
       ),
     PressedCopyPage: ($) =>
       Match.value(getPageMarkdown({ route: $.model.route })).pipe(

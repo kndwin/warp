@@ -33,3 +33,15 @@ export const SqliteMark = <Msg>(h: Html.H<Msg>, size = 16) => Filled(h, "0 0 24 
 export const PostgresMark = <Msg>(h: Html.H<Msg>, size = 16) => Filled(h, "0 0 24 24", postgresMark, size)
 
 export const MysqlMark = <Msg>(h: Html.H<Msg>, size = 16) => Filled(h, "0 0 24 24", mysqlMark, size)
+
+export const SqlFileMark = <Msg>(h: Html.H<Msg>, size = 16) =>
+  Mark(h, "0 0 24 24", size)
+    .attr("fill", "none")
+    .attr("stroke", "currentColor")
+    .attr("stroke-width", "1.8")
+    .attr("stroke-linejoin", "round")
+    .children(
+      h.path.attr("d", "M6 2.5h8l4.5 4.5v14.5H6z"),
+      h.path.attr("d", "M14 2.5V7h4.5"),
+      h.path.attr("d", "M9 12.5h6M9 16h6")
+    )

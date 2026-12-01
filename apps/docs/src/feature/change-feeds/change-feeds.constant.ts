@@ -46,9 +46,9 @@ export const changeFeedsPage: typeof PageSchema.Type = {
         {
           _tag: "Files",
           files: [
-            { name: "server.make.ts", code: pickFor("sqlite"), language: "ts", server: "sql" },
-            { name: "server.make.ts", code: pickFor("postgres"), language: "ts", server: "qb" },
-            { name: "server.make.ts", code: pickFor("mysql"), language: "ts", server: "reylo" }
+            { name: "server.make.ts", code: pickFor("sqlite"), language: "ts", database: "sqlite" },
+            { name: "server.make.ts", code: pickFor("postgres"), language: "ts", database: "postgres" },
+            { name: "server.make.ts", code: pickFor("mysql"), language: "ts", database: "mysql" }
           ]
         },
         {

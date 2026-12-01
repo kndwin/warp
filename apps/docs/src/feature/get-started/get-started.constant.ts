@@ -44,14 +44,69 @@ export const TodoShape = Shape.make("todos", {
   key: "id"
 })`
 
-const serverHead = `import { ShapeSources } from "@warp/server/shape-sources"
-import * as WarpServer from "@warp/server/warp-server"`
+const sourceSql = `import * as SqlShape from "@warp/server/sql-shape"
+import * as CollectionExpression from "@warp/schema/collection-expression"
 
-const serverTail = `export const Shapes = ShapeSources.layer([TodoShapeSource])
+export const TodoShapeSource = SqlShape.make(TodoShape, {
+  table: "todos",
+  where: (row, params) => CollectionExpression.eq(row.listId, params.listId)
+})`
+
+const sourceQbTable = `import { Column, Table } from "effect-qb"
+
+export const TodoTable = Table.make("todos", {
+  id: Column.text().pipe(Column.primaryKey),
+  listId: Column.text(),
+  title: Column.text(),
+  done: Column.boolean()
+})`
+
+const sourceQb = `import * as QbShape from "@warp/server-qb/qb-shape"
+import { Query } from "effect-qb"
+
+export const TodoShapeSource = QbShape.make(TodoShape, {
+  table: TodoTable,
+  where: (params) => Query.eq(TodoTable.listId, params.listId)
+})`
+
+const sourceReyloQuery = `select id, listId, title, done
+from todos
+where listId = :listId`
+
+const sourceReylo = `import * as ReyloShape from "@warp/server-reylo/reylo-shape"
+import { todosByList } from "./query.generated.ts"
+
+export const TodoShapeSource = ReyloShape.make(TodoShape, {
+  table: "todos",
+  query: todosByList
+})`
+
+const databaseLayer = {
+  sqlite: `import { SqliteClient } from "@effect/sql-sqlite-node"
+
+const Database = SqliteClient.layer({ filename: "todos.db" })
+const Feed = ChangeFeed.sqlite`,
+  postgres: `import { PgClient } from "@effect/sql-pg"
+
+const Database = PgClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })
+const Feed = ChangeFeed.postgres`,
+  mysql: `import { MysqlClient } from "@effect/sql-mysql2"
+
+const Database = MysqlClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })
+const Feed = ChangeFeed.mysql`
+}
+
+const serverFor = (database: keyof typeof databaseLayer) => `import { ChangeFeed } from "@warp/server/change-feed"
+import { ShapeSources } from "@warp/server/shape-sources"
+import * as WarpServer from "@warp/server/warp-server"
+${databaseLayer[database]}
+
+export const Shapes = ShapeSources.layer([TodoShapeSource])
 
 // once, after your own migrations: install the feed's triggers
 export const InstallWarp = WarpServer.makeMigration().pipe(
-  Effect.provide([Shapes, Feed])
+  Effect.provide([Shapes, Feed]),
+  Effect.provide(Database)
 )
 
 // serve /shapes and /mutations next to your own HttpApi groups
@@ -62,67 +117,6 @@ export const Api = HttpApiBuilder.layer(AppApi).pipe(
   Layer.provide([Shapes, Feed]),
   Layer.provide(Database)
 )`
-
-const serverSql = `${serverHead}
-import * as SqlShape from "@warp/server/sql-shape"
-import * as CollectionExpression from "@warp/schema/collection-expression"
-import { ChangeFeed } from "@warp/server/change-feed"
-import { SqliteClient } from "@effect/sql-sqlite-node"
-
-const TodoShapeSource = SqlShape.make(TodoShape, {
-  table: "todos",
-  where: (row, params) => CollectionExpression.eq(row.listId, params.listId)
-})
-
-const Database = SqliteClient.layer({ filename: "todos.db" })
-const Feed = ChangeFeed.sqlite
-
-${serverTail}`
-
-const serverQbTable = `import { Column, Table } from "effect-qb"
-
-export const TodoTable = Table.make("todos", {
-  id: Column.text().pipe(Column.primaryKey),
-  listId: Column.text(),
-  title: Column.text(),
-  done: Column.boolean()
-})`
-
-const serverQb = `${serverHead}
-import * as QbShape from "@warp/server-qb/qb-shape"
-import { ChangeFeed } from "@warp/server/change-feed"
-import { PgClient } from "@effect/sql-pg"
-import { Query } from "effect-qb"
-
-const TodoShapeSource = QbShape.make(TodoShape, {
-  table: TodoTable,
-  where: (params) => Query.eq(TodoTable.listId, params.listId)
-})
-
-const Database = PgClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })
-const Feed = ChangeFeed.postgres
-
-${serverTail}`
-
-const serverReyloQuery = `select id, listId, title, done
-from todos
-where listId = :listId`
-
-const serverReylo = `${serverHead}
-import * as ReyloShape from "@warp/server-reylo/reylo-shape"
-import { ChangeFeed } from "@warp/server/change-feed"
-import { MysqlClient } from "@effect/sql-mysql2"
-import { todosByList } from "./query.generated.ts"
-
-const TodoShapeSource = ReyloShape.make(TodoShape, {
-  table: "todos",
-  query: todosByList
-})
-
-const Database = MysqlClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })
-const Feed = ChangeFeed.mysql
-
-${serverTail}`
 
 const client = `import * as DurableStreamCollection from "@warp/client/durable-stream-collection"
 import { CollectionStore } from "@warp/client/collection-store"
@@ -243,22 +237,40 @@ export const getStartedPage: typeof PageSchema.Type = {
         {
           _tag: "Files",
           files: [
-            ...(["sql", "qb", "reylo"] as const).map((server) => ({
+            ...(["sql", "qb", "reylo"] as const).map((query) => ({
               name: "server",
-              code: runServer[server],
+              code: runServer[query],
               language: "shell" as const,
-              server
+              query
             })),
             ...(["effect-ui", "react"] as const).flatMap((client) =>
-              (["sql", "qb", "reylo"] as const).map((server) => ({
+              (["sql", "qb", "reylo"] as const).map((query) => ({
                 name: "client",
-                code: `# ${runClient[client].url}\n${runEnv[server]}pnpm --filter @warp/example-issues-${runClient[client].name} dev`,
+                code: `# ${runClient[client].url}\n${runEnv[query]}pnpm --filter @warp/example-issues-${runClient[client].name} dev`,
                 language: "shell" as const,
                 client,
-                server
+                query
               }))
             )
           ]
+        },
+        {
+          _tag: "Text",
+          text: "The example's effect/sql server runs on SQLite. Step 3 shows the same source on Postgres: only the database layer and the change feed change.",
+          query: "sql",
+          database: "postgres"
+        },
+        {
+          _tag: "Text",
+          text: "The example's effect/sql server runs on SQLite. Step 3 shows the same source on MySQL: only the database layer and the change feed change.",
+          query: "sql",
+          database: "mysql"
+        },
+        {
+          _tag: "Text",
+          text: "The example's reylo server runs on MySQL. Step 3 shows reylo on Postgres: the query stays the same, and the database layer and the change feed change.",
+          query: "reylo",
+          database: "postgres"
         },
         {
           _tag: "Text",
@@ -286,11 +298,17 @@ export const getStartedPage: typeof PageSchema.Type = {
         {
           _tag: "Files",
           files: [
-            { name: "server.make.ts", code: serverSql, language: "ts", server: "sql" },
-            { name: "todo.table.ts", code: serverQbTable, language: "ts", server: "qb" },
-            { name: "server.make.ts", code: serverQb, language: "ts", server: "qb" },
-            { name: "todos-by-list.sql", code: serverReyloQuery, language: "sql", server: "reylo" },
-            { name: "server.make.ts", code: serverReylo, language: "ts", server: "reylo" }
+            { name: "todo.shape-source.ts", code: sourceSql, language: "ts", query: "sql" },
+            { name: "todo.table.ts", code: sourceQbTable, language: "ts", query: "qb" },
+            { name: "todo.shape-source.ts", code: sourceQb, language: "ts", query: "qb" },
+            { name: "todos-by-list.sql", code: sourceReyloQuery, language: "sql", query: "reylo" },
+            { name: "todo.shape-source.ts", code: sourceReylo, language: "ts", query: "reylo" },
+            ...(["sqlite", "postgres", "mysql"] as const).map((database) => ({
+              name: "server.make.ts",
+              code: serverFor(database),
+              language: "ts" as const,
+              database
+            }))
           ]
         }
       ]
