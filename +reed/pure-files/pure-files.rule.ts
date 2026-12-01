@@ -5,7 +5,10 @@ import { PureFileKind } from "./pure.rule-file-kind.ts"
 import { PureMapFileKind } from "./pure-map.rule-file-kind.ts"
 import { PurePredicateFileKind } from "./pure-predicate.rule-file-kind.ts"
 import { NoAmbientLint } from "./no-ambient.rule-lint.ts"
+import { NoNondeterminismLint } from "./no-nondeterminism.rule-lint.ts"
 import { NoModuleStateLint } from "./no-module-state.rule-lint.ts"
+import { NoTopLevelStatementsLint } from "./no-top-level-statements.rule-lint.ts"
+import { NoComponentLint } from "./no-component.rule-lint.ts"
 import { OnlyFunctionsLint } from "./only-functions.rule-lint.ts"
 import { ObjectInputLint } from "./object-input.rule-lint.ts"
 import { SchemaInputLint } from "./schema-input.rule-lint.ts"
@@ -22,24 +25,23 @@ export const PureFilesRule = Rule.make({
       head: ["file", "holds", "named"],
       rows: [
         ["`*.pure.ts`", "getters and composers", "`get…`, `compose…`"],
-        ["`*.pure.map.ts`", "mappers", "`mapXToY`"],
+        ["`*.pure.map.ts`", "mappers: conversions from one representation to another", "`mapXToY`"],
         ["`*.pure.predicate.ts`", "predicates", "`is…`, `has…`, `should…`"]
       ]
     },
     points: [
-      "The other data kinds follow the same no-effects rule: every kind declared with `pure: true` (`*.make.ts`, `*.dsl.ts`, `*.schema.ts`, `*.constant.ts`, `*.collection.ts`, `*.collection-query.ts`, `*.table.ts`, `*.shape.ts`, `*.shape-source.ts`, `*.http-api.ts`, `*.migration.ts`, `*.update.ts`, `*.view.ts`, `*.route.ts`). A `*.make.ts` may return an Effect, a Stream or a Layer; it never runs one.",
+      "Every file kind declared with `pure: true` is a data module and follows the same no-effects lints: here, `*.make.ts`, `*.schema.ts`, `*.constant.ts`, and any kind a local rule declares pure. A `*.make.ts` may return an Effect, a Stream or a Layer; it never runs one.",
       "A pure file exports functions and types only. Plain values go in a `*.constant.ts` (`constant-files`), and Schemas in a `*.schema.ts` (`schema-files`).",
-      "Every pure file has a colocated test named after it: `x.pure.ts` → `x.pure.test.ts`, `x.pure.map.ts` → `x.pure.map.test.ts` (`test-files`).",
+      "Every pure file has a colocated test named after it: `x.pure.ts` → `x.pure.test.ts`, `x.pure.map.ts` → `x.pure.map.test.ts` (`test-files`). Naming is checked by `function-names`.",
       "Allowed: exported `const` functions and types; private constants and helpers; imports of other data modules and `effect`.",
-      "Not allowed: ambient effects (`window`, `document`, `navigator`, `localStorage`, `sessionStorage`, `fetch`, `console`, `process`, `globalThis`); non-determinism (`Math.random()`, `Date.now()`, `new Date()`); module state (top-level `let` or `var`); statements that run on import.",
-      "Effects run in a `*.service.ts` (`service-files`), in the Effects a `*.make.ts` returns, or in `apps/*/src/main.ts`.",
-      "Naming is checked by `function-names`."
+      "Not allowed in a data module: ambient globals (`window`, `document`, `navigator`, `localStorage`, `sessionStorage`, `fetch`, `console`, `process`, `globalThis`; `no-ambient`); non-determinism (`Math.random()`, `Date.now()`, `new Date()`; `no-nondeterminism`); module state (a top-level `let` or `var`; `no-module-state`); statements that run on import (`no-top-level-statements`); a UI component definition such as `Html.component({ … })` (`no-component`).",
+      "Effects run in a `*.build.ts`, in a service, in the Effects a `*.make.ts` returns, or in an app's `main.ts`."
     ],
     sections: [
       {
         heading: "Inputs: one object, typed by a Schema",
         paragraphs: [
-          "Every exported function takes one object parameter, and its type is a Schema type declared in a `*.schema.ts` (or a package's `…-schema` export): `export const getColumns = ({ expr }: typeof GetColumnsInputSchema.Type) => …`.",
+          "Every exported function takes one object parameter (`object-input`), and its type comes from a Schema in a `*.schema.ts` or a package's schema export (`schema-input`): either `typeof XSchema.Type`, or a type alias the schema module exports.",
           "The Schema is the input's type; nothing is decoded per call. Code at a boundary can decode with it.",
           "A generic function (`<A>({ values }: { readonly values: ReadonlyArray<A> })`) can't have a Schema input, so it only needs the single object parameter. Private helpers and callbacks inside the file are exempt."
         ]
@@ -54,6 +56,15 @@ export const PureFilesRule = Rule.make({
           const factor = 2
           export const getDouble = ({ value }: typeof GetDoubleInputSchema.Type) => value * factor
           export const getFirst = <A>({ values }: { readonly values: ReadonlyArray<A> }) => values[0]
+        `
+      }),
+      RuleExample.make({
+        title: "an input type aliased in the schema file",
+        file: "packages/x/src/feature/double/double.pure.ts",
+        code: `
+          import type { GetDoubleInput } from "./double.schema.ts"
+
+          export const getDouble = ({ value }: GetDoubleInput) => value * 2
         `
       }),
       RuleExample.make({
@@ -83,16 +94,7 @@ export const PureFilesRule = Rule.make({
         flags: OnlyFunctionsLint
       }),
       RuleExample.make({
-        title: "tested",
-        files: ["packages/x/src/feature/half/half.pure.ts", "packages/x/src/feature/half/half.pure.test.ts"]
-      }),
-      RuleExample.make({
-        title: "no test next to it",
-        files: ["packages/x/src/feature/half/half.pure.ts"],
-        flags: ColocatedTestLint
-      }),
-      RuleExample.make({
-        title: "ambient effect",
+        title: "reads a global",
         file: "packages/x/src/feature/log/log.pure.ts",
         code: `
           import type { GetLogInputSchema } from "./log.schema.ts"
@@ -105,13 +107,13 @@ export const PureFilesRule = Rule.make({
         title: "non-determinism",
         file: "packages/x/src/feature/stamp/stamp.pure.ts",
         code: `export const getStamp = () => Date.now()`,
-        flags: NoAmbientLint
+        flags: NoNondeterminismLint
       }),
       RuleExample.make({
-        title: "ambient effect in a make file",
+        title: "non-determinism in a make file",
         file: "packages/x/src/feature/clock/clock.make.ts",
         code: `export const make = () => new Date()`,
-        flags: NoAmbientLint
+        flags: NoNondeterminismLint
       }),
       RuleExample.make({
         title: "module state",
@@ -129,10 +131,39 @@ export const PureFilesRule = Rule.make({
           export const sizes: Array<string> = []
           sizes.push("sm")
         `,
-        flags: NoModuleStateLint
+        flags: NoTopLevelStatementsLint
+      }),
+      RuleExample.make({
+        title: "a component",
+        file: "packages/x/src/feature/card/card.pure.ts",
+        code: `
+          import { Html } from "@effect/ui/html"
+
+          export const Card = Html.component({ name: "Card" })
+        `,
+        flags: NoComponentLint
+      }),
+      RuleExample.make({
+        title: "tested",
+        files: ["packages/x/src/feature/half/half.pure.ts", "packages/x/src/feature/half/half.pure.test.ts"]
+      }),
+      RuleExample.make({
+        title: "no test next to it",
+        files: ["packages/x/src/feature/half/half.pure.ts"],
+        flags: ColocatedTestLint
       })
     ]
   }),
   fileKinds: [PureFileKind, PureMapFileKind, PurePredicateFileKind],
-  linting: [NoAmbientLint, NoModuleStateLint, OnlyFunctionsLint, ObjectInputLint, SchemaInputLint, ColocatedTestLint]
+  linting: [
+    NoAmbientLint,
+    NoNondeterminismLint,
+    NoModuleStateLint,
+    NoTopLevelStatementsLint,
+    NoComponentLint,
+    OnlyFunctionsLint,
+    ObjectInputLint,
+    SchemaInputLint,
+    ColocatedTestLint
+  ]
 })

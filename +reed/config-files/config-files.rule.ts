@@ -14,18 +14,21 @@ export const ConfigFilesRule = Rule.make({
     title: "Config files",
     category: "Workspace",
     summary:
-      "Tool config (`*.config.ts`, `alchemy.run.ts`) and the rule files in `+reed/` sit outside `src/`, and Reed checks them too (`workspace.include` in `reed.config.ts`), so `no-comments`, `no-record-casts`, `no-ternary` and `block-statements` hold everywhere.",
+      "Tool config (`*.config.ts`, `alchemy.run.ts`) and the rule files in `+reed/` sit outside `src/`. List them in `workspace.include` in `reed.config.ts` and Reed checks them too, so `no-comments`, `no-ternary`, `block-statements` and the other repo-wide rules hold everywhere.",
     table: {
       head: ["file", "what it holds"],
       rows: [
-        ["`*.config.ts`", "a tool's config: Vite, Vitest, oxlint, Weft, Reed, effectdb"],
-        ["`alchemy.run.ts`", "the docs' Cloudflare deploy"],
+        ["`*.config.ts`", "a tool's config: Vite, Vitest, oxlint, Reed"],
+        ["`alchemy.run.ts`", "an Alchemy deploy script"],
         ["`+reed/<rule>/<rule>.rule.ts`", "a rule: its description and examples"],
         ["`+reed/<rule>/*.rule-lint.ts`", "one lint"],
         ["`+reed/<rule>/*.rule-file-kind.ts`", "one file kind"]
       ]
     },
-    points: ["They never live in `src/` (`outside-src`)."],
+    points: [
+      "They never live in `src/` (`outside-src`).",
+      'A typical include: `["**/*.config.ts", "**/alchemy.run.ts", "**/+reed/**/*.ts"]`.'
+    ],
     examples: [
       RuleExample.make({
         file: "packages/x/vitest.config.ts",
