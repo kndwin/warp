@@ -1,6 +1,6 @@
 {
   "name": "@warp/server",
-  "version": "0.0.10",
+  "version": "0.0.12",
   "private": true,
   "description": "Warp's server: shape sources (raw SQL here, others in their own packages), change feeds (a Postgres, MySQL or SQLite trigger outbox), shape logs on durable streams, and the mutation endpoint.",
   "homepage": "https://warp.kndwin.dev",
@@ -29,10 +29,10 @@
   "dependencies": {
     "@durable-streams/server": "0.3.9",
     "@warp/schema": "workspace:*",
-    "effect": "4.1.7"
+    "effect": "4.2.0"
   },
   "devDependencies": {
-    "@effect/vitest": "4.1.7",
+    "@effect/vitest": "4.2.0",
     "vitest": "5.1.2"
   }
 }

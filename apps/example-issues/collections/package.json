@@ -19,14 +19,14 @@
     "@warp/client": "workspace:*",
     "@warp/example-issues-shared": "workspace:*",
     "@warp/schema": "workspace:*",
-    "effect": "4.1.7"
+    "effect": "4.2.0"
   },
   "devDependencies": {
-    "@effect/platform-node": "4.1.7",
-    "@effect/sql-mysql2": "4.1.7",
-    "@effect/sql-pg": "4.1.7",
-    "@effect/sql-sqlite-node": "4.1.7",
-    "@effect/vitest": "4.1.7",
+    "@effect/platform-node": "4.2.0",
+    "@effect/sql-mysql2": "4.2.0",
+    "@effect/sql-pg": "4.2.0",
+    "@effect/sql-sqlite-node": "4.2.0",
+    "@effect/vitest": "4.2.0",
     "@warp/example-issues-server-qb": "workspace:*",
     "@warp/example-issues-server-reylo": "workspace:*",
     "@warp/example-issues-server-sql": "workspace:*",

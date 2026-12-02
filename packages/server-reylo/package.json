@@ -1,6 +1,6 @@
 {
   "name": "@warp/server-reylo",
-  "version": "0.0.10",
+  "version": "0.0.12",
   "private": true,
   "description": "A Warp shape source over reylo queries (any Standard Query) on Postgres, MySQL or SQLite, run through effect/sql so it shares Warp's transactions.",
   "homepage": "https://warp.kndwin.dev",
@@ -21,13 +21,13 @@
   "dependencies": {
     "@warp/schema": "workspace:*",
     "@warp/server": "workspace:*",
-    "effect": "4.1.7"
+    "effect": "4.2.0"
   },
   "devDependencies": {
-    "@effect/sql-mysql2": "4.1.7",
-    "@effect/sql-pg": "4.1.7",
-    "@effect/sql-sqlite-node": "4.1.7",
-    "@effect/vitest": "4.1.7",
+    "@effect/sql-mysql2": "4.2.0",
+    "@effect/sql-pg": "4.2.0",
+    "@effect/sql-sqlite-node": "4.2.0",
+    "@effect/vitest": "4.2.0",
     "vitest": "5.1.2"
   }
 }

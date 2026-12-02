@@ -1,6 +1,6 @@
 {
   "name": "@warp/schema",
-  "version": "0.0.10",
+  "version": "0.0.12",
   "private": true,
   "description": "Shape contracts, the CollectionExpression filter language and its two compilers, and the sync protocol, shared by the Warp server and client.",
   "homepage": "https://warp.kndwin.dev",
@@ -25,12 +25,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "effect": "4.1.7"
+    "effect": "4.2.0"
   },
   "devDependencies": {
-    "@effect/sql-pg": "4.1.7",
-    "@effect/sql-sqlite-node": "4.1.7",
-    "@effect/vitest": "4.1.7",
+    "@effect/sql-pg": "4.2.0",
+    "@effect/sql-sqlite-node": "4.2.0",
+    "@effect/vitest": "4.2.0",
     "fast-check": "^4.11.0",
     "vitest": "5.1.2"
   }
