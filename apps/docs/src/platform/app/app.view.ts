@@ -291,7 +291,6 @@ const Body = <Msg>(
             getStarted: AppRoute.print(AppRoute.GetStarted({ search })),
             examples: AppRoute.print(AppRoute.Examples({ search }))
           },
-          stack,
           parts.SyncDemo(h, {
             key: "sync-demo",
             props: { database: databaseLabels[stack.database], files: getSyncDemoFiles({ stack }) }
