@@ -167,14 +167,14 @@ export const view = (def: typeof SyncDemoDef) =>
           .on("click", () => SyncDemoMessageSchema.PickedFilter({ client, filter }))
           .children(filterLabel(filter))
       return VStack(h.div, { gap: "3" })
-        .class("warp-sync-demo-client")
-        .attr("style", "padding: 20px; min-width: 0;")
+        .class("warp-sync-demo-client warp-sync-demo-pane")
+        .attr("style", "padding: 20px; min-width: 0; box-sizing: border-box;")
         .children(
           h.span.attr("style", label).children(name),
           VStack(h.div, { gap: "0" })
             .attr(
               "style",
-              `border-radius: 14px; background: ${Tokens.Gray({ value: 2 })}; border: 1px solid ${line}; overflow: hidden; min-height: 360px;`
+              `border-radius: 14px; background: ${Tokens.Gray({ value: 2 })}; border: 1px solid ${line}; overflow: hidden; flex: 1; min-height: 0;`
             )
             .children(
               VStack(h.div, { gap: "3" })
@@ -191,7 +191,7 @@ export const view = (def: typeof SyncDemoDef) =>
                   )
                 ),
               VStack(h.div, { gap: "1" })
-                .attr("style", "padding: 12px; flex: 1;")
+                .attr("style", "padding: 12px; flex: 1; min-height: 0; overflow-y: auto;")
                 .children(
                   h.button
                     .attr(
@@ -270,7 +270,7 @@ export const view = (def: typeof SyncDemoDef) =>
 
     const Strip = (title: string, detail: string, body: View.Input<typeof SyncDemoMessageSchema.Type, never>) =>
       VStack(h.div, { gap: "2" })
-        .attr("style", "padding: 14px 20px; min-width: 0;")
+        .attr("style", "padding: 14px 20px; min-width: 0; height: 220px; box-sizing: border-box;")
         .children(
           HStack(h.div, { gap: "2", align: "baseline", justify: "between" }).children(
             h.span.attr("style", label).children(title),
@@ -307,14 +307,18 @@ export const view = (def: typeof SyncDemoDef) =>
         )
         .children(
           h.div.class("warp-sync-demo-top").children(
-            h.div.attr("style", "min-width: 0; padding: 12px;").children(
-              CodeBlock(h, {
-                key: "sync-demo-code",
-                code: h.props.files[0]?.code ?? "",
-                files: h.props.files,
-                language: h.props.files[0]?.language ?? "ts"
-              })
-            ),
+            h.div
+              .class("warp-sync-demo-pane")
+              .attr("style", "min-width: 0; padding: 12px; box-sizing: border-box;")
+              .children(
+                CodeBlock(h, {
+                  key: "sync-demo-code",
+                  code: h.props.files[0]?.code ?? "",
+                  files: h.props.files,
+                  language: h.props.files[0]?.language ?? "ts",
+                  class: "warp-sync-demo-code"
+                })
+              ),
             Client("a", "Client A"),
             Client("b", "Client B")
           ),
@@ -325,7 +329,9 @@ export const view = (def: typeof SyncDemoDef) =>
               Strip(
                 `server · issues`,
                 `${h.props.database} · ${model.rows.length} rows`,
-                h.ul.attr("style", `${list} ${mono}`).children(...model.rows.map(ServerRow))
+                h.ul
+                  .attr("style", `${list} ${mono} flex: 1; min-height: 0; overflow-y: auto;`)
+                  .children(...model.rows.map(ServerRow))
               ),
               Strip(
                 "change feed",
@@ -334,7 +340,11 @@ export const view = (def: typeof SyncDemoDef) =>
                   Match.when(0, () =>
                     Text(h.p, { size: "1", tone: "muted", mono: true }).children("Waiting for a change…")
                   ),
-                  Match.orElse(() => h.ul.attr("style", `${list} ${mono}`).children(...model.log.map(LogRow)))
+                  Match.orElse(() =>
+                    h.ul
+                      .attr("style", `${list} ${mono} flex: 1; min-height: 0; overflow-y: auto;`)
+                      .children(...model.log.map(LogRow))
+                  )
                 )
               )
             )

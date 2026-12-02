@@ -31,6 +31,22 @@
         display: grid;
         grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
       }
+      .warp-sync-demo-pane {
+        height: 540px;
+      }
+      .warp-sync-demo-code {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+      }
+      .warp-sync-demo-code > :nth-child(2) {
+        flex: 1;
+        min-height: 0;
+      }
+      .warp-sync-demo-code > :nth-child(2) > :first-child {
+        height: 100%;
+      }
       .warp-sync-demo-client {
         border-left: 1px solid var(--gray-5);
       }
@@ -47,6 +63,7 @@
         }
         .warp-sync-demo-top > :first-child {
           grid-column: 1 / -1;
+          height: 420px;
           border-bottom: 1px solid var(--gray-5);
         }
         .warp-sync-demo-top > :nth-child(2) {
