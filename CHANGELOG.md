@@ -8,7 +8,7 @@ Each `v*` tag deploys the docs to [warp.kndwin.dev](https://warp.kndwin.dev). Re
 - docs: the introduction shows two live clients on one issues table, each subscribed to its own shape, with the server rows and the change feed beneath them
 - build: a `v*` tag must match every package's `version`, or the release stops before publishing
 - build: Renovate config with grouped updates, and an `AGENTS.md` (read by `CLAUDE.md`) for coding agents
-- build: every package has a homepage, repository and licence, and is at 0.0.10
+- build: every package has a homepage, repository and licence, and is at 0.0.12, so `v0.0.12` passes the release check that stopped `v0.0.11`
 - build: pnpm 11, Node 24 in CI, oxlint 1.96 and the same TypeScript settings as Weft and Reed; `pnpm docs` starts the docs
 - build: the example's effect-ui client uses Weft v0.1.0, like the docs
 - ci: the checks workflow matches Weft's and Reed's, and a `v*` tag runs CI before deploying the docs, then creates the GitHub release

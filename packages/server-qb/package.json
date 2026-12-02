@@ -1,6 +1,6 @@
 {
   "name": "@warp/server-qb",
-  "version": "0.0.10",
+  "version": "0.0.12",
   "private": true,
   "description": "A Warp shape source on effect-qb tables and queries, rendered for Postgres, MySQL or SQLite and run through effect/sql.",
   "homepage": "https://warp.kndwin.dev",
