@@ -11,11 +11,11 @@ export const syncDemoTitles = [
 
 export const syncDemoState: typeof SyncStateSchema.Type = {
   rows: [
-    { id: "1", projectId: "sync", title: "Retry failed writes", closed: false },
-    { id: "2", projectId: "sync", title: "Persist collections to disk", closed: true },
-    { id: "3", projectId: "docs", title: "Write the shapes guide", closed: false }
+    { id: "1", projectId: "web", title: "Retry failed writes", closed: false },
+    { id: "2", projectId: "web", title: "Persist collections to disk", closed: true },
+    { id: "3", projectId: "mobile", title: "Write the shapes guide", closed: false }
   ],
-  clients: { a: { projectId: "sync", filter: "all" }, b: { projectId: "docs", filter: "all" } },
+  clients: { a: { projectId: "web", filter: "all" }, b: { projectId: "mobile", filter: "all" } },
   log: [],
   seq: 4
 }

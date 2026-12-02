@@ -185,9 +185,14 @@ export const view = (def: typeof SyncDemoDef) =>
                     Text(h.span, { size: "2", tone: "muted" }).children(`${left} open`)
                   ),
                   HStack(h.div, { gap: "2", align: "center", wrap: true }).children(
-                    h.span.attr("style", label).children("shape"),
-                    Project("sync"),
-                    Project("docs")
+                    h.span
+                      .attr(
+                        "style",
+                        `font-family: var(--font-mono); font-size: 12px; color: ${Tokens.Gray({ value: 10 })};`
+                      )
+                      .children("projectId"),
+                    Project("web"),
+                    Project("mobile")
                   )
                 ),
               VStack(h.div, { gap: "1" })
@@ -231,7 +236,7 @@ export const view = (def: typeof SyncDemoDef) =>
         .attr("style", "padding: 3px 6px; border-radius: 4px; white-space: nowrap;")
         .children(
           h.span.attr("style", `color: ${Tokens.Gray({ value: 9 })}; width: 3ch;`).children(`#${row.id}`),
-          h.span.attr("style", "width: 5ch;").children(row.projectId),
+          h.span.attr("style", "width: 7ch;").children(row.projectId),
           h.span.attr("style", "width: 6ch;").children(
             Match.value(row.closed).pipe(
               Match.when(true, () => "closed"),

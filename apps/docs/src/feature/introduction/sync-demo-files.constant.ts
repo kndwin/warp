@@ -81,8 +81,8 @@ export class IssueCollection extends DurableStreamCollection.Service<
   persist: { key: ({ projectId }) => \`issues:\${projectId}\` }
 }) {}
 
-export const ClientA = IssueCollection.layer({ projectId: "sync" })
-export const ClientB = IssueCollection.layer({ projectId: "docs" })`
+export const ClientA = IssueCollection.layer({ projectId: "web" })
+export const ClientB = IssueCollection.layer({ projectId: "mobile" })`
 
 const queryFile = `import * as CollectionQuery from "@warp/client/collection-query"
 import * as CollectionExpression from "@warp/schema/collection-expression"
@@ -144,7 +144,7 @@ const issuesAtom = (filter) =>
     )
   )
 
-const other = (projectId) => (projectId === "sync" ? "docs" : "sync")
+const other = (projectId) => (projectId === "web" ? "mobile" : "web")
 
 const IssuesAtoms = {
   all: issuesAtom("all"),

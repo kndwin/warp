@@ -37,8 +37,8 @@ export const getFilteredRows = ({ rows, filter }: typeof GetFilteredRowsInputSch
 
 export const getOtherProject = ({ projectId }: typeof GetOtherProjectInputSchema.Type) =>
   Match.value(projectId).pipe(
-    Match.when("sync", () => "docs" as const),
-    Match.orElse(() => "sync" as const)
+    Match.when("web", () => "mobile" as const),
+    Match.orElse(() => "web" as const)
   )
 
 export const getChangedState = ({
