@@ -1,12 +1,15 @@
 import { Match } from "effect"
-import { syncDemoLogSize, syncDemoTitles } from "./sync-demo.constant.ts"
+import { isForStack } from "../../platform/content/content.pure.predicate.ts"
+import { introductionFiles } from "./introduction.constant.ts"
+import { syncDemoFileNames, syncDemoLogSize, syncDemoTitles } from "./sync-demo.constant.ts"
 import type {
   ChangeSchema,
   GetChangedStateInputSchema,
-  GetOpenRowsInputSchema,
+  GetFilteredRowsInputSchema,
   GetOtherProjectInputSchema,
   GetScriptedChangeInputSchema,
   GetShapeRowsInputSchema,
+  GetSyncDemoFilesInputSchema,
   GetVerdictInputSchema,
   IssueSchema,
   SyncStateSchema
@@ -23,7 +26,14 @@ export const getVerdict = ({ projectId, before, after }: typeof GetVerdictInputS
 export const getShapeRows = ({ rows, projectId }: typeof GetShapeRowsInputSchema.Type) =>
   rows.filter((row) => row.projectId === projectId)
 
-export const getOpenRows = ({ rows }: typeof GetOpenRowsInputSchema.Type) => rows.filter((row) => !row.closed)
+export const getFilteredRows = ({ rows, filter }: typeof GetFilteredRowsInputSchema.Type) =>
+  rows.filter((row) =>
+    Match.value(filter).pipe(
+      Match.when("open", () => !row.closed),
+      Match.when("closed", () => row.closed),
+      Match.orElse(() => true)
+    )
+  )
 
 export const getOtherProject = ({ projectId }: typeof GetOtherProjectInputSchema.Type) =>
   Match.value(projectId).pipe(
@@ -79,26 +89,33 @@ export const getChangedState = ({
     seq: state.seq,
     issueId: id,
     action: change.action,
-    verdict: getVerdict({ projectId: state.projectId, before, after })
+    a: getVerdict({ projectId: state.clients.a.projectId, before, after }),
+    b: getVerdict({ projectId: state.clients.b.projectId, before, after })
   }
   return { ...state, rows, seq: state.seq + 1, log: [entry, ...state.log].slice(0, syncDemoLogSize) }
 }
 
 export const getScriptedChange = ({ state, step }: typeof GetScriptedChangeInputSchema.Type) => {
-  const other = getOtherProject({ projectId: state.projectId })
-  const add: typeof ChangeSchema.Type = { action: "add", id: "", projectId: state.projectId }
+  const mine = state.clients.a.projectId
+  const other = getOtherProject({ projectId: mine })
+  const add: typeof ChangeSchema.Type = { action: "add", id: "", projectId: mine }
   const on = (action: (typeof ChangeSchema.Type)["action"], row: typeof IssueSchema.Type | undefined) =>
     Match.value(row).pipe(
       Match.when(undefined, () => add),
       Match.orElse((found) => ({ action, id: found.id, projectId: found.projectId }))
     )
-  const shaped = getShapeRows({ rows: state.rows, projectId: state.projectId })
+  const shaped = getShapeRows({ rows: state.rows, projectId: mine })
   return Match.value(step % 7).pipe(
     Match.when(0, () => add),
-    Match.when(1, () => on("close", getOpenRows({ rows: shaped })[0])),
+    Match.when(1, () => on("close", getFilteredRows({ rows: shaped, filter: "open" })[0])),
     Match.when(2, () => ({ ...add, projectId: other })),
     Match.when(3, () => on("move", getShapeRows({ rows: state.rows, projectId: other }).at(-1))),
     Match.when(4, () => on("move", shaped[0])),
     Match.orElse(() => on("remove", state.rows[0]))
   )
 }
+
+export const getSyncDemoFiles = ({ stack }: typeof GetSyncDemoFilesInputSchema.Type) =>
+  introductionFiles
+    .filter((file) => syncDemoFileNames.includes(file.name) && isForStack({ item: file, stack }))
+    .map(({ name, code, language }) => ({ name, code, language }))

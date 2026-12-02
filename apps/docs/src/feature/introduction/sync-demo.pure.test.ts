@@ -1,10 +1,11 @@
 import { assert, describe, it } from "@effect/vitest"
 import {
   getChangedState,
-  getOpenRows,
+  getFilteredRows,
   getOtherProject,
   getScriptedChange,
   getShapeRows,
+  getSyncDemoFiles,
   getVerdict
 } from "./sync-demo.pure.ts"
 
@@ -14,7 +15,10 @@ const syncDemoState = {
     { id: "2", projectId: "sync" as const, title: "Persist collections to disk", closed: true },
     { id: "3", projectId: "docs" as const, title: "Write the shapes guide", closed: false }
   ],
-  projectId: "sync" as const,
+  clients: {
+    a: { projectId: "sync" as const, filter: "all" as const },
+    b: { projectId: "docs" as const, filter: "all" as const }
+  },
   log: [],
   seq: 4
 }
@@ -52,17 +56,16 @@ describe("getShapeRows", () => {
   })
 })
 
-describe("getOpenRows", () => {
-  it("drops closed rows", () => {
+describe("getFilteredRows", () => {
+  it("keeps every row, the open ones or the closed ones", () => {
     // Arrange
     const rows = syncDemoState.rows
     // Act
-    const open = getOpenRows({ rows })
-    // Assert
-    assert.deepStrictEqual(
-      open.map((row) => row.id),
-      ["1", "3"]
+    const filtered = (["all", "open", "closed"] as const).map((filter) =>
+      getFilteredRows({ rows, filter }).map((row) => row.id)
     )
+    // Assert
+    assert.deepStrictEqual(filtered, [["1", "2", "3"], ["1", "3"], ["2"]])
   })
 })
 
@@ -85,28 +88,30 @@ describe("getChangedState", () => {
     const state = getChangedState({ state: syncDemoState, change })
     // Assert
     assert.deepStrictEqual(state.rows.at(-1)?.id, "4")
-    assert.deepStrictEqual(state.log, [{ seq: 4, issueId: "4", action: "add", verdict: "insert" }])
+    assert.deepStrictEqual(state.log, [{ seq: 4, issueId: "4", action: "add", a: "insert", b: "skip" }])
     assert.strictEqual(state.seq, 5)
   })
 
-  it("moves a row out of the shape and logs it as a delete", () => {
+  it("moves a row from one client's shape to the other's", () => {
     // Arrange
     const change = { action: "move" as const, id: "1", projectId: "sync" as const }
     // Act
     const state = getChangedState({ state: syncDemoState, change })
     // Assert
     assert.strictEqual(state.rows[0]?.projectId, "docs")
-    assert.strictEqual(state.log[0]?.verdict, "delete")
+    assert.strictEqual(state.log[0]?.a, "delete")
+    assert.strictEqual(state.log[0]?.b, "insert")
   })
 
-  it("closes a row in another project and logs it as skipped", () => {
+  it("closes a row, an update for the shape that has it and skipped for the other", () => {
     // Arrange
     const change = { action: "close" as const, id: "3", projectId: "docs" as const }
     // Act
     const state = getChangedState({ state: syncDemoState, change })
     // Assert
     assert.strictEqual(state.rows[2]?.closed, true)
-    assert.strictEqual(state.log[0]?.verdict, "skip")
+    assert.strictEqual(state.log[0]?.a, "skip")
+    assert.strictEqual(state.log[0]?.b, "update")
   })
 
   it("removes a row", () => {
@@ -119,7 +124,7 @@ describe("getChangedState", () => {
       state.rows.map((row) => row.id),
       ["1", "3"]
     )
-    assert.strictEqual(state.log[0]?.verdict, "delete")
+    assert.strictEqual(state.log[0]?.a, "delete")
   })
 })
 
@@ -138,5 +143,20 @@ describe("getScriptedChange", () => {
       { action: "move", id: "1", projectId: "sync" },
       { action: "remove", id: "1", projectId: "sync" }
     ])
+  })
+})
+
+describe("getSyncDemoFiles", () => {
+  it("shows the shape, its source, the query and the view for the picked stack", () => {
+    // Arrange
+    const stack = { client: "react" as const, query: "qb" as const, database: "mysql" as const }
+    // Act
+    const files = getSyncDemoFiles({ stack })
+    // Assert
+    assert.deepStrictEqual(
+      files.map((file) => file.name),
+      ["domain.shape.ts", "issue.shape-source.ts", "issue.collection-query.ts", "open-issues.tsx"]
+    )
+    assert.include(files[1]?.code ?? "", "QbShape.make")
   })
 })

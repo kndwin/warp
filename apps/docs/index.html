@@ -27,6 +27,43 @@
           background: transparent;
         }
       }
+      .warp-sync-demo-top {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .warp-sync-demo-client {
+        border-left: 1px solid var(--gray-5);
+      }
+      .warp-sync-demo-strip {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .warp-sync-demo-strip > * + * {
+        border-left: 1px solid var(--gray-5);
+      }
+      @media (max-width: 1180px) {
+        .warp-sync-demo-top {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+        .warp-sync-demo-top > :first-child {
+          grid-column: 1 / -1;
+          border-bottom: 1px solid var(--gray-5);
+        }
+        .warp-sync-demo-top > :nth-child(2) {
+          border-left: none;
+        }
+      }
+      @media (max-width: 720px) {
+        .warp-sync-demo-top,
+        .warp-sync-demo-strip {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .warp-sync-demo-client,
+        .warp-sync-demo-strip > * + * {
+          border-left: none;
+          border-top: 1px solid var(--gray-5);
+        }
+      }
       [data-flash] {
         animation: warp-flash 1.4s ease-out;
       }

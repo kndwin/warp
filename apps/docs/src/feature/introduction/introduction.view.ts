@@ -29,5 +29,7 @@ export const IntroductionPage = <Msg>(
         )
       ),
     demo,
-    ContentBlock(h, "introduction-code", introductionCode, stack)
+    h.div
+      .attr("style", "width: 100%; max-width: 52rem; margin: 0 auto;")
+      .children(ContentBlock(h, "introduction-code", introductionCode, stack))
   )

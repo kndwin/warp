@@ -4,7 +4,10 @@ import { getChangedState, getScriptedChange } from "./sync-demo.pure.ts"
 export const update = (def: typeof SyncDemoDef) =>
   def.update({
     PressedChange: ($, { change }) => $.evolve({ ...getChangedState({ state: $.model, change }), playing: false }),
-    PickedProject: ($, { projectId }) => $.evolve({ projectId, log: [] }),
+    PickedProject: ($, { client, projectId }) =>
+      $.evolve({ clients: { ...$.model.clients, [client]: { ...$.model.clients[client], projectId } } }),
+    PickedFilter: ($, { client, filter }) =>
+      $.evolve({ clients: { ...$.model.clients, [client]: { ...$.model.clients[client], filter } } }),
     PressedPlay: ($) => $.evolve({ playing: !$.model.playing }),
     Ticked: ($) =>
       $.evolve({

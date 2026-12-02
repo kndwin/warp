@@ -15,11 +15,19 @@ export const syncDemoState: typeof SyncStateSchema.Type = {
     { id: "2", projectId: "sync", title: "Persist collections to disk", closed: true },
     { id: "3", projectId: "docs", title: "Write the shapes guide", closed: false }
   ],
-  projectId: "sync",
+  clients: { a: { projectId: "sync", filter: "all" }, b: { projectId: "docs", filter: "all" } },
   log: [],
   seq: 4
 }
 
-export const syncDemoLogSize = 5
+export const syncDemoLogSize = 6
 
-export const syncDemoTick = "2200 millis"
+export const syncDemoTick = "2400 millis"
+
+export const syncDemoFileNames = [
+  "domain.shape.ts",
+  "issue.shape-source.ts",
+  "issue.collection-query.ts",
+  "issue-board.subscription.ts",
+  "open-issues.tsx"
+]

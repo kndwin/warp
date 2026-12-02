@@ -1,7 +1,13 @@
 import { UiSchema } from "@effect/ui"
 import { Schema } from "effect"
+import { StackSchema } from "../../platform/look/look.schema.ts"
+import { LanguageSchema } from "../../platform/ui/code-block.schema.ts"
 
 export const ProjectSchema = Schema.Literals(["sync", "docs"])
+
+export const ClientIdSchema = Schema.Literals(["a", "b"])
+
+export const FilterSchema = Schema.Literals(["all", "open", "closed"])
 
 export const IssueSchema = Schema.Struct({
   id: Schema.String,
@@ -14,23 +20,37 @@ export const VerdictSchema = Schema.Literals(["insert", "update", "delete", "ski
 
 export const ActionSchema = Schema.Literals(["add", "close", "move", "remove"])
 
+export const ClientViewSchema = Schema.Struct({ projectId: ProjectSchema, filter: FilterSchema })
+
+export const ClientsSchema = Schema.Struct({ a: ClientViewSchema, b: ClientViewSchema })
+
 export const LogEntrySchema = Schema.Struct({
   seq: Schema.Number,
   issueId: Schema.String,
   action: ActionSchema,
-  verdict: VerdictSchema
+  a: VerdictSchema,
+  b: VerdictSchema
 })
 
 export const SyncStateSchema = Schema.Struct({
   rows: Schema.Array(IssueSchema),
-  projectId: ProjectSchema,
+  clients: ClientsSchema,
   log: Schema.Array(LogEntrySchema),
   seq: Schema.Number
 })
 
 export const ChangeSchema = Schema.Struct({ action: ActionSchema, id: Schema.String, projectId: ProjectSchema })
 
-export const SyncDemoPropsSchema = Schema.Struct({ database: Schema.String })
+export const SyncDemoFileSchema = Schema.Struct({
+  name: Schema.String,
+  code: Schema.String,
+  language: LanguageSchema
+})
+
+export const SyncDemoPropsSchema = Schema.Struct({
+  database: Schema.String,
+  files: Schema.Array(SyncDemoFileSchema)
+})
 
 export const SyncDemoModelSchema = Schema.Struct({
   ...SyncStateSchema.fields,
@@ -40,7 +60,8 @@ export const SyncDemoModelSchema = Schema.Struct({
 
 export const SyncDemoMessageSchema = UiSchema.TaggedEnum({
   PressedChange: { change: ChangeSchema },
-  PickedProject: { projectId: ProjectSchema },
+  PickedProject: { client: ClientIdSchema, projectId: ProjectSchema },
+  PickedFilter: { client: ClientIdSchema, filter: FilterSchema },
   PressedPlay: {},
   Ticked: {}
 })
@@ -53,10 +74,12 @@ export const GetVerdictInputSchema = Schema.Struct({
 
 export const GetShapeRowsInputSchema = Schema.Struct({ rows: Schema.Array(IssueSchema), projectId: ProjectSchema })
 
-export const GetOpenRowsInputSchema = Schema.Struct({ rows: Schema.Array(IssueSchema) })
+export const GetFilteredRowsInputSchema = Schema.Struct({ rows: Schema.Array(IssueSchema), filter: FilterSchema })
 
 export const GetOtherProjectInputSchema = Schema.Struct({ projectId: ProjectSchema })
 
 export const GetChangedStateInputSchema = Schema.Struct({ state: SyncStateSchema, change: ChangeSchema })
 
 export const GetScriptedChangeInputSchema = Schema.Struct({ state: SyncStateSchema, step: Schema.Number })
+
+export const GetSyncDemoFilesInputSchema = Schema.Struct({ stack: StackSchema })

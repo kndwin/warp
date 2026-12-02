@@ -12,6 +12,7 @@ import { GlossaryPage } from "../../feature/glossary/glossary.view.ts"
 import { GetStartedPage } from "../../feature/get-started/get-started.view.ts"
 import { IntroductionPage } from "../../feature/introduction/introduction.view.ts"
 import type { SyncDemo } from "../../feature/introduction/sync-demo.component.ts"
+import { getSyncDemoFiles } from "../../feature/introduction/sync-demo.pure.ts"
 import { ReactPage } from "../../feature/react/react.view.ts"
 import { ReyloPage } from "../../feature/reylo/reylo.view.ts"
 import { SchemaApiPage } from "../../feature/schema-api/schema-api.view.ts"
@@ -291,7 +292,10 @@ const Body = <Msg>(
             examples: AppRoute.print(AppRoute.Examples({ search }))
           },
           stack,
-          parts.SyncDemo(h, { key: "sync-demo", props: { database: databaseLabels[stack.database] } })
+          parts.SyncDemo(h, {
+            key: "sync-demo",
+            props: { database: databaseLabels[stack.database], files: getSyncDemoFiles({ stack }) }
+          })
         ),
       GetStarted: () => GetStartedPage(h, stack),
       Examples: () => ExamplesPage(h, stack),
@@ -330,11 +334,25 @@ export const view = (def: typeof AppDef, parts: { readonly SyncDemo: typeof Sync
         LayoutPanel(h.nav, { side: "start", flush: true, drawer: true, collapse: !model.menu })
           .attr("aria-label", "Pages")
           .children(Sidebar(h, model)),
-        LayoutContent(h.main).children(
-          VStack(h.div, { gap: "8" })
-            .attr("style", "max-width: 52rem;")
-            .children(PageContent(h, model, AppMessageSchema.PressedCopyPage(), parts), Pager(h, model))
-        )
+        LayoutContent(h.main)
+          .attr(
+            "style",
+            Match.value(model.route._tag).pipe(
+              Match.when("Introduction", () => "max-width: none;"),
+              Match.orElse(() => undefined)
+            )
+          )
+          .children(
+            VStack(h.div, { gap: "8" })
+              .attr(
+                "style",
+                Match.value(model.route._tag).pipe(
+                  Match.when("Introduction", () => "max-width: 90rem; margin: 0 auto;"),
+                  Match.orElse(() => "max-width: 52rem;")
+                )
+              )
+              .children(PageContent(h, model, AppMessageSchema.PressedCopyPage(), parts), Pager(h, model))
+          )
       )
   )
 
