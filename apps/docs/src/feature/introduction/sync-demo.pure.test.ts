@@ -147,16 +147,25 @@ describe("getScriptedChange", () => {
 })
 
 describe("getSyncDemoFiles", () => {
-  it("shows the shape, its source, the query and the view for the picked stack", () => {
+  it("shows the files for the picked client, query layer and database", () => {
     // Arrange
-    const stack = { client: "react" as const, query: "qb" as const, database: "mysql" as const }
+    const stack = { client: "react" as const, query: "reylo" as const, database: "mysql" as const }
     // Act
     const files = getSyncDemoFiles({ stack })
     // Assert
     assert.deepStrictEqual(
       files.map((file) => file.name),
-      ["domain.shape.ts", "issue.shape-source.ts", "issue.collection-query.ts", "open-issues.tsx"]
+      [
+        "issue.shape.ts",
+        "issues-by-project.sql",
+        "issue.shape-source.ts",
+        "database.ts",
+        "issue.collection.ts",
+        "issue.collection-query.ts",
+        "issues.tsx"
+      ]
     )
-    assert.include(files[1]?.code ?? "", "QbShape.make")
+    assert.include(files[2]?.code ?? "", "ReyloShape.make")
+    assert.include(files[3]?.code ?? "", "MysqlClient")
   })
 })

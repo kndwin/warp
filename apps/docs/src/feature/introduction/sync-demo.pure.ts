@@ -1,7 +1,7 @@
 import { Match } from "effect"
 import { isForStack } from "../../platform/content/content.pure.predicate.ts"
-import { introductionFiles } from "./introduction.constant.ts"
-import { syncDemoFileNames, syncDemoLogSize, syncDemoTitles } from "./sync-demo.constant.ts"
+import { syncDemoFiles } from "./sync-demo-files.constant.ts"
+import { syncDemoLogSize, syncDemoTitles } from "./sync-demo.constant.ts"
 import type {
   ChangeSchema,
   GetChangedStateInputSchema,
@@ -116,6 +116,6 @@ export const getScriptedChange = ({ state, step }: typeof GetScriptedChangeInput
 }
 
 export const getSyncDemoFiles = ({ stack }: typeof GetSyncDemoFilesInputSchema.Type) =>
-  introductionFiles
-    .filter((file) => syncDemoFileNames.includes(file.name) && isForStack({ item: file, stack }))
+  syncDemoFiles
+    .filter((file) => isForStack({ item: file, stack }))
     .map(({ name, code, language }) => ({ name, code, language }))

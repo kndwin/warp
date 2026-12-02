@@ -23,11 +23,3 @@ export const syncDemoState: typeof SyncStateSchema.Type = {
 export const syncDemoLogSize = 6
 
 export const syncDemoTick = "2400 millis"
-
-export const syncDemoFileNames = [
-  "domain.shape.ts",
-  "issue.shape-source.ts",
-  "issue.collection-query.ts",
-  "issue-board.subscription.ts",
-  "open-issues.tsx"
-]
