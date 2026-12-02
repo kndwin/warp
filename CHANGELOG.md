@@ -4,7 +4,14 @@ Each `v*` tag deploys the docs to [warp.kndwin.dev](https://warp.kndwin.dev). Re
 
 ## Unreleased
 
+## v0.0.13 — 2026-12-02
+
 - docs: the sync demo's code tabs are the code behind it: the four-column issue shape, its source, the collection, the filter query and the client view
+- docs: the sync demo's projects are `web` and `mobile`, picked by `projectId`, and it sits under the hero without a heading
+- build: every package is at 0.0.13
+
+## v0.0.12 — 2026-12-02
+
 - build: Effect 4.2.0 across every package and example (effect-db's migrations stay on 4.0)
 - docs: the introduction shows two live clients on one issues table, each subscribed to its own shape, with the server rows and the change feed beneath them
 - build: a `v*` tag must match every package's `version`, or the release stops before publishing
