@@ -19,6 +19,71 @@
     <meta property="og:image" content="https://warp.kndwin.dev/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <style>
+      @keyframes warp-flash {
+        from {
+          background: color-mix(in srgb, var(--amber-9) 28%, transparent);
+        }
+        to {
+          background: transparent;
+        }
+      }
+      .warp-sync-demo-top {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .warp-sync-demo-pane {
+        height: 540px;
+      }
+      .warp-sync-demo-code {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+      }
+      .warp-sync-demo-code > :nth-child(2) {
+        flex: 1;
+        min-height: 0;
+      }
+      .warp-sync-demo-code > :nth-child(2) > :first-child {
+        height: 100%;
+      }
+      .warp-sync-demo-client {
+        border-left: 1px solid var(--gray-5);
+      }
+      .warp-sync-demo-strip {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .warp-sync-demo-strip > * + * {
+        border-left: 1px solid var(--gray-5);
+      }
+      @media (max-width: 1180px) {
+        .warp-sync-demo-top {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        }
+        .warp-sync-demo-top > :first-child {
+          grid-column: 1 / -1;
+          height: 420px;
+          border-bottom: 1px solid var(--gray-5);
+        }
+        .warp-sync-demo-top > :nth-child(2) {
+          border-left: none;
+        }
+      }
+      @media (max-width: 720px) {
+        .warp-sync-demo-top,
+        .warp-sync-demo-strip {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .warp-sync-demo-client,
+        .warp-sync-demo-strip > * + * {
+          border-left: none;
+          border-top: 1px solid var(--gray-5);
+        }
+      }
+      [data-flash] {
+        animation: warp-flash 1.4s ease-out;
+      }
       @media (max-width: 860px) {
         html[data-menu="open"] {
           overflow: hidden;

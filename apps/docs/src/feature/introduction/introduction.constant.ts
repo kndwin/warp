@@ -1,4 +1,4 @@
-import type { BlockSchema, PageSchema } from "../../platform/content/content.schema.ts"
+import type { BlockSchema, CodeFileBlockSchema, PageSchema } from "../../platform/content/content.schema.ts"
 
 const shapeFile = `import * as Shape from "@warp/schema/shape"
 import { Schema } from "effect"
@@ -146,27 +146,26 @@ export const OpenIssues = () => {
   return <ul>{rows.map((issue) => <li key={issue.title}>{issue.title}</li>)}</ul>
 }`
 
-export const introductionCode: typeof BlockSchema.Type = {
-  _tag: "Files",
-  files: [
-    { name: "domain.shape.ts", code: shapeFile, language: "ts" },
-    { name: "issue.shape-source.ts", code: sqlSourceFile, language: "ts", query: "sql" },
-    { name: "issue.table.ts", code: qbTableFile, language: "ts", query: "qb" },
-    { name: "issue.shape-source.ts", code: qbSourceFile, language: "ts", query: "qb" },
-    { name: "issues-by-project.sql", code: reyloQueryFile, language: "sql", query: "reylo" },
-    { name: "issue.shape-source.ts", code: reyloSourceFile, language: "ts", query: "reylo" },
-    ...(["sqlite", "postgres", "mysql"] as const).map((database) => ({
-      name: "database.ts",
-      code: databaseFile[database],
-      language: "ts" as const,
-      database
-    })),
-    { name: "issue.collection.ts", code: collectionFile, language: "ts" },
-    { name: "issue.collection-query.ts", code: queryFile, language: "ts" },
-    { name: "issue-board.subscription.ts", code: effectUiViewFile, language: "ts", client: "effect-ui" },
-    { name: "open-issues.tsx", code: reactViewFile, language: "ts", client: "react" }
-  ]
-}
+export const introductionFiles: ReadonlyArray<typeof CodeFileBlockSchema.Type> = [
+  { name: "domain.shape.ts", code: shapeFile, language: "ts" },
+  { name: "issue.shape-source.ts", code: sqlSourceFile, language: "ts", query: "sql" },
+  { name: "issue.table.ts", code: qbTableFile, language: "ts", query: "qb" },
+  { name: "issue.shape-source.ts", code: qbSourceFile, language: "ts", query: "qb" },
+  { name: "issues-by-project.sql", code: reyloQueryFile, language: "sql", query: "reylo" },
+  { name: "issue.shape-source.ts", code: reyloSourceFile, language: "ts", query: "reylo" },
+  ...(["sqlite", "postgres", "mysql"] as const).map((database) => ({
+    name: "database.ts",
+    code: databaseFile[database],
+    language: "ts" as const,
+    database
+  })),
+  { name: "issue.collection.ts", code: collectionFile, language: "ts" },
+  { name: "issue.collection-query.ts", code: queryFile, language: "ts" },
+  { name: "issue-board.subscription.ts", code: effectUiViewFile, language: "ts", client: "effect-ui" },
+  { name: "open-issues.tsx", code: reactViewFile, language: "ts", client: "react" }
+]
+
+export const introductionCode: typeof BlockSchema.Type = { _tag: "Files", files: introductionFiles }
 
 export const introductionPage: typeof PageSchema.Type = {
   title: "warp",
