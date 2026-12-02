@@ -282,13 +282,7 @@ export const view = (def: typeof SyncDemoDef) =>
     const mono = "font-family: var(--font-mono); font-size: 12px;"
 
     return VStack(h.section, { gap: "4" }).children(
-      HStack(h.div, { gap: "3", justify: "between", align: "end", wrap: true }).children(
-        VStack(h.div, { gap: "1" }).children(
-          Text(h.h2, { size: "5", weight: "semibold" }).children("How it syncs"),
-          Text(h.p, { size: "2", tone: "muted" }).children(
-            "Two clients, one issues table. Each subscribes to a shape, and only the rows in its shape reach it. Close, add or move an issue in either one."
-          )
-        ),
+      HStack(h.div, { justify: "end" }).children(
         Button(h, {
           size: "1",
           tone: "neutral",
