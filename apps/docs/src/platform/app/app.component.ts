@@ -1,4 +1,5 @@
 import { Html } from "@effect/ui/html"
+import { SyncDemo } from "../../feature/introduction/sync-demo.component.ts"
 import { AppMessageSchema, AppModelSchema, AppPropsSchema } from "./app.schema.ts"
 import { subscriptions } from "./app.subscription.ts"
 import { update } from "./app.update.ts"
@@ -22,5 +23,5 @@ export const App = AppDef.make({
   update: update(AppDef),
   subscriptions: subscriptions(AppDef),
   head: head(AppDef),
-  view: view(AppDef)
+  view: view(AppDef, { SyncDemo })
 })

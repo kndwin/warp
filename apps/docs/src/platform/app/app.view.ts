@@ -11,6 +11,7 @@ import { ExamplesPage } from "../../feature/examples/examples.view.ts"
 import { GlossaryPage } from "../../feature/glossary/glossary.view.ts"
 import { GetStartedPage } from "../../feature/get-started/get-started.view.ts"
 import { IntroductionPage } from "../../feature/introduction/introduction.view.ts"
+import type { SyncDemo } from "../../feature/introduction/sync-demo.component.ts"
 import { ReactPage } from "../../feature/react/react.view.ts"
 import { ReyloPage } from "../../feature/reylo/reylo.view.ts"
 import { SchemaApiPage } from "../../feature/schema-api/schema-api.view.ts"
@@ -261,14 +262,23 @@ const PageBar = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, page: P
     )
   )
 
-const PageContent = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type, onCopy: Msg) =>
+const PageContent = <Msg>(
+  h: Html.H<Msg>,
+  model: typeof AppModelSchema.Type,
+  onCopy: Msg,
+  parts: { readonly SyncDemo: typeof SyncDemo }
+) =>
   Match.value(getPage(model)).pipe(
-    Match.when({ tag: "Introduction" }, () => Body(h, model)),
-    Match.when(undefined, () => Body(h, model)),
-    Match.orElse((page) => VStack(h.div, { gap: "2" }).children(PageBar(h, model, page, onCopy), Body(h, model)))
+    Match.when({ tag: "Introduction" }, () => Body(h, model, parts)),
+    Match.when(undefined, () => Body(h, model, parts)),
+    Match.orElse((page) => VStack(h.div, { gap: "2" }).children(PageBar(h, model, page, onCopy), Body(h, model, parts)))
   )
 
-const Body = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
+const Body = <Msg>(
+  h: Html.H<Msg>,
+  model: typeof AppModelSchema.Type,
+  parts: { readonly SyncDemo: typeof SyncDemo }
+) => {
   const search = model.route.search
   const stack = getStack({ search })
   return Match.value(model.route).pipe(
@@ -280,7 +290,8 @@ const Body = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
             getStarted: AppRoute.print(AppRoute.GetStarted({ search })),
             examples: AppRoute.print(AppRoute.Examples({ search }))
           },
-          stack
+          stack,
+          parts.SyncDemo(h, { key: "sync-demo", props: { database: databaseLabels[stack.database] } })
         ),
       GetStarted: () => GetStartedPage(h, stack),
       Examples: () => ExamplesPage(h, stack),
@@ -309,7 +320,7 @@ const Body = <Msg>(h: Html.H<Msg>, model: typeof AppModelSchema.Type) => {
   )
 }
 
-export const view = (def: typeof AppDef) =>
+export const view = (def: typeof AppDef, parts: { readonly SyncDemo: typeof SyncDemo }) =>
   def.view((h, model) =>
     Layout(h.div)
       .attr("data-theme", "brand")
@@ -322,7 +333,7 @@ export const view = (def: typeof AppDef) =>
         LayoutContent(h.main).children(
           VStack(h.div, { gap: "8" })
             .attr("style", "max-width: 52rem;")
-            .children(PageContent(h, model, AppMessageSchema.PressedCopyPage()), Pager(h, model))
+            .children(PageContent(h, model, AppMessageSchema.PressedCopyPage(), parts), Pager(h, model))
         )
       )
   )

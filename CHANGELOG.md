@@ -4,6 +4,7 @@ Each `v*` tag deploys the docs to [warp.kndwin.dev](https://warp.kndwin.dev). Re
 
 ## Unreleased
 
+- docs: the introduction shows a live demo of a row changing on the server, the shape deciding who hears about it, and the client re-rendering
 - build: a `v*` tag must match every package's `version`, or the release stops before publishing
 - build: Renovate config with grouped updates, and an `AGENTS.md` (read by `CLAUDE.md`) for coding agents
 - build: every package has a homepage, repository and licence, and is at 0.0.10
