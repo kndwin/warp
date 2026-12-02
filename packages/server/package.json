@@ -1,6 +1,6 @@
 {
   "name": "@warp/server",
-  "version": "0.0.12",
+  "version": "0.0.13",
   "private": true,
   "description": "Warp's server: shape sources (raw SQL here, others in their own packages), change feeds (a Postgres, MySQL or SQLite trigger outbox), shape logs on durable streams, and the mutation endpoint.",
   "homepage": "https://warp.kndwin.dev",

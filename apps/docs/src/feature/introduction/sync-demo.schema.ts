@@ -3,7 +3,7 @@ import { Schema } from "effect"
 import { StackSchema } from "../../platform/look/look.schema.ts"
 import { LanguageSchema } from "../../platform/ui/code-block.schema.ts"
 
-export const ProjectSchema = Schema.Literals(["sync", "docs"])
+export const ProjectSchema = Schema.Literals(["web", "mobile"])
 
 export const ClientIdSchema = Schema.Literals(["a", "b"])
 

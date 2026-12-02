@@ -11,24 +11,24 @@ import {
 
 const syncDemoState = {
   rows: [
-    { id: "1", projectId: "sync" as const, title: "Retry failed writes", closed: false },
-    { id: "2", projectId: "sync" as const, title: "Persist collections to disk", closed: true },
-    { id: "3", projectId: "docs" as const, title: "Write the shapes guide", closed: false }
+    { id: "1", projectId: "web" as const, title: "Retry failed writes", closed: false },
+    { id: "2", projectId: "web" as const, title: "Persist collections to disk", closed: true },
+    { id: "3", projectId: "mobile" as const, title: "Write the shapes guide", closed: false }
   ],
   clients: {
-    a: { projectId: "sync" as const, filter: "all" as const },
-    b: { projectId: "docs" as const, filter: "all" as const }
+    a: { projectId: "web" as const, filter: "all" as const },
+    b: { projectId: "mobile" as const, filter: "all" as const }
   },
   log: [],
   seq: 4
 }
 
-const issue = { id: "1", projectId: "sync" as const, title: "One", closed: false }
+const issue = { id: "1", projectId: "web" as const, title: "One", closed: false }
 
 describe("getVerdict", () => {
   it("names what a change means to a shape by whether the row was in it and is in it now", () => {
     // Arrange
-    const moved = { ...issue, projectId: "docs" as const }
+    const moved = { ...issue, projectId: "mobile" as const }
     const changes = [
       { before: null, after: issue },
       { before: issue, after: { ...issue, closed: true } },
@@ -36,7 +36,7 @@ describe("getVerdict", () => {
       { before: moved, after: null }
     ]
     // Act
-    const verdicts = changes.map((change) => getVerdict({ projectId: "sync", ...change }))
+    const verdicts = changes.map((change) => getVerdict({ projectId: "web", ...change }))
     // Assert
     assert.deepStrictEqual(verdicts, ["insert", "update", "delete", "skip"])
   })
@@ -47,7 +47,7 @@ describe("getShapeRows", () => {
     // Arrange
     const rows = syncDemoState.rows
     // Act
-    const shaped = getShapeRows({ rows, projectId: "sync" })
+    const shaped = getShapeRows({ rows, projectId: "web" })
     // Assert
     assert.deepStrictEqual(
       shaped.map((row) => row.id),
@@ -70,20 +70,20 @@ describe("getFilteredRows", () => {
 })
 
 describe("getOtherProject", () => {
-  it("swaps sync and docs", () => {
+  it("swaps web and mobile", () => {
     // Arrange
-    const projects = ["sync", "docs"] as const
+    const projects = ["web", "mobile"] as const
     // Act
     const others = projects.map((projectId) => getOtherProject({ projectId }))
     // Assert
-    assert.deepStrictEqual(others, ["docs", "sync"])
+    assert.deepStrictEqual(others, ["mobile", "web"])
   })
 })
 
 describe("getChangedState", () => {
   it("adds a row and logs it as an insert into the shape", () => {
     // Arrange
-    const change = { action: "add" as const, id: "", projectId: "sync" as const }
+    const change = { action: "add" as const, id: "", projectId: "web" as const }
     // Act
     const state = getChangedState({ state: syncDemoState, change })
     // Assert
@@ -94,18 +94,18 @@ describe("getChangedState", () => {
 
   it("moves a row from one client's shape to the other's", () => {
     // Arrange
-    const change = { action: "move" as const, id: "1", projectId: "sync" as const }
+    const change = { action: "move" as const, id: "1", projectId: "web" as const }
     // Act
     const state = getChangedState({ state: syncDemoState, change })
     // Assert
-    assert.strictEqual(state.rows[0]?.projectId, "docs")
+    assert.strictEqual(state.rows[0]?.projectId, "mobile")
     assert.strictEqual(state.log[0]?.a, "delete")
     assert.strictEqual(state.log[0]?.b, "insert")
   })
 
   it("closes a row, an update for the shape that has it and skipped for the other", () => {
     // Arrange
-    const change = { action: "close" as const, id: "3", projectId: "docs" as const }
+    const change = { action: "close" as const, id: "3", projectId: "mobile" as const }
     // Act
     const state = getChangedState({ state: syncDemoState, change })
     // Assert
@@ -116,7 +116,7 @@ describe("getChangedState", () => {
 
   it("removes a row", () => {
     // Arrange
-    const change = { action: "remove" as const, id: "2", projectId: "sync" as const }
+    const change = { action: "remove" as const, id: "2", projectId: "web" as const }
     // Act
     const state = getChangedState({ state: syncDemoState, change })
     // Assert
@@ -136,27 +136,36 @@ describe("getScriptedChange", () => {
     const changes = steps.map((step) => getScriptedChange({ state: syncDemoState, step }))
     // Assert
     assert.deepStrictEqual(changes, [
-      { action: "add", id: "", projectId: "sync" },
-      { action: "close", id: "1", projectId: "sync" },
-      { action: "add", id: "", projectId: "docs" },
-      { action: "move", id: "3", projectId: "docs" },
-      { action: "move", id: "1", projectId: "sync" },
-      { action: "remove", id: "1", projectId: "sync" }
+      { action: "add", id: "", projectId: "web" },
+      { action: "close", id: "1", projectId: "web" },
+      { action: "add", id: "", projectId: "mobile" },
+      { action: "move", id: "3", projectId: "mobile" },
+      { action: "move", id: "1", projectId: "web" },
+      { action: "remove", id: "1", projectId: "web" }
     ])
   })
 })
 
 describe("getSyncDemoFiles", () => {
-  it("shows the shape, its source, the query and the view for the picked stack", () => {
+  it("shows the files for the picked client, query layer and database", () => {
     // Arrange
-    const stack = { client: "react" as const, query: "qb" as const, database: "mysql" as const }
+    const stack = { client: "react" as const, query: "reylo" as const, database: "mysql" as const }
     // Act
     const files = getSyncDemoFiles({ stack })
     // Assert
     assert.deepStrictEqual(
       files.map((file) => file.name),
-      ["domain.shape.ts", "issue.shape-source.ts", "issue.collection-query.ts", "open-issues.tsx"]
+      [
+        "issue.shape.ts",
+        "issues-by-project.sql",
+        "issue.shape-source.ts",
+        "database.ts",
+        "issue.collection.ts",
+        "issue.collection-query.ts",
+        "issues.tsx"
+      ]
     )
-    assert.include(files[1]?.code ?? "", "QbShape.make")
+    assert.include(files[2]?.code ?? "", "ReyloShape.make")
+    assert.include(files[3]?.code ?? "", "MysqlClient")
   })
 })
