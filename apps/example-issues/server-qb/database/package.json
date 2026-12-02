@@ -2,7 +2,7 @@
   "name": "@warp/example-issues-server-qb-database",
   "version": "0.0.0",
   "private": true,
-  "description": "The issues example's schema, managed by effect-db from the server's effect-qb tables. Pinned to effect 4.0, which effect-db requires; the apps run on 4.1.",
+  "description": "The issues example's schema, managed by effect-db from the server's effect-qb tables. Pinned to effect 4.0, which effect-db requires; the apps run on 4.2.",
   "type": "module",
   "scripts": {
     "generate": "effectdb migrate generate",

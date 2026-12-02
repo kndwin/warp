@@ -4,6 +4,7 @@ Each `v*` tag deploys the docs to [warp.kndwin.dev](https://warp.kndwin.dev). Re
 
 ## Unreleased
 
+- build: Effect 4.2.0 across every package and example (effect-db's migrations stay on 4.0)
 - docs: the introduction shows two live clients on one issues table, each subscribed to its own shape, with the server rows and the change feed beneath them
 - build: a `v*` tag must match every package's `version`, or the release stops before publishing
 - build: Renovate config with grouped updates, and an `AGENTS.md` (read by `CLAUDE.md`) for coding agents

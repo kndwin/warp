@@ -11,11 +11,11 @@
     "dev": "bun src/main.ts"
   },
   "dependencies": {
-    "@effect/platform-node": "4.1.7",
-    "@effect/sql-sqlite-node": "4.1.7",
+    "@effect/platform-node": "4.2.0",
+    "@effect/sql-sqlite-node": "4.2.0",
     "@warp/example-issues-shared": "workspace:*",
     "@warp/schema": "workspace:*",
     "@warp/server": "workspace:*",
-    "effect": "4.1.7"
+    "effect": "4.2.0"
   }
 }

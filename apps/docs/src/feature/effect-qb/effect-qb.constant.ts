@@ -70,7 +70,7 @@ export const effectQbPage: typeof PageSchema.Type = {
       blocks: [
         {
           _tag: "Text",
-          text: "effect-db reads the *.table.ts files and writes SQL migrations from them. In the example it lives in server-qb/database, pinned to effect 4.0, which effect-db needs; it only reads the table files, so it doesn't matter that the server itself runs on 4.1."
+          text: "effect-db reads the *.table.ts files and writes SQL migrations from them. In the example it lives in server-qb/database, pinned to effect 4.0, which effect-db needs; it only reads the table files, so it doesn't matter that the server itself runs on 4.2."
         },
         {
           _tag: "Files",

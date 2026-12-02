@@ -62,3 +62,12 @@ minimumReleaseAgeExclude:
   - "@oxlint/binding-win32-ia32-msvc@1.96.0"
   - "@oxlint/binding-win32-x64-msvc@1.96.0"
   - oxlint@1.96.0
+  - "@effect/atom-react@4.2.0"
+  - "@effect/platform-bun@4.2.0"
+  - "@effect/platform-node-shared@4.2.0"
+  - "@effect/platform-node@4.2.0"
+  - "@effect/sql-mysql2@4.2.0"
+  - "@effect/sql-pg@4.2.0"
+  - "@effect/sql-sqlite-node@4.2.0"
+  - "@effect/vitest@4.2.0"
+  - effect@4.2.0
