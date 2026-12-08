@@ -57,8 +57,8 @@ import { SqliteClient } from "@effect/sql-sqlite-node"
 
 const Database = SqliteClient.layer({ filename: "warp-issues.db" })
 
-// match the client
-export const Feed = ChangeFeed.sqlite`
+// any SqlClient: the feed reads its dialect
+export const Feed = ChangeFeed.layer`
 
 export const sqlClientPage: typeof PageSchema.Type = {
   title: "effect/sql",
@@ -81,11 +81,11 @@ export const sqlClientPage: typeof PageSchema.Type = {
         },
         {
           _tag: "Table",
-          columns: ["Database", "Client layer", "Change feed"],
+          columns: ["Database", "Client layer"],
           rows: [
-            ["Postgres", "@effect/sql-pg PgClient", "ChangeFeed.postgres"],
-            ["MySQL 8", "@effect/sql-mysql2 MysqlClient", "ChangeFeed.mysql"],
-            ["SQLite", "@effect/sql-sqlite-node SqliteClient", "ChangeFeed.sqlite"]
+            ["Postgres", "@effect/sql-pg PgClient"],
+            ["MySQL 8", "@effect/sql-mysql2 MysqlClient"],
+            ["SQLite", "@effect/sql-sqlite-node SqliteClient"]
           ]
         },
         { _tag: "Code", title: "main.ts", code: main, language: "ts" }

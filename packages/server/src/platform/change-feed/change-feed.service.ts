@@ -1,5 +1,5 @@
 import { Context, Effect, Layer } from "effect"
-import type { SqlError } from "effect/sql"
+import { SqlClient, type SqlError } from "effect/sql"
 import * as MysqlChangeFeed from "../mysql-change-feed/mysql-change-feed.make.ts"
 import * as PostgresChangeFeed from "../postgres-change-feed/postgres-change-feed.make.ts"
 import * as SqliteChangeFeed from "../sqlite-change-feed/sqlite-change-feed.make.ts"
@@ -18,7 +18,17 @@ export class ChangeFeed extends Context.Service<
     ) => Effect.Effect<{ readonly txid: string; readonly value: A }, Err | SqlError.SqlError, R>
   }
 >()("@warp/server/change-feed") {
-  static readonly postgres = Layer.effect(ChangeFeed, Effect.map(PostgresChangeFeed.make(), ChangeFeed.of))
-  static readonly sqlite = Layer.effect(ChangeFeed, Effect.map(SqliteChangeFeed.make(), ChangeFeed.of))
-  static readonly mysql = Layer.effect(ChangeFeed, Effect.map(MysqlChangeFeed.make(), ChangeFeed.of))
+  static readonly layer = Layer.effect(
+    ChangeFeed,
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient
+      const feed = yield* sql.onDialectOrElse({
+        pg: PostgresChangeFeed.make,
+        mysql: MysqlChangeFeed.make,
+        sqlite: SqliteChangeFeed.make,
+        orElse: () => Effect.die(new Error("ChangeFeed runs on Postgres, MySQL or SQLite"))
+      })
+      return ChangeFeed.of(feed)
+    })
+  )
 }

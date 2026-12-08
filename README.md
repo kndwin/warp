@@ -31,12 +31,12 @@ repo and run the example issue board against one of its servers (see [Apps](#app
 // shared: the contract
 export const IssueShape = Shape.make("issues", { params: { projectId: Schema.String }, row: IssueRowSchema, key: "id" })
 
-// server: a source over your table, and a change feed for your database
+// server: a source over your table, and a change feed on your SqlClient
 const IssueShapeSource = SqlShape.make(IssueShape, {
   table: "issues",
   where: (row, params) => CollectionExpression.eq(row.projectId, params.projectId)
 })
-const Feed = ChangeFeed.postgres
+const Feed = ChangeFeed.layer
 
 // client: a collection, read in effect-ui or React
 class IssueCollection extends DurableStreamCollection.Service<IssueCollection>()("app/Issue", { shape: IssueShape }) {}

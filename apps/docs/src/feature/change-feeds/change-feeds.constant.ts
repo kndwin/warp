@@ -1,16 +1,31 @@
 import type { PageSchema } from "../../platform/content/content.schema.ts"
 
-const pickFor = (feed: string) => `import { ChangeFeed } from "@warp/server/change-feed"
+const clientFor = {
+  sqlite: `import { SqliteClient } from "@effect/sql-sqlite-node"
 
-export const Feed = ChangeFeed.${feed}
+const Database = SqliteClient.layer({ filename: "issues.db" })`,
+  postgres: `import { PgClient } from "@effect/sql-pg"
+
+const Database = PgClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })`,
+  mysql: `import { MysqlClient } from "@effect/sql-mysql2"
+
+const Database = MysqlClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })`
+}
+
+const pickFor = (database: keyof typeof clientFor) => `import { ChangeFeed } from "@warp/server/change-feed"
+${clientFor[database]}
+
+// the same layer on every database: it reads the dialect off Database
+export const Feed = ChangeFeed.layer
 
 // installs warp_changes and a trigger on every table a source reads
-WarpServer.makeMigration().pipe(Effect.provide([Shapes, Feed]))
+WarpServer.makeMigration().pipe(Effect.provide([Shapes, Feed]), Effect.provide(Database))
 
 // Warp's endpoints read changes from it, and /mutations writes through it
 HttpApiBuilder.layer(AppApi).pipe(
   Layer.provide([IssueApi.make(), WarpServer.make(AppApi, config)]),
-  Layer.provide([Shapes, Feed])
+  Layer.provide([Shapes, Feed]),
+  Layer.provide(Database)
 )`
 
 const service = `class ChangeFeed extends Context.Service<
@@ -26,22 +41,20 @@ const service = `class ChangeFeed extends Context.Service<
     ) => Effect<{ txid: string; value: A }, E | SqlError, R>
   }
 >()("@warp/server/change-feed") {
-  static readonly postgres: Layer<ChangeFeed, never, SqlClient>
-  static readonly mysql: Layer<ChangeFeed, never, SqlClient>
-  static readonly sqlite: Layer<ChangeFeed, never, SqlClient>
+  static readonly layer: Layer<ChangeFeed, never, SqlClient>
 }`
 
 export const changeFeedsPage: typeof PageSchema.Type = {
   title: "Change feeds",
   summary:
-    "A change feed is how Warp learns what changed in your database, in commit order, whoever made the change. It's the one layer that picks your database.",
+    "A change feed is how Warp learns what changed in your database, in commit order, whoever made the change. It's one layer that runs on whichever SqlClient you give it.",
   sections: [
     {
-      heading: "Pick your database",
+      heading: "Plug in your SqlClient",
       blocks: [
         {
           _tag: "Text",
-          text: "Provide one ChangeFeed layer next to your shape sources. Everything else in Warp's server talks to the feed, not to a database directly."
+          text: "Provide ChangeFeed.layer next to your shape sources, on the SqlClient layer you already have: PgClient from @effect/sql-pg, MysqlClient from @effect/sql-mysql2 or SqliteClient from @effect/sql-sqlite-node. The feed reads the client's dialect and installs the triggers for it, so switching databases means swapping the client layer and nothing else. Everything else in Warp's server talks to the feed, not to a database directly."
         },
         {
           _tag: "Files",
@@ -53,21 +66,21 @@ export const changeFeedsPage: typeof PageSchema.Type = {
         },
         {
           _tag: "Table",
-          columns: ["Layer", "Commit order", "Transaction id", "Matching"],
+          columns: ["SqlClient", "Commit order", "Transaction id", "Matching"],
           rows: [
             [
-              "ChangeFeed.postgres",
+              "PgClient",
               "An advisory lock, held from a transaction's first change until it commits",
               "pg_current_xact_id()",
               "jsonb_populate_record CTE"
             ],
             [
-              "ChangeFeed.mysql",
+              "MysqlClient",
               "Each trigger first updates the warp_tx row, holding its lock until commit",
               "Stamped by Warp through warp_tx",
               "JSON_TABLE CTE"
             ],
-            ["ChangeFeed.sqlite", "SQLite has one writer", "Stamped by Warp through warp_tx", "json_each CTE"]
+            ["SqliteClient", "SQLite has one writer", "Stamped by Warp through warp_tx", "json_each CTE"]
           ]
         }
       ]

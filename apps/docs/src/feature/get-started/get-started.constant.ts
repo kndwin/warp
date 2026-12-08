@@ -84,22 +84,22 @@ export const TodoShapeSource = ReyloShape.make(TodoShape, {
 const databaseLayer = {
   sqlite: `import { SqliteClient } from "@effect/sql-sqlite-node"
 
-const Database = SqliteClient.layer({ filename: "todos.db" })
-const Feed = ChangeFeed.sqlite`,
+const Database = SqliteClient.layer({ filename: "todos.db" })`,
   postgres: `import { PgClient } from "@effect/sql-pg"
 
-const Database = PgClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })
-const Feed = ChangeFeed.postgres`,
+const Database = PgClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })`,
   mysql: `import { MysqlClient } from "@effect/sql-mysql2"
 
-const Database = MysqlClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })
-const Feed = ChangeFeed.mysql`
+const Database = MysqlClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })`
 }
 
 const serverFor = (database: keyof typeof databaseLayer) => `import { ChangeFeed } from "@warp/server/change-feed"
 import { ShapeSources } from "@warp/server/shape-sources"
 import * as WarpServer from "@warp/server/warp-server"
 ${databaseLayer[database]}
+
+// one feed for every database: it reads the dialect off Database
+const Feed = ChangeFeed.layer
 
 export const Shapes = ShapeSources.layer([TodoShapeSource])
 

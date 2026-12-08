@@ -17,7 +17,7 @@ import { ProjectShapeSource } from "../../feature/project/project.shape-source.t
 
 export const Shapes = ShapeSources.layer([IssueShapeSource, ProjectShapeSource, MemberShapeSource])
 
-export const Feed = ChangeFeed.sqlite
+export const Feed = ChangeFeed.layer
 
 export const makeMigration = () =>
   Migrator.make<never>({})({

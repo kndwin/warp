@@ -4,6 +4,9 @@ Each `v*` tag deploys the docs to [warp.kndwin.dev](https://warp.kndwin.dev). Re
 
 ## Unreleased
 
+- feat(server)!: one `ChangeFeed.layer` replaces `ChangeFeed.postgres`, `.mysql` and `.sqlite`; it picks the feed from the dialect of the `SqlClient` layer you provide (`PgClient`, `MysqlClient` or `SqliteClient`)
+- docs: the change feeds guide shows the feed plugged into each client layer
+
 ## v0.0.13 — 2026-12-02
 
 - docs: the sync demo's code tabs are the code behind it: the four-column issue shape, its source, the collection, the filter query and the client view
