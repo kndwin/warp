@@ -99,7 +99,7 @@ import * as WarpServer from "@warp/server/warp-server"
 ${databaseLayer[database]}
 
 // one feed for every database: it reads the dialect off Database
-const Feed = ChangeFeed.layer
+const Feed = ChangeFeed.layer()
 
 export const Shapes = ShapeSources.layer([TodoShapeSource])
 

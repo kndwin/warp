@@ -58,17 +58,17 @@ const databaseFile = {
 import { ChangeFeed } from "@warp/server/change-feed"
 
 export const Database = SqliteClient.layer({ filename: "issues.db" })
-export const Feed = ChangeFeed.layer`,
+export const Feed = ChangeFeed.layer()`,
   postgres: `import { PgClient } from "@effect/sql-pg"
 import { ChangeFeed } from "@warp/server/change-feed"
 
 export const Database = PgClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })
-export const Feed = ChangeFeed.layer`,
+export const Feed = ChangeFeed.layer()`,
   mysql: `import { MysqlClient } from "@effect/sql-mysql2"
 import { ChangeFeed } from "@warp/server/change-feed"
 
 export const Database = MysqlClient.layerConfig({ url: Config.Redacted("DATABASE_URL") })
-export const Feed = ChangeFeed.layer`
+export const Feed = ChangeFeed.layer()`
 }
 
 const collectionFile = `import * as DurableStreamCollection from "@warp/client/durable-stream-collection"

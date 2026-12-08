@@ -58,7 +58,7 @@ import { SqliteClient } from "@effect/sql-sqlite-node"
 const Database = SqliteClient.layer({ filename: "warp-issues.db" })
 
 // any SqlClient: the feed reads its dialect
-export const Feed = ChangeFeed.layer`
+export const Feed = ChangeFeed.layer()`
 
 export const sqlClientPage: typeof PageSchema.Type = {
   title: "effect/sql",

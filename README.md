@@ -36,7 +36,7 @@ const IssueShapeSource = SqlShape.make(IssueShape, {
   table: "issues",
   where: (row, params) => CollectionExpression.eq(row.projectId, params.projectId)
 })
-const Feed = ChangeFeed.layer
+const Feed = ChangeFeed.layer()
 
 // client: a collection, read in effect-ui or React
 class IssueCollection extends DurableStreamCollection.Service<IssueCollection>()("app/Issue", { shape: IssueShape }) {}

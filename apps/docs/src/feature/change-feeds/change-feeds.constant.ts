@@ -16,7 +16,7 @@ const pickFor = (database: keyof typeof clientFor) => `import { ChangeFeed } fro
 ${clientFor[database]}
 
 // the same layer on every database: it reads the dialect off Database
-export const Feed = ChangeFeed.layer
+export const Feed = ChangeFeed.layer()
 
 // installs warp_changes and a trigger on every table a source reads
 WarpServer.makeMigration().pipe(Effect.provide([Shapes, Feed]), Effect.provide(Database))
@@ -27,6 +27,22 @@ HttpApiBuilder.layer(AppApi).pipe(
   Layer.provide([Shapes, Feed]),
   Layer.provide(Database)
 )`
+
+const pollFixed = `import { CaptureStrategy } from "@warp/server/capture-strategy"
+
+// the default: every 20 ms
+export const Feed = ChangeFeed.layer({
+  capture: CaptureStrategy.Poll({ schedule: Schedule.spaced("20 millis") })
+})`
+
+const pollAdaptive = `import { CaptureStrategy } from "@warp/server/capture-strategy"
+
+// 20 ms after a change, doubling to at most a second while idle
+export const Feed = ChangeFeed.layer({
+  capture: CaptureStrategy.Poll({
+    schedule: Schedule.min([Schedule.exponential("20 millis"), Schedule.spaced("1 second")])
+  })
+})`
 
 const service = `class ChangeFeed extends Context.Service<
   ChangeFeed,
@@ -39,9 +55,10 @@ const service = `class ChangeFeed extends Context.Service<
     write: <A, E, R>(
       write: Effect<A, E, R>
     ) => Effect<{ txid: string; value: A }, E | SqlError, R>
+    follow: <R>(step: Effect<boolean, never, R>) => Effect<never, never, R>
   }
 >()("@warp/server/change-feed") {
-  static readonly layer: Layer<ChangeFeed, never, SqlClient>
+  static layer(options?: { capture?: CaptureStrategy }): Layer<ChangeFeed, never, SqlClient>
 }`
 
 export const changeFeedsPage: typeof PageSchema.Type = {
@@ -54,7 +71,7 @@ export const changeFeedsPage: typeof PageSchema.Type = {
       blocks: [
         {
           _tag: "Text",
-          text: "Provide ChangeFeed.layer next to your shape sources, on the SqlClient layer you already have: PgClient from @effect/sql-pg, MysqlClient from @effect/sql-mysql2 or SqliteClient from @effect/sql-sqlite-node. The feed reads the client's dialect and installs the triggers for it, so switching databases means swapping the client layer and nothing else. Everything else in Warp's server talks to the feed, not to a database directly."
+          text: "Provide ChangeFeed.layer() next to your shape sources, on the SqlClient layer you already have: PgClient from @effect/sql-pg, MysqlClient from @effect/sql-mysql2 or SqliteClient from @effect/sql-sqlite-node. The feed reads the client's dialect and installs the triggers for it, so switching databases means swapping the client layer and nothing else. Everything else in Warp's server talks to the feed, not to a database directly."
         },
         {
           _tag: "Files",
@@ -86,6 +103,26 @@ export const changeFeedsPage: typeof PageSchema.Type = {
       ]
     },
     {
+      heading: "When it reads",
+      blocks: [
+        {
+          _tag: "Text",
+          text: "A capture strategy decides when Warp reads the feed. CaptureStrategy.Poll takes any Effect Schedule: Warp reads, waits the schedule's next delay, and reads again. A read that finds changes starts the schedule over, and so does every write through /mutations, so a schedule that grows stays quick while changes arrive and slows down once they stop. A schedule that ends starts over too, so capture never stops."
+        },
+        {
+          _tag: "Files",
+          files: [
+            { name: "fixed.ts", code: pollFixed, language: "ts" },
+            { name: "adaptive.ts", code: pollAdaptive, language: "ts" }
+          ]
+        },
+        {
+          _tag: "Text",
+          text: "A schedule is the trade between latency and load. Writes made outside Warp, from a migration or a SQL prompt, wait at most the schedule's longest delay; Warp's own writes wake it at once."
+        }
+      ]
+    },
+    {
       heading: "What it does",
       blocks: [
         {
@@ -100,6 +137,7 @@ export const changeFeedsPage: typeof PageSchema.Type = {
               "readAfter",
               "Reads changes after a position, in commit order, never splitting a transaction across pages."
             ],
+            ["follow", "Runs Warp's fan-out on the capture strategy's schedule, and at once after a write."],
             ["snapshot", "Reads a new shape's rows and the feed's position together, so no change lands between them."],
             [
               "write",

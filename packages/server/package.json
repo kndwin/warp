@@ -14,6 +14,7 @@
   "exports": {
     "./warp-server": "./src/platform/warp-server/warp-server.make.ts",
     "./change-feed": "./src/platform/change-feed/change-feed.service.ts",
+    "./capture-strategy": "./src/platform/capture-strategy/capture-strategy.constant.ts",
     "./shapes": "./src/feature/shapes/shapes.service.ts",
     "./mutations": "./src/feature/mutations/mutations.service.ts",
     "./durable-streams-server": "./src/platform/durable-streams/durable-streams.service.ts",
