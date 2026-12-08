@@ -4,6 +4,12 @@ Each `v*` tag deploys the docs to [warp.kndwin.dev](https://warp.kndwin.dev). Re
 
 ## Unreleased
 
+- feat(server): `PostgresCapture.Notify` (`@warp/server/postgres-capture`) wakes Warp with `LISTEN/NOTIFY` the moment a write commits, with a fallback schedule; the Postgres example server uses it
+- feat(server): `PostgresCapture.Replication` reads the write-ahead log through a replication slot (pgoutput), with no triggers
+- feat(server): `MysqlCapture.Binlog` (`@warp/server/mysql-capture`) reads row events from the binlog, with no triggers; Warp's writes carry their txid through a BLACKHOLE table and other writes their GTID
+- feat(server): `PostgresCapture.Electric` follows each table on an Electric server's shape API
+- feat(server)!: `@warp/server/capture-strategy` is a namespace (`import * as CaptureStrategy`), a strategy carries the feed it builds, and `ChangeFeed` gains `watch` and `release`
+- build: CI runs Postgres with logical replication and an Electric 1.8.1 container
 - feat(server)!: one `ChangeFeed.layer()` replaces `ChangeFeed.postgres`, `.mysql` and `.sqlite`; it picks the feed from the dialect of the `SqlClient` layer you provide (`PgClient`, `MysqlClient` or `SqliteClient`)
 - docs: the change feeds guide shows the feed plugged into each client layer
 - feat(server)!: `ChangeFeed.layer` is now a function, `ChangeFeed.layer({ capture })`; `CaptureStrategy.Poll({ schedule })` from `@warp/server/capture-strategy` reads the feed on any Effect `Schedule`, restarting it after changes and after `/mutations` writes, so a capped `Schedule.exponential` polls quickly while busy and slowly while idle (the default is every 20 ms, as before)

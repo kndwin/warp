@@ -28,21 +28,54 @@ HttpApiBuilder.layer(AppApi).pipe(
   Layer.provide(Database)
 )`
 
-const pollFixed = `import { CaptureStrategy } from "@warp/server/capture-strategy"
+const pollFile = `import * as CaptureStrategy from "@warp/server/capture-strategy"
 
 // the default: every 20 ms
 export const Feed = ChangeFeed.layer({
   capture: CaptureStrategy.Poll({ schedule: Schedule.spaced("20 millis") })
-})`
+})
 
-const pollAdaptive = `import { CaptureStrategy } from "@warp/server/capture-strategy"
-
-// 20 ms after a change, doubling to at most a second while idle
-export const Feed = ChangeFeed.layer({
+// or 20 ms after a change, doubling to at most a second while idle
+export const QuietFeed = ChangeFeed.layer({
   capture: CaptureStrategy.Poll({
     schedule: Schedule.min([Schedule.exponential("20 millis"), Schedule.spaced("1 second")])
   })
 })`
+
+const notifyFile = `import * as PostgresCapture from "@warp/server/postgres-capture"
+
+// triggers as before, and a NOTIFY that wakes Warp the moment a write commits
+export const Feed = ChangeFeed.layer({
+  capture: PostgresCapture.Notify({ fallback: Schedule.spaced("5 seconds") })
+})
+// Layer<ChangeFeed, never, SqlClient | PgClient>: provide PgClient.layer`
+
+const replicationFile = `import * as PostgresCapture from "@warp/server/postgres-capture"
+
+// no triggers: Warp reads the write-ahead log through a replication slot
+// needs wal_level = logical and a role with REPLICATION
+export const Feed = ChangeFeed.layer({
+  capture: PostgresCapture.Replication({ slot: "warp", publication: "warp" })
+})`
+
+const electricFile = `import * as PostgresCapture from "@warp/server/postgres-capture"
+
+// Electric reads the log; Warp follows each table on Electric's HTTP API
+export const Feed = ChangeFeed.layer({
+  capture: PostgresCapture.Electric({
+    url: "http://electric:3000/v1/shape",
+    secret: Redacted.make(process.env.ELECTRIC_SECRET)
+  })
+})`
+
+const binlogFile = `import * as MysqlCapture from "@warp/server/mysql-capture"
+
+// no triggers: Warp reads row events from the binlog as a replica would
+// needs binlog_format = ROW and REPLICATION SLAVE, REPLICATION CLIENT
+export const Feed = ChangeFeed.layer({
+  capture: MysqlCapture.Binlog({ serverId: 7406 })
+})
+// Layer<ChangeFeed, never, SqlClient | MysqlClient>: provide MysqlClient.layer`
 
 const service = `class ChangeFeed extends Context.Service<
   ChangeFeed,
@@ -55,10 +88,12 @@ const service = `class ChangeFeed extends Context.Service<
     write: <A, E, R>(
       write: Effect<A, E, R>
     ) => Effect<{ txid: string; value: A }, E | SqlError, R>
+    watch: (tables: ReadonlyArray<string>) => Effect<void>
+    release: (position: number) => Effect<void>
     follow: <R>(step: Effect<boolean, never, R>) => Effect<never, never, R>
   }
 >()("@warp/server/change-feed") {
-  static layer(options?: { capture?: CaptureStrategy }): Layer<ChangeFeed, never, SqlClient>
+  static layer<R>(options?: { capture?: CaptureStrategy<R> }): Layer<ChangeFeed, never, SqlClient | R>
 }`
 
 export const changeFeedsPage: typeof PageSchema.Type = {
@@ -103,22 +138,68 @@ export const changeFeedsPage: typeof PageSchema.Type = {
       ]
     },
     {
-      heading: "When it reads",
+      heading: "Capture strategies",
       blocks: [
         {
           _tag: "Text",
-          text: "A capture strategy decides when Warp reads the feed. CaptureStrategy.Poll takes any Effect Schedule: Warp reads, waits the schedule's next delay, and reads again. A read that finds changes starts the schedule over, and so does every write through /mutations, so a schedule that grows stays quick while changes arrive and slows down once they stop. A schedule that ends starts over too, so capture never stops."
+          text: "A capture strategy decides how changes leave the database and when Warp reads them. Poll works everywhere; the others trade a little setup for less load or real transaction ids. Strategies for one database come from their own entry point and need that database's client, so a mismatch fails to compile."
+        },
+        {
+          _tag: "Table",
+          columns: ["Strategy", "Database", "Captures with", "Warp reads", "Outside writes' txid"],
+          rows: [
+            ["CaptureStrategy.Poll", "All three", "Triggers", "On any Effect Schedule", "Postgres only"],
+            ["PostgresCapture.Notify", "Postgres", "Triggers", "When NOTIFY says a write committed", "Yes"],
+            ["PostgresCapture.Replication", "Postgres", "The write-ahead log", "As the log streams in", "Yes"],
+            [
+              "PostgresCapture.Electric",
+              "Postgres, through Electric",
+              "Electric's replication",
+              "As Electric streams each table",
+              "Yes"
+            ],
+            ["MysqlCapture.Binlog", "MySQL", "The binlog", "As row events stream in", "Yes, its GTID"]
+          ]
         },
         {
           _tag: "Files",
           files: [
-            { name: "fixed.ts", code: pollFixed, language: "ts" },
-            { name: "adaptive.ts", code: pollAdaptive, language: "ts" }
+            { name: "poll.ts", code: pollFile, language: "ts" },
+            { name: "notify.ts", code: notifyFile, language: "ts" },
+            { name: "replication.ts", code: replicationFile, language: "ts" },
+            { name: "electric.ts", code: electricFile, language: "ts" },
+            { name: "binlog.ts", code: binlogFile, language: "ts" }
+          ]
+        },
+        {
+          _tag: "Table",
+          columns: ["Strategy", "What to know"],
+          rows: [
+            [
+              "Poll",
+              "Warp reads, waits the schedule's next delay, and reads again. A read that finds changes starts the schedule over, and so does every write through /mutations, so a growing schedule stays quick while changes arrive and slows down once they stop. Writes made outside Warp wait at most the schedule's longest delay."
+            ],
+            [
+              "Notify",
+              "A statement trigger calls pg_notify, and one pooled connection holds LISTEN. If that connection drops, Warp listens again and reads once; the fallback schedule covers the moment between."
+            ],
+            [
+              "Replication",
+              "install sets REPLICA IDENTITY FULL and adds the tables to the publication; Warp creates the slot when it starts and skips to the current position, since shapes start from a fresh snapshot anyway. A slot keeps the log until it's read, so give each server its own slot and drop slots you stop using."
+            ],
+            [
+              "Electric",
+              "Warp follows one Electric shape per table, with replica=full for old rows, and decodes Electric's text values through Postgres. Electric owns the slot. If Electric asks Warp to refetch a table, changes since its last offset are skipped and Warp logs a warning."
+            ],
+            [
+              "Binlog",
+              "Warp's own writes insert their txid into warp_txids, a BLACKHOLE table that stores nothing but shows up in the binlog, so SettleStrategy.TransactionId settles them; other writes carry their GTID when gtid_mode is on. Each server needs its own serverId."
+            ]
           ]
         },
         {
           _tag: "Text",
-          text: "A schedule is the trade between latency and load. Writes made outside Warp, from a migration or a SQL prompt, wait at most the schedule's longest delay; Warp's own writes wake it at once."
+          text: "Replication, Electric and Binlog keep changes in memory between reading them and fanning them out. A new shape starts from the changes Warp had already read when its snapshot began, so a change may arrive twice; collections apply rows by key, so it lands once."
         }
       ]
     },
@@ -137,7 +218,12 @@ export const changeFeedsPage: typeof PageSchema.Type = {
               "readAfter",
               "Reads changes after a position, in commit order, never splitting a transaction across pages."
             ],
-            ["follow", "Runs Warp's fan-out on the capture strategy's schedule, and at once after a write."],
+            ["watch", "Starts following the tables Warp serves, for strategies that read them one by one."],
+            [
+              "release",
+              "Says no shape needs changes at or before a position, so in-memory strategies can let them go."
+            ],
+            ["follow", "Runs Warp's fan-out whenever the capture strategy says there may be changes."],
             ["snapshot", "Reads a new shape's rows and the feed's position together, so no change lands between them."],
             [
               "write",

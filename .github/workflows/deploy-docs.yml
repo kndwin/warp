@@ -43,8 +43,19 @@ jobs:
     env:
       WARP_PG_URL: postgres://warp@localhost:5432/warp_test
       WARP_MYSQL_URL: mysql://root:warp@127.0.0.1:3307/warp_test
+      WARP_ELECTRIC_URL: http://localhost:3010/v1/shape
     steps:
       - uses: actions/checkout@v4
+
+      - name: "services: logical replication on Postgres, and Electric beside it"
+        run: |
+          docker exec ${{ job.services.postgres.id }} psql -U warp -d warp_test -c "ALTER SYSTEM SET wal_level = logical"
+          docker restart ${{ job.services.postgres.id }}
+          until docker exec ${{ job.services.postgres.id }} pg_isready -U warp; do sleep 1; done
+          docker run -d --name electric --network host \
+            -e DATABASE_URL=postgresql://warp:warp@localhost:5432/warp_test \
+            -e ELECTRIC_INSECURE=true -e ELECTRIC_PORT=3010 electricsql/electric:1.8.1
+          until curl -sf http://localhost:3010/v1/health; do sleep 1; done
 
       - uses: pnpm/action-setup@v4
 

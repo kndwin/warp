@@ -19,7 +19,9 @@ const example1 = `Migrator.make({})({
   })
 })`
 
-const example2 = `export const Feed = ChangeFeed.layer({
+const example2 = `import * as CaptureStrategy from "@warp/server/capture-strategy"
+
+export const Feed = ChangeFeed.layer({
   capture: CaptureStrategy.Poll({ schedule: Schedule.spaced("20 millis") })
 })
 
@@ -123,13 +125,34 @@ export const serverApiPage: typeof PageSchema.Type = {
             {
               name: "ChangeFeed.layer",
               example: example2,
-              signature: "layer(options?: { capture?: CaptureStrategy }): Layer<ChangeFeed, never, SqlClient>",
-              text: "The change feed for the SqlClient it's given, picked by the client's dialect. On Postgres, triggers write to warp_changes stamped with pg_current_xact_id, and an advisory lock keeps positions in commit order. On MySQL 8.0.38 or later, triggers lock a warp_tx row and snapshots read in one REPEATABLE READ transaction. On SQLite, one writer keeps the order. Any other dialect fails as a defect when the layer is built. capture decides when the feed is read; it defaults to polling every 20 ms."
+              signature:
+                "layer<R>(options?: { capture?: CaptureStrategy<R> }): Layer<ChangeFeed, never, SqlClient | R>",
+              text: "The change feed for the SqlClient it's given, picked by the client's dialect. On Postgres, triggers write to warp_changes stamped with pg_current_xact_id, and an advisory lock keeps positions in commit order. On MySQL 8.0.38 or later, triggers lock a warp_tx row and snapshots read in one REPEATABLE READ transaction. On SQLite, one writer keeps the order. Any other dialect fails as a defect when the layer is built. capture decides how changes are captured and when the feed is read; it defaults to polling every 20 ms."
             },
             {
               name: "CaptureStrategy.Poll",
               signature: "Poll({ schedule: Schedule<unknown> }): CaptureStrategy",
               text: "From @warp/server/capture-strategy. Reads the feed on the schedule's delays, and starts the schedule over after a read that found changes and after every write through /mutations. A schedule that ends starts over."
+            },
+            {
+              name: "PostgresCapture.Notify",
+              signature: "Notify({ fallback?: Schedule<unknown>; channel?: string }): CaptureStrategy<PgClient>",
+              text: "From @warp/server/postgres-capture. Triggers as Poll, plus a statement trigger that calls pg_notify; Warp reads when notified, and on the fallback schedule (every 5 seconds by default)."
+            },
+            {
+              name: "PostgresCapture.Replication",
+              signature: "Replication({ slot?: string; publication?: string }): CaptureStrategy<PgClient>",
+              text: "Reads the write-ahead log with pgoutput. Needs wal_level = logical; install manages the publication and replica identity, and Warp creates the slot (warp by default) when it starts."
+            },
+            {
+              name: "PostgresCapture.Electric",
+              signature: "Electric({ url: string; secret?: Redacted }): CaptureStrategy<PgClient | HttpClient>",
+              text: "Follows each table Warp serves on an Electric server's shape API. Warp's writes return pg_current_xact_id, which Electric reports as the change's txid."
+            },
+            {
+              name: "MysqlCapture.Binlog",
+              signature: "Binlog({ serverId: number; connection?: BinlogConnection }): CaptureStrategy<MysqlClient>",
+              text: "From @warp/server/mysql-capture. Reads row events from the binlog, connecting with the MysqlClient's settings unless connection says otherwise. Needs binlog_format = ROW and REPLICATION SLAVE and REPLICATION CLIENT."
             },
             {
               name: "install",

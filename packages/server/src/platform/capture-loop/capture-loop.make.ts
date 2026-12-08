@@ -1,7 +1,6 @@
-import { Effect, Queue } from "effect"
-import type { CaptureStrategy } from "./capture-strategy.constant.ts"
+import { Effect, Queue, type Schedule } from "effect"
 
-export const make = (capture: CaptureStrategy) =>
+export const make = (schedule: Schedule.Schedule<unknown>) =>
   Effect.gen(function* () {
     const wakes = yield* Queue.sliding<void>(1)
 
@@ -9,7 +8,7 @@ export const make = (capture: CaptureStrategy) =>
 
     const follow = <R>(step: Effect.Effect<boolean, never, R>) =>
       Effect.raceFirst(
-        Effect.uninterruptible(step).pipe(Effect.repeat({ schedule: capture.schedule, until: (found) => found })),
+        Effect.uninterruptible(step).pipe(Effect.repeat({ schedule, until: (found) => found })),
         Queue.take(wakes)
       ).pipe(Effect.forever)
 

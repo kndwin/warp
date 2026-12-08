@@ -24,7 +24,7 @@ export const pgUrl = process.env["WARP_PG_URL"] ?? "postgres://warp@localhost:54
 export const mysqlUrl = process.env["WARP_MYSQL_URL"] ?? "mysql://warp:warp@127.0.0.1:3307/warp_test"
 
 export interface IssuesServer {
-  readonly makeMigration: () => Effect.Effect<unknown, unknown, SqlClient.SqlClient>
+  readonly makeMigration: () => unknown
   readonly makeDemoSeed: (workspace: string) => Effect.Effect<void, unknown, SqlClient.SqlClient>
   readonly make: (config: { readonly streamsUrl: string }) => unknown
 }
@@ -71,7 +71,7 @@ export const makeIssuesApp = (server: IssuesServer, database: ReturnType<typeof 
   const Database = Layer.effectDiscard(
     Effect.gen(function* () {
       yield* database.prepare
-      yield* server.makeMigration()
+      yield* server.makeMigration() as Effect.Effect<unknown, unknown, SqlClient.SqlClient>
     })
   )
   const Backend = Layer.unwrap(

@@ -40,6 +40,7 @@ export class Shapes extends Context.Service<
       Effect.gen(function* () {
         const feed = yield* ChangeFeed
         const sources = yield* ShapeSources
+        yield* feed.watch(sources.tables)
         const http = (yield* HttpClient.HttpClient).pipe(HttpClient.filterStatusOk)
         const active = new Map<string, ActiveShape>()
         const lock = yield* Semaphore.make(1)
@@ -174,9 +175,11 @@ export class Shapes extends Context.Service<
 
         const fanOutOnce = Effect.gen(function* () {
           if (active.size === 0) {
+            yield* feed.release(Number.POSITIVE_INFINITY)
             return false
           }
           const from = Math.min(...[...active.values()].map((s) => s.position))
+          yield* feed.release(from)
           const changes = yield* feed.readAfter(from)
           const last = changes.at(-1)
           if (last === undefined) {

@@ -1,10 +1,7 @@
 import { assert, describe, it } from "@effect/vitest"
 import { Clock, Effect, Ref, Schedule } from "effect"
 import { TestClock } from "effect/testing"
-import * as Capture from "../src/platform/capture-strategy/capture-strategy.make.ts"
-import type { CaptureStrategy } from "../src/platform/capture-strategy/capture-strategy.constant.ts"
-
-const poll = (schedule: Schedule.Schedule<unknown>): CaptureStrategy => ({ _tag: "Poll", schedule })
+import * as CaptureLoop from "../src/platform/capture-loop/capture-loop.make.ts"
 
 const recording = (found: (call: number) => boolean) =>
   Effect.gen(function* () {
@@ -17,11 +14,11 @@ const recording = (found: (call: number) => boolean) =>
     return { times, step }
   })
 
-describe("Capture.make with Poll", () => {
+describe("CaptureLoop.make", () => {
   it.effect("polls on the schedule while nothing changes", () =>
     Effect.gen(function* () {
       // Arrange
-      const capture = yield* Capture.make(poll(Schedule.spaced("20 millis")))
+      const capture = yield* CaptureLoop.make(Schedule.spaced("20 millis"))
       const { times, step } = yield* recording(() => false)
       yield* Effect.forkScoped(capture.follow(step))
       // Act
@@ -34,7 +31,7 @@ describe("Capture.make with Poll", () => {
   it.effect("starts the schedule over after a poll that found changes", () =>
     Effect.gen(function* () {
       // Arrange
-      const capture = yield* Capture.make(poll(Schedule.exponential("10 millis")))
+      const capture = yield* CaptureLoop.make(Schedule.exponential("10 millis"))
       const { times, step } = yield* recording((call) => call === 3)
       yield* Effect.forkScoped(capture.follow(step))
       // Act
@@ -47,7 +44,7 @@ describe("Capture.make with Poll", () => {
   it.effect("polls at once when woken by a write", () =>
     Effect.gen(function* () {
       // Arrange
-      const capture = yield* Capture.make(poll(Schedule.spaced("1 hour")))
+      const capture = yield* CaptureLoop.make(Schedule.spaced("1 hour"))
       const { times, step } = yield* recording(() => false)
       yield* Effect.forkScoped(capture.follow(step))
       yield* TestClock.adjust("1 second")

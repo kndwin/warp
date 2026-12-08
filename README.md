@@ -72,7 +72,10 @@ Both clients share one collections package, and its e2e suite runs against all t
 
 Scripts run on Bun, which is installed as a dev dependency. The e2e suite needs Postgres and MySQL 8.0.38+ (SQLite
 runs in memory): `WARP_PG_URL` defaults to `postgres://warp@localhost:5433/warp_test`, `WARP_MYSQL_URL` to
-`mysql://warp:warp@127.0.0.1:3307/warp_test`.
+`mysql://warp:warp@127.0.0.1:3307/warp_test`. The capture strategy tests also need Postgres with
+`wal_level = logical`, an [Electric](https://electric-sql.com) server on that database at `WARP_ELECTRIC_URL`
+(default `http://localhost:3010/v1/shape`; CI runs `electricsql/electric:1.8.1`), and a MySQL user with
+`REPLICATION SLAVE, REPLICATION CLIENT` on a server with `binlog_format = ROW`.
 
 ```bash
 pnpm install

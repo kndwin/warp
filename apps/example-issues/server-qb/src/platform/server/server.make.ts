@@ -1,5 +1,7 @@
+import { PgClient } from "@effect/sql-pg"
 import { AppApi } from "@warp/example-issues-shared/domain-http-api"
 import { ChangeFeed } from "@warp/server/change-feed"
+import * as PostgresCapture from "@warp/server/postgres-capture"
 import { ShapeSources } from "@warp/server/shape-sources"
 import * as WarpServer from "@warp/server/warp-server"
 import { Effect, Layer } from "effect"
@@ -14,14 +16,19 @@ import { ProjectShapeSource } from "../../feature/project/project.shape-source.t
 
 export const Shapes = ShapeSources.layer([IssueShapeSource, ProjectShapeSource, MemberShapeSource])
 
-export const Feed = ChangeFeed.layer()
+export const Feed = ChangeFeed.layer({ capture: PostgresCapture.Notify() })
 
 export const makeMigration = () =>
-  Migrator.make<never>({})({
-    loader: Migrator.fromRecord({
-      "1_warp_outbox": WarpServer.makeMigration().pipe(Effect.provide([Shapes, Feed]))
+  Effect.flatMap(PgClient.PgClient, (pg) =>
+    Migrator.make({})({
+      loader: Migrator.fromRecord({
+        "1_warp_outbox": WarpServer.makeMigration().pipe(
+          Effect.provide([Shapes, Feed]),
+          Effect.provideService(PgClient.PgClient, pg)
+        )
+      })
     })
-  })
+  )
 
 export const makeDemoSeed = (workspaceId: string) =>
   Effect.gen(function* () {
