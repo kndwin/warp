@@ -68,7 +68,7 @@ export const glossaryPage: typeof PageSchema.Type = {
             {
               name: "Change feed",
               signature: "@warp/server/change-feed",
-              text: "Records every insert, update and delete on a tracked table, through triggers, whoever makes them: a handler, /mutations, or plain SQL from a migration or psql. One layer per database: ChangeFeed.postgres, .mysql or .sqlite."
+              text: "Records every insert, update and delete on a tracked table, through triggers, whoever makes them: a handler, /mutations, or plain SQL from a migration or psql. One layer, ChangeFeed.layer(), that reads the database from your SqlClient: Postgres, MySQL or SQLite."
             },
             {
               name: "Position",

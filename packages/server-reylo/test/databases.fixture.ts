@@ -13,14 +13,14 @@ export const databases = [
   {
     name: "SQLite",
     client: SqliteClient.layer({ filename: ":memory:" }) as Layer.Layer<SqlClient.SqlClient, unknown>,
-    feed: ChangeFeed.sqlite,
+    feed: ChangeFeed.layer(),
     reset: Effect.void,
     create: `CREATE TABLE items (id TEXT PRIMARY KEY, "groupId" TEXT NOT NULL, title TEXT NOT NULL, done BOOLEAN NOT NULL)`
   },
   {
     name: "Postgres",
     client: PgClient.layer({ url: Redacted.make(pgUrl) }) as Layer.Layer<SqlClient.SqlClient, unknown>,
-    feed: ChangeFeed.postgres,
+    feed: ChangeFeed.layer(),
     reset: Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient
       yield* sql`DROP SCHEMA public CASCADE`
@@ -38,7 +38,7 @@ export const databases = [
       password: Redacted.make(decodeURIComponent(mysqlUrl.password)),
       poolConfig: { ssl: { rejectUnauthorized: false } }
     }) as Layer.Layer<SqlClient.SqlClient, unknown>,
-    feed: ChangeFeed.mysql,
+    feed: ChangeFeed.layer(),
     reset: Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient
       const tables = yield* sql<{ readonly name: string }>`

@@ -5,7 +5,7 @@ import {
   type ShapeNotFound
 } from "@warp/schema/protocol-schema"
 import type * as Shape from "@warp/schema/shape"
-import { Context, Effect, Layer, Match, Schedule, Schema, Semaphore } from "effect"
+import { Context, Effect, Layer, Match, Schema, Semaphore } from "effect"
 import { HttpClient, HttpClientRequest } from "effect/http"
 import type { ChangeSchema, RowSchema } from "../../platform/change-feed/change-feed.schema.ts"
 import { ChangeFeed } from "../../platform/change-feed/change-feed.service.ts"
@@ -174,13 +174,13 @@ export class Shapes extends Context.Service<
 
         const fanOutOnce = Effect.gen(function* () {
           if (active.size === 0) {
-            return
+            return false
           }
           const from = Math.min(...[...active.values()].map((s) => s.position))
           const changes = yield* feed.readAfter(from)
           const last = changes.at(-1)
           if (last === undefined) {
-            return
+            return false
           }
           for (const [identity, entry] of active) {
             yield* Effect.gen(function* () {
@@ -188,15 +188,18 @@ export class Shapes extends Context.Service<
               entry.position = last.id
             }).pipe(Effect.catchCause((cause) => retire(identity, entry, cause)))
           }
+          return true
         })
 
-        yield* lock
-          .withPermits(1)(fanOutOnce)
-          .pipe(
-            Effect.catchCause((cause) => Effect.logWarning("fan-out failed, retrying", cause)),
-            Effect.repeat(Schedule.spaced("20 millis")),
-            Effect.forkScoped
+        yield* feed
+          .follow(
+            lock
+              .withPermits(1)(fanOutOnce)
+              .pipe(
+                Effect.catchCause((cause) => Effect.as(Effect.logWarning("fan-out failed, retrying", cause), false))
+              )
           )
+          .pipe(Effect.forkScoped)
 
         return Shapes.of({ resolve, read })
       })

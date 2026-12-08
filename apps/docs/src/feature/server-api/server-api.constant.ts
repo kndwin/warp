@@ -19,8 +19,12 @@ const example1 = `Migrator.make({})({
   })
 })`
 
-const example2 = `// or ChangeFeed.mysql, ChangeFeed.sqlite
-export const Feed = ChangeFeed.postgres`
+const example2 = `export const Feed = ChangeFeed.layer({
+  capture: CaptureStrategy.Poll({ schedule: Schedule.spaced("20 millis") })
+})
+
+// on whichever client you provide: PgClient, MysqlClient or SqliteClient
+Layer.provide(Feed, PgClient.layer({ url }))`
 
 const example3 = `update: ({ params, payload }) =>
   Effect.gen(function* () {
@@ -66,7 +70,7 @@ export const RecentIssueShapeSource = SqlShape.make(RecentIssueShape, {
 const example7 = `const Streams = DurableStreamsServer.layer({ port: 4437, dataDir: ".streams" })`
 
 const wiring = `export const Shapes = ShapeSources.layer([IssueShapeSource, MemberShapeSource])
-export const Feed = ChangeFeed.postgres
+export const Feed = ChangeFeed.layer()
 
 // a migration that installs the feed's triggers on every source's table
 WarpServer.makeMigration().pipe(Effect.provide([Shapes, Feed]))
@@ -117,17 +121,15 @@ export const serverApiPage: typeof PageSchema.Type = {
           _tag: "Api",
           entries: [
             {
-              name: "ChangeFeed.postgres",
+              name: "ChangeFeed.layer",
               example: example2,
-              text: "Triggers write to warp_changes, stamped with pg_current_xact_id. Tracked writes take an advisory lock, so positions commit in order."
+              signature: "layer(options?: { capture?: CaptureStrategy }): Layer<ChangeFeed, never, SqlClient>",
+              text: "The change feed for the SqlClient it's given, picked by the client's dialect. On Postgres, triggers write to warp_changes stamped with pg_current_xact_id, and an advisory lock keeps positions in commit order. On MySQL 8.0.38 or later, triggers lock a warp_tx row and snapshots read in one REPEATABLE READ transaction. On SQLite, one writer keeps the order. Any other dialect fails as a defect when the layer is built. capture decides when the feed is read; it defaults to polling every 20 ms."
             },
             {
-              name: "ChangeFeed.mysql",
-              text: "Triggers lock a warp_tx row and write to warp_changes; snapshots read in a consistent REPEATABLE READ transaction. Needs MySQL 8.0.38 or later."
-            },
-            {
-              name: "ChangeFeed.sqlite",
-              text: "Triggers write to warp_changes, stamped from a warp_tx row. SQLite has one writer, so order is free."
+              name: "CaptureStrategy.Poll",
+              signature: "Poll({ schedule: Schedule<unknown> }): CaptureStrategy",
+              text: "From @warp/server/capture-strategy. Reads the feed on the schedule's delays, and starts the schedule over after a read that found changes and after every write through /mutations. A schedule that ends starts over."
             },
             {
               name: "install",

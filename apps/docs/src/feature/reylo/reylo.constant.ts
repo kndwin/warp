@@ -108,7 +108,7 @@ export const reyloPage: typeof PageSchema.Type = {
           _tag: "Table",
           columns: ["Topic", "Notes"],
           rows: [
-            ["Databases", "Postgres and MySQL 8.0.38 or later. The example runs on MySQL with ChangeFeed.mysql."],
+            ["Databases", "Postgres and MySQL 8.0.38 or later. The example runs on MySQL."],
             [
               "Queries",
               "A shape's query should read one table with a row-local filter: a join or LIMIT would match against other tables' current state."
