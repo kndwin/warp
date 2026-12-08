@@ -4,6 +4,7 @@ Each `v*` tag deploys the docs to [warp.kndwin.dev](https://warp.kndwin.dev). Re
 
 ## Unreleased
 
+- chore: `pure-files` now also checks private helpers: every top-level function in a pure file takes one object parameter (`object-input`) and is named `get…`, `compose…`, `is…`, `has…`, `should…` or `mapXToY` (`helper-names`). The private helpers across the repo are rewritten to match, with no change in behaviour.
 - feat(server)!: one `ChangeFeed.layer()` replaces `ChangeFeed.postgres`, `.mysql` and `.sqlite`; it picks the feed from the dialect of the `SqlClient` layer you provide (`PgClient`, `MysqlClient` or `SqliteClient`)
 - docs: the change feeds guide shows the feed plugged into each client layer
 - feat(server)!: `ChangeFeed.layer` is now a function, `ChangeFeed.layer({ capture })`; `CaptureStrategy.Poll({ schedule })` from `@warp/server/capture-strategy` reads the feed on any Effect `Schedule`, restarting it after changes and after `/mutations` writes, so a capped `Schedule.exponential` polls quickly while busy and slowly while idle (the default is every 20 ms, as before)

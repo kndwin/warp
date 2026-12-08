@@ -6,17 +6,25 @@ import type { Plan } from "./collection-query.dsl.ts"
 
 type Env = Readonly<Record<string, unknown>>
 
-const fieldOf = (value: unknown, field: string): unknown =>
+const getField = ({ value, field }: { readonly value: unknown; readonly field: string }): unknown =>
   Match.value(value).pipe(
     Match.when(Predicate.hasProperty(field), (record) => record[field]),
     Match.orElse(() => undefined)
   )
 
-const valueAt = (env: Env, column: Col) => fieldOf(env[column.table], column.name)
+const getValueAt = ({ env, column }: { readonly env: Env; readonly column: Col }) =>
+  getField({ value: env[column.table], field: column.name })
 
-const predicateOf = (expr: Expression): ((env: typeof EnvSchema.Type) => boolean) => mapExpressionToPredicate({ expr })
+const getPredicate = ({ expr }: { readonly expr: Expression }): ((env: typeof EnvSchema.Type) => boolean) =>
+  mapExpressionToPredicate({ expr })
 
-const equiJoinKey = (on: Expression, alias: string): { readonly bound: Col; readonly joined: string } | undefined => {
+const getEquiJoinKey = ({
+  on,
+  alias
+}: {
+  readonly on: Expression
+  readonly alias: string
+}): { readonly bound: Col; readonly joined: string } | undefined => {
   if (on._tag !== "Cmp" || on.op !== "eq" || on.left._tag !== "Col" || on.right._tag !== "Col") {
     return undefined
   }
@@ -29,10 +37,10 @@ const equiJoinKey = (on: Expression, alias: string): { readonly bound: Col; read
   return undefined
 }
 
-const indexBy = (rows: ReadonlyArray<unknown>, column: string) => {
+const getIndex = ({ rows, column }: { readonly rows: ReadonlyArray<unknown>; readonly column: string }) => {
   const index = new Map<string, Array<unknown>>()
   for (const row of rows) {
-    const value = fieldOf(row, column)
+    const value = getField({ value: row, field: column })
     if (value === null || value === undefined) {
       continue
     }
@@ -42,26 +50,30 @@ const indexBy = (rows: ReadonlyArray<unknown>, column: string) => {
   return index
 }
 
-const joinStep = (
-  envs: ReadonlyArray<Env>,
-  step: Plan["steps"][number],
-  rows: ReadonlyArray<unknown>
-): ReadonlyArray<Env> => {
+const getJoined = ({
+  envs,
+  step,
+  rows
+}: {
+  readonly envs: ReadonlyArray<Env>
+  readonly step: Plan["steps"][number]
+  readonly rows: ReadonlyArray<unknown>
+}): ReadonlyArray<Env> => {
   const on = step.on
   if (on === undefined) {
     return envs.flatMap((env) => rows.map((row) => ({ ...env, [step.alias]: row })))
   }
-  const key = equiJoinKey(on, step.alias)
-  const matches = predicateOf(on)
+  const key = getEquiJoinKey({ on, alias: step.alias })
+  const matches = getPredicate({ expr: on })
   const index = Match.value(key).pipe(
     Match.when(undefined, () => undefined),
-    Match.orElse((k) => indexBy(rows, k.joined))
+    Match.orElse((k) => getIndex({ rows, column: k.joined }))
   )
   const candidatesFor = (env: Env) => {
     if (key === undefined || index === undefined) {
       return rows.filter((row) => matches({ ...env, [step.alias]: row }))
     }
-    return index.get(JSON.stringify(valueAt(env, key.bound) ?? null)) ?? []
+    return index.get(JSON.stringify(getValueAt({ env, column: key.bound }) ?? null)) ?? []
   }
   return envs.flatMap((env) => {
     const candidates = candidatesFor(env)
@@ -85,12 +97,16 @@ export const getRows = <Out>({
   }
   let envs: ReadonlyArray<Env> = (snapshots[0] ?? []).map((row) => ({ [first.alias]: row }))
   rest.forEach((step, i) => {
-    envs = joinStep(envs, step, snapshots[i + 1] ?? [])
+    envs = getJoined({ envs, step, rows: snapshots[i + 1] ?? [] })
   })
-  const keep = plan.where.map(predicateOf)
+  const keep = plan.where.map((expr) => getPredicate({ expr }))
   const kept = envs.filter((env) => keep.every((test) => test(env)))
   const sorted = kept.toSorted((a, b) =>
-    plan.order.reduce((d, column) => d || getComparison({ left: valueAt(a, column), right: valueAt(b, column) }), 0)
+    plan.order.reduce(
+      (d, column) =>
+        d || getComparison({ left: getValueAt({ env: a, column }), right: getValueAt({ env: b, column }) }),
+      0
+    )
   )
   return sorted.map((env) => plan.select(env as never) as Out)
 }
