@@ -50,15 +50,18 @@ export const Feed = ChangeFeed.layer({
 })
 // Layer<ChangeFeed, never, SqlClient | PgClient>: provide PgClient.layer`
 
-const replicationFile = `import * as PostgresCapture from "@warp/server/postgres-capture"
+const replicationFile = `import { ChangeLog } from "@warp/server/change-log"
+import * as PostgresCapture from "@warp/server/postgres-capture"
 
 // no triggers: Warp reads the write-ahead log through a replication slot
 // needs wal_level = logical and a role with REPLICATION
 export const Feed = ChangeFeed.layer({
   capture: PostgresCapture.Replication({ slot: "warp", publication: "warp" })
-})`
+}).pipe(Layer.provide(ChangeLog.layerMemory))
+// the changes Warp has read but not yet fanned out live in a ChangeLog`
 
-const electricFile = `import * as PostgresCapture from "@warp/server/postgres-capture"
+const electricFile = `import { ChangeLog } from "@warp/server/change-log"
+import * as PostgresCapture from "@warp/server/postgres-capture"
 
 // Electric reads the log; Warp follows each table on Electric's HTTP API
 export const Feed = ChangeFeed.layer({
@@ -66,30 +69,31 @@ export const Feed = ChangeFeed.layer({
     url: "http://electric:3000/v1/shape",
     secret: Redacted.make(process.env.ELECTRIC_SECRET)
   })
-})`
+}).pipe(Layer.provide(ChangeLog.layerMemory))`
 
-const binlogFile = `import * as MysqlCapture from "@warp/server/mysql-capture"
+const binlogFile = `import { ChangeLog } from "@warp/server/change-log"
+import * as MysqlCapture from "@warp/server/mysql-capture"
 
 // no triggers: Warp reads row events from the binlog as a replica would
 // needs binlog_format = ROW and REPLICATION SLAVE, REPLICATION CLIENT
 export const Feed = ChangeFeed.layer({
   capture: MysqlCapture.Binlog({ serverId: 7406 })
-})
+}).pipe(Layer.provide(ChangeLog.layerMemory))
 // Layer<ChangeFeed, never, SqlClient | MysqlClient>: provide MysqlClient.layer`
 
 const service = `class ChangeFeed extends Context.Service<
   ChangeFeed,
   {
     install: (tables: ReadonlyArray<string>) => Effect<void, SqlError>
-    readAfter: (position: number) => Effect<ReadonlyArray<Change>, SqlError>
+    readAfter: (position: number) => Effect<ReadonlyArray<Change>, SqlError | ChangeLogError>
     snapshot: <A, E, R>(
       read: Effect<A, E, R>
-    ) => Effect<{ position: number; value: A }, E | SqlError, R>
+    ) => Effect<{ position: number; value: A }, E | SqlError | ChangeLogError, R>
     write: <A, E, R>(
       write: Effect<A, E, R>
     ) => Effect<{ txid: string; value: A }, E | SqlError, R>
     watch: (tables: ReadonlyArray<string>) => Effect<void>
-    release: (position: number) => Effect<void>
+    release: (position: number) => Effect<void, ChangeLogError>
     follow: <R>(step: Effect<boolean, never, R>) => Effect<never, never, R>
   }
 >()("@warp/server/change-feed") {
@@ -199,7 +203,7 @@ export const changeFeedsPage: typeof PageSchema.Type = {
         },
         {
           _tag: "Text",
-          text: "Replication, Electric and Binlog keep changes in memory between reading them and fanning them out. A new shape starts from the changes Warp had already read when its snapshot began, so a change may arrive twice; collections apply rows by key, so it lands once."
+          text: "Replication, Electric and Binlog keep the changes they have read, until they are fanned out, in a ChangeLog you provide; ChangeLog.layerMemory holds them in the server's memory. A new shape starts from the changes Warp had already read when its snapshot began, so a change may arrive twice; collections apply rows by key, so it lands once."
         }
       ]
     },

@@ -2,7 +2,8 @@ import { MysqlClient } from "@effect/sql-mysql2"
 import ZongJi, { type AnyBinlogEvent } from "@vlasky/zongji"
 import { Deferred, Effect, Option, Queue, Redacted, Schedule, Stream } from "effect"
 import { SqlClient } from "effect/sql"
-import type { ChangeSchema, RowSchema } from "../change-feed/change-feed.schema.ts"
+import type { RowSchema } from "../change-feed/change-feed.schema.ts"
+import type { CapturedChangeSchema } from "../change-log/change-log.schema.ts"
 import * as LogFeed from "../log-feed/log-feed.make.ts"
 import * as TableInfo from "../table-info/table-info.make.ts"
 import type { BinlogConnectionSchema } from "./mysql-binlog-feed.schema.ts"
@@ -81,10 +82,10 @@ export const make = (options: {
 
     let gtid: string | null = null
     let txid: string | null = null
-    let pending: Array<Omit<typeof ChangeSchema.Type, "id">> = []
+    let pending: Array<typeof CapturedChangeSchema.Type> = []
 
     const commit = Effect.gen(function* () {
-      const changes: Array<Omit<typeof ChangeSchema.Type, "id">> = []
+      const changes: Array<typeof CapturedChangeSchema.Type> = []
       for (const change of pending) {
         const decode = yield* decoderOf(change.tbl)
         changes.push({

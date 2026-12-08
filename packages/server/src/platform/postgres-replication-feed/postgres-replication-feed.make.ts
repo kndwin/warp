@@ -3,6 +3,7 @@ import { Deferred, Effect, Queue, Redacted, Schedule, Stream } from "effect"
 import { SqlClient } from "effect/sql"
 import { LogicalReplicationService, type Pgoutput, PgoutputPlugin } from "pg-logical-replication"
 import type { ChangeSchema, RowSchema } from "../change-feed/change-feed.schema.ts"
+import type { CapturedChangeSchema } from "../change-log/change-log.schema.ts"
 import * as LogFeed from "../log-feed/log-feed.make.ts"
 import * as PostgresRow from "../postgres-row/postgres-row.make.ts"
 
@@ -95,7 +96,7 @@ export const make = (options: { readonly slot: string; readonly publication: str
     const commit = Effect.gen(function* () {
       const changes = pending
       pending = []
-      const decoded: Array<Omit<typeof ChangeSchema.Type, "id">> = []
+      const decoded: Array<typeof CapturedChangeSchema.Type> = []
       for (const change of changes) {
         const [before, after] = yield* decode(change.tbl, [change.old, change.new])
         decoded.push({ txid: xid, tbl: change.tbl, op: change.op, old: before ?? null, new: after ?? null })

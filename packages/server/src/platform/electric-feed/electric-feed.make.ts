@@ -1,7 +1,8 @@
 import { Deferred, Effect, Option, Redacted, Schedule, Schema } from "effect"
 import { HttpClient, HttpClientRequest } from "effect/http"
 import { SqlClient } from "effect/sql"
-import type { ChangeSchema, RowSchema } from "../change-feed/change-feed.schema.ts"
+import type { RowSchema } from "../change-feed/change-feed.schema.ts"
+import type { CapturedChangeSchema } from "../change-log/change-log.schema.ts"
 import * as LogFeed from "../log-feed/log-feed.make.ts"
 import * as PostgresRow from "../postgres-row/postgres-row.make.ts"
 
@@ -77,7 +78,7 @@ export const make = (options: { readonly url: string; readonly secret: Option.Op
         groups.set(lsn, [...(groups.get(lsn) ?? []), message])
       }
       for (const group of groups.values()) {
-        const changes: Array<Omit<typeof ChangeSchema.Type, "id">> = []
+        const changes: Array<typeof CapturedChangeSchema.Type> = []
         for (const message of group) {
           const op = message.headers.operation ?? "insert"
           const value: typeof RowSchema.Type | null = message.value ?? null

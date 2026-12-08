@@ -2,6 +2,7 @@ import { PgClient } from "@effect/sql-pg"
 import { Effect, Option, type Redacted, Schedule } from "effect"
 import type { HttpClient } from "effect/http"
 import type { CaptureStrategy } from "../capture-strategy/capture-strategy.dsl.ts"
+import type { ChangeLog } from "../change-log/change-log.service.ts"
 import * as ElectricFeed from "../electric-feed/electric-feed.make.ts"
 import * as PostgresNotifyFeed from "../postgres-notify-feed/postgres-notify-feed.make.ts"
 import * as PostgresReplicationFeed from "../postgres-replication-feed/postgres-replication-feed.make.ts"
@@ -20,7 +21,7 @@ export const Notify = (options?: {
 export const Replication = (options?: {
   readonly slot?: string
   readonly publication?: string
-}): CaptureStrategy<PgClient.PgClient> => ({
+}): CaptureStrategy<PgClient.PgClient | ChangeLog> => ({
   _tag: "PostgresReplication",
   feed: PostgresReplicationFeed.make({
     slot: options?.slot ?? "warp",
@@ -31,7 +32,7 @@ export const Replication = (options?: {
 export const Electric = (options: {
   readonly url: string
   readonly secret?: Redacted.Redacted
-}): CaptureStrategy<PgClient.PgClient | HttpClient.HttpClient> => ({
+}): CaptureStrategy<PgClient.PgClient | HttpClient.HttpClient | ChangeLog> => ({
   _tag: "PostgresElectric",
   feed: Effect.andThen(
     PgClient.PgClient,

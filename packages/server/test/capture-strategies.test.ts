@@ -7,6 +7,7 @@ import { FetchHttpClient } from "effect/http"
 import { SqlClient } from "effect/sql"
 import * as CaptureStrategy from "../src/platform/capture-strategy/capture-strategy.dsl.ts"
 import type { ChangeSchema } from "../src/platform/change-feed/change-feed.schema.ts"
+import { ChangeLog } from "../src/platform/change-log/change-log.service.ts"
 import { ChangeFeed } from "../src/platform/change-feed/change-feed.service.ts"
 import * as MysqlCapture from "../src/platform/mysql-capture/mysql-capture.dsl.ts"
 import * as PostgresCapture from "../src/platform/postgres-capture/postgres-capture.dsl.ts"
@@ -77,7 +78,7 @@ const cases = [
     create: pgTable,
     layer: ChangeFeed.layer({
       capture: PostgresCapture.Replication({ slot: "warp_test", publication: "warp_test" })
-    }).pipe(Layer.provideMerge(postgres))
+    }).pipe(Layer.provideMerge(postgres), Layer.provide(ChangeLog.layerMemory))
   },
   {
     name: "PostgresCapture.Electric",
@@ -87,7 +88,7 @@ const cases = [
     create: pgTable,
     layer: ChangeFeed.layer({ capture: PostgresCapture.Electric({ url: electricUrl }) }).pipe(
       Layer.provideMerge(postgres),
-      Layer.provide(FetchHttpClient.layer)
+      Layer.provide([FetchHttpClient.layer, ChangeLog.layerMemory])
     )
   },
   {
@@ -104,7 +105,10 @@ const cases = [
     yes: true,
     table: "items_binlog",
     create: mysqlTable,
-    layer: ChangeFeed.layer({ capture: MysqlCapture.Binlog({ serverId: 7406 }) }).pipe(Layer.provideMerge(mysql))
+    layer: ChangeFeed.layer({ capture: MysqlCapture.Binlog({ serverId: 7406 }) }).pipe(
+      Layer.provideMerge(mysql),
+      Layer.provide(ChangeLog.layerMemory)
+    )
   }
 ] as const satisfies ReadonlyArray<{
   readonly name: string

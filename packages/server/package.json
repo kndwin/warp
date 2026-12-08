@@ -14,6 +14,7 @@
   "exports": {
     "./warp-server": "./src/platform/warp-server/warp-server.make.ts",
     "./change-feed": "./src/platform/change-feed/change-feed.service.ts",
+    "./change-log": "./src/platform/change-log/change-log.service.ts",
     "./capture-strategy": "./src/platform/capture-strategy/capture-strategy.dsl.ts",
     "./postgres-capture": "./src/platform/postgres-capture/postgres-capture.dsl.ts",
     "./mysql-capture": "./src/platform/mysql-capture/mysql-capture.dsl.ts",

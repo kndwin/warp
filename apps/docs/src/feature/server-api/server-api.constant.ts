@@ -141,18 +141,26 @@ export const serverApiPage: typeof PageSchema.Type = {
             },
             {
               name: "PostgresCapture.Replication",
-              signature: "Replication({ slot?: string; publication?: string }): CaptureStrategy<PgClient>",
+              signature: "Replication({ slot?: string; publication?: string }): CaptureStrategy<PgClient | ChangeLog>",
               text: "Reads the write-ahead log with pgoutput. Needs wal_level = logical; install manages the publication and replica identity, and Warp creates the slot (warp by default) when it starts."
             },
             {
               name: "PostgresCapture.Electric",
-              signature: "Electric({ url: string; secret?: Redacted }): CaptureStrategy<PgClient | HttpClient>",
+              signature:
+                "Electric({ url: string; secret?: Redacted }): CaptureStrategy<PgClient | HttpClient | ChangeLog>",
               text: "Follows each table Warp serves on an Electric server's shape API. Warp's writes return pg_current_xact_id, which Electric reports as the change's txid."
             },
             {
               name: "MysqlCapture.Binlog",
-              signature: "Binlog({ serverId: number; connection?: BinlogConnection }): CaptureStrategy<MysqlClient>",
+              signature:
+                "Binlog({ serverId: number; connection?: BinlogConnection }): CaptureStrategy<MysqlClient | ChangeLog>",
               text: "From @warp/server/mysql-capture. Reads row events from the binlog, connecting with the MysqlClient's settings unless connection says otherwise. Needs binlog_format = ROW and REPLICATION SLAVE and REPLICATION CLIENT."
+            },
+            {
+              name: "ChangeLog",
+              signature:
+                "ChangeLog: { append(changes): Effect<void, ChangeLogError>; head: Effect<number, ChangeLogError>; readAfter(position, limit): Effect<ReadonlyArray<Change>, ChangeLogError>; trim(position): Effect<void, ChangeLogError> }",
+              text: "From @warp/server/change-log. Where Replication, Electric and Binlog keep the changes they have read until Warp fans them out. append takes one transaction and numbers its changes from the head; readAfter never splits a transaction; trim drops what every shape has passed. ChangeLog.layerMemory keeps them in an array in the server's memory; provide your own layer to keep them elsewhere."
             },
             {
               name: "install",

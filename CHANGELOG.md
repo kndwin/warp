@@ -4,6 +4,7 @@ Each `v*` tag deploys the docs to [warp.kndwin.dev](https://warp.kndwin.dev). Re
 
 ## Unreleased
 
+- feat(server)!: `ChangeLog` (`@warp/server/change-log`) is where Replication, Electric and Binlog keep the changes they have read; those strategies now require it, and `ChangeLog.layerMemory` keeps them in memory as before
 - feat(server): `PostgresCapture.Notify` (`@warp/server/postgres-capture`) wakes Warp with `LISTEN/NOTIFY` the moment a write commits, with a fallback schedule; the Postgres example server uses it
 - feat(server): `PostgresCapture.Replication` reads the write-ahead log through a replication slot (pgoutput), with no triggers
 - feat(server): `MysqlCapture.Binlog` (`@warp/server/mysql-capture`) reads row events from the binlog, with no triggers; Warp's writes carry their txid through a BLACKHOLE table and other writes their GTID
