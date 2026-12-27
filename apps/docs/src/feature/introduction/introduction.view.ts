@@ -4,6 +4,7 @@ import { Logo } from "../../platform/logo/logo.view.ts"
 import { ButtonLink } from "../../platform/ui/button.ts"
 import { HStack, VStack } from "../../platform/ui/stack.ts"
 import { Text } from "../../platform/ui/text.ts"
+import { planText, planTitle, planUrl } from "./introduction.constant.ts"
 
 export const IntroductionPage = <Msg>(
   h: Html.H<Msg>,
@@ -24,5 +25,10 @@ export const IntroductionPage = <Msg>(
           ButtonLink(h.a.attr("href", links.examples), { tone: "neutral" }).children("See the example")
         )
       ),
-    demo
+    demo,
+    VStack(h.section, { gap: "2", align: "start" }).children(
+      Text(h.h2, { size: "5", weight: "semibold" }).children(planTitle),
+      Text(h.p, { size: "3", tone: "muted" }).children(planText),
+      ButtonLink(h.a.attr("href", planUrl), { tone: "neutral" }).children("See Plan")
+    )
   )

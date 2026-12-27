@@ -16,8 +16,9 @@ Describe the data a screen needs once, as a shape: a contract of params, row Sch
 Serve it from Postgres, MySQL or SQLite over your own tables, through effect/sql, effect-qb or reylo. Read it in the
 client from a local collection that stays live, saves itself on the device, and takes writes before the server answers.
 
-Warp sits beside [Weft](https://github.com/kndwin/weft), a themeable design system, and
-[Reed](https://github.com/kndwin/reed), conventions as code.
+Warp sits beside [Weft](https://github.com/kndwin/weft), a themeable design system;
+[Will](https://github.com/kndwin/will), commands, events and reactions; [Reed](https://github.com/kndwin/reed),
+conventions as code; and [Plan](https://plan.kndwin.dev), a language for specifying an app on them before it is built.
 
 ## Install
 

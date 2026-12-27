@@ -7,7 +7,9 @@ export const siteDescription =
 
 export const relatedSites = [
   { name: "weft", href: "https://weft.kndwin.dev" },
-  { name: "reed", href: "https://reed.kndwin.dev" }
+  { name: "will", href: "https://will.kndwin.dev" },
+  { name: "reed", href: "https://reed.kndwin.dev" },
+  { name: "plan", href: "https://plan.kndwin.dev" }
 ]
 
 export const notFoundTitle = "Not found · warp"

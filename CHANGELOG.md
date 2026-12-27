@@ -4,6 +4,8 @@ Each `v*` tag deploys the docs to [warp.kndwin.dev](https://warp.kndwin.dev). Re
 
 ## Unreleased
 
+- docs: every site in the family is listed under Related, and the introduction says how Warp is used with [Plan](https://plan.kndwin.dev).
+- fix: text on the docs keeps its size on phones; iOS was enlarging some lines and not others.
 - feat(server)!: one `ChangeFeed.layer()` replaces `ChangeFeed.postgres`, `.mysql` and `.sqlite`; it picks the feed from the dialect of the `SqlClient` layer you provide (`PgClient`, `MysqlClient` or `SqliteClient`)
 - docs: the change feeds guide shows the feed plugged into each client layer
 - feat(server)!: `ChangeFeed.layer` is now a function, `ChangeFeed.layer({ capture })`; `CaptureStrategy.Poll({ schedule })` from `@warp/server/capture-strategy` reads the feed on any Effect `Schedule`, restarting it after changes and after `/mutations` writes, so a capped `Schedule.exponential` polls quickly while busy and slowly while idle (the default is every 20 ms, as before)

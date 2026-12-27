@@ -1,6 +1,6 @@
 # Warp
 
-Warp is an Effect-native sync engine. It sits beside Weft and Reed, which share its tooling, conventions and docs layout.
+Warp is an Effect-native sync engine. It sits beside Weft, Will, Reed and Plan, which share its tooling, conventions and docs layout.
 
 ## Layout
 
@@ -38,7 +38,7 @@ shows every rule, where it applies and what it finds. The ones you'll hit most:
 
 ## Docs
 
-The docs app is `apps/docs` (`pnpm docs`, at http://localhost:5180), laid out like the other two sites: the
+The docs app is `apps/docs` (`pnpm docs`, at http://localhost:5180), laid out like the other four sites: the
 introduction is `/`, and every other page is at `/<area>/<page>`. Guide comes first, split into Start, Concepts and
 Tooling, and Reference comes last. Every page is also Markdown (`<page>.md`), with `llms.txt` and `llms-full.txt`.
 When you move a page, add its old address to the redirects so the old link keeps working.
